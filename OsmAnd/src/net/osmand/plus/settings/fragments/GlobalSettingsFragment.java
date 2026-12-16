@@ -27,6 +27,7 @@ import net.osmand.plus.helpers.SupportedLocale;
 import net.osmand.plus.profiles.SelectDefaultProfileBottomSheet;
 import net.osmand.plus.profiles.SelectProfileBottomSheet.OnSelectProfileCallback;
 import net.osmand.plus.resources.SharedMapsHelper;
+import net.osmand.plus.stations.StationAccessHelper;
 import net.osmand.plus.settings.backend.ApplicationMode;
 import net.osmand.plus.settings.backend.OsmandSettings;
 import net.osmand.plus.settings.datastorage.DataStorageHelper;
@@ -65,6 +66,7 @@ public class GlobalSettingsFragment extends BaseSettingsFragment
 		setupExternalStorageDirPref();
 		setupMediaStoragePref();
 		setupSharedOsmAndMapsPref();
+		setupStationAccessPref();
 
 		setupSendAnonymousDataPref();
 		setupSendUniqueIdentifiersPreference();
@@ -164,6 +166,9 @@ public class GlobalSettingsFragment extends BaseSettingsFragment
 
 	@Override
 	public void onPreferenceChanged(@NonNull String prefId) {
+		if (prefId.equals(settings.STATION_ACCESS_DOWNLOAD.getId())) {
+			app.getStationAccessHelper().onSettingChanged();
+		}
 		if (prefId.equals(settings.PREFERRED_LOCALE.getId())) {
 			callActivity(activity -> {
 				// On Android 13+ (Tiramisu), the OS applies per-app locales asynchronously.
@@ -300,6 +305,13 @@ public class GlobalSettingsFragment extends BaseSettingsFragment
 				preference.setSummary(getString(R.string.shared_osmand_maps_found, count, dirs.get(0).getAbsolutePath()));
 			}
 		}
+	}
+
+	private void setupStationAccessPref() {
+		SwitchPreferenceEx preference = findPreference(settings.STATION_ACCESS_DOWNLOAD.getId());
+		preference.setVisible(StationAccessHelper.isSupported());
+		preference.setIcon(getPersistentPrefIcon(R.drawable.ic_action_train));
+		preference.setDescription(R.string.station_access_download_descr);
 	}
 
 	private void setupMapRenderingEnginePref() {

@@ -76,6 +76,10 @@ android {
 
 		// Operator logos on railway stations, see StationLogosLayer
 		buildConfigField "boolean", "STATION_LOGOS", "false"
+
+		// Folder with the data of stations where a bike can be rolled onto the train; empty leaves that out, see
+		// StationAccessHelper
+		buildConfigField "String", "STATION_ACCESS_URL", "\"\""
 	}
 
 	lintOptions {
@@ -182,6 +186,8 @@ android {
 			buildConfigField "String", "HIDDEN_APP_MODES", "\"car,truck,boat,aircraft,ski,\""
 			buildConfigField "boolean", "RIDING_QUESTIONS", "true"
 			buildConfigField "boolean", "STATION_LOGOS", "true"
+			// -PstationAccessUrl=http://.../ tests with another server, see build-container/README.md
+			buildConfigField "String", "STATION_ACCESS_URL", "\"${project.findProperty("stationAccessUrl") ?: "https://cdn.velopilot.be/stations/v1/"}\""
 			manifestPlaceholders = [velopilotIcon: "@mipmap/icon_velopilot"]
 		}
 		// VeloPilot dev (builds of main) and beta (pre-releases) builds: install next to the release app, with

@@ -1,5 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="station_access">Vélo dans le train</string>
+	<string name="station_access_all">Facile sur tous les quais</string>
+	<string name="station_access_some">Facile sur certains quais</string>
+	<string name="station_access_none">Marche ou escalier sur chaque quai</string>
+	<string name="station_access_unknown">Inconnu</string>
+	<string name="station_access_track">Voie %1$s</string>
+	<string name="station_access_tracks">Voies %1$s</string>
+	<string name="station_access_platform">%1$s : %2$s ; %3$s</string>
+	<string name="platform_access_level">de plain-pied ou par une rampe</string>
+	<string name="platform_access_lift">ascenseur</string>
+	<string name="platform_access_gutter">escalier avec goulotte à vélos</string>
+	<string name="platform_access_stairs">escalier</string>
+	<string name="platform_access_unknown">accès inconnu</string>
+	<string name="boarding_step_level">quai de %1$d cm, presque au niveau des trains à plancher bas</string>
+	<string name="boarding_step_small">quai de %1$d cm, petite marche</string>
+	<string name="boarding_step_high">quai de %1$d cm, marche haute</string>
+	<string name="boarding_step_unknown">hauteur du quai inconnue</string>
+	<string name="station_access_note">Le niveau dépend du train, et les ascenseurs peuvent être en panne. Données : %1$s.</string>
+	<string name="station_access_download">Vélos dans les gares</string>
+	<string name="station_access_download_descr">Télécharge, avec la carte d\'un pays, les gares où vous pouvez faire rouler votre vélo dans le train. Touchez une gare sur la carte pour le voir.</string>
 	<string name="walk_with_bike_stairs">Attention, escalier : descendez et portez votre vélo</string>
 	<string name="walk_with_bike_to">Descendez et marchez jusqu\'à %1$s</string>
 	<string name="walk_with_bike_to_destination">Descendez et marchez jusqu\'à votre destination</string>

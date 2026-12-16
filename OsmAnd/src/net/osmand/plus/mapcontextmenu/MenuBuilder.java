@@ -310,6 +310,7 @@ public class MenuBuilder {
 		if (needBuildPlainMenuItems()) {
 			buildPlainMenuItems(view);
 		}
+		StationAccessRow.build(this, view, amenity, object);
 		buildInternal(view);
 		buildPluginRows(view, object);
 

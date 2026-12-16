@@ -92,6 +92,7 @@ import net.osmand.plus.voice.CommandPlayer;
 import net.osmand.plus.voice.CommandPlayerException;
 import net.osmand.plus.wikivoyage.data.TravelHelper;
 import net.osmand.plus.wikivoyage.data.TravelObfHelper;
+import net.osmand.plus.stations.StationAccessHelper;
 import net.osmand.render.RenderingRulesStorage;
 import net.osmand.router.RoutingConfiguration;
 import net.osmand.shared.palette.data.PaletteRepository;
@@ -337,6 +338,7 @@ public class AppInitializer implements IProgress {
 		app.locationProvider = startupInit(new OsmAndLocationProvider(app), OsmAndLocationProvider.class);
 		app.daynightHelper = startupInit(new DayNightHelper(app), DayNightHelper.class);
 		app.avoidRoadsHelper = startupInit(new AvoidRoadsHelper(app), AvoidRoadsHelper.class);
+		app.stationAccessHelper = startupInit(new StationAccessHelper(app), StationAccessHelper.class);
 		app.gpxDisplayHelper = startupInit(new GpxDisplayHelper(app), GpxDisplayHelper.class);
 		app.paletteRepository = startupInit(new PaletteRepository(), PaletteRepository.class);
 		app.savingTrackHelper = startupInit(new SavingTrackHelper(app), SavingTrackHelper.class);
@@ -547,6 +549,7 @@ public class AppInitializer implements IProgress {
 			app.poiFilters.loadSelectedPoiFilters();
 			notifyEvent(POI_FILTERS_INITIALIZED);
 			indexRegionsBoundaries(warnings);
+			app.getStationAccessHelper().start();
 			app.selectedGpxHelper.loadGPXTracks(this);
 			notifyEvent(LOAD_GPX_TRACKS);
 			saveGPXTracks();

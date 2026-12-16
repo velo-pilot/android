@@ -46,6 +46,16 @@ Other tasks and Gradle arguments go on the command line, for example
 `build-container/build-apk.sh :OsmAnd-java:test` to run the Java tests. `build-container/build-apk.sh shell`
 opens a shell in the build container.
 
+VeloPilot downloads at which stations a bike can be rolled onto the train from cdn.velopilot.be/stations
+(`StationAccessHelper`), for the countries that have a map installed. velo-pilot/site makes that data. To test data
+that isn't published yet, serve it from this computer to a phone on USB:
+
+```sh
+python3 -m http.server -d ../hugo/data/stations 8000
+adb reverse tcp:8000 tcp:8000
+build-container/build-apk.sh assembleVelopilotDevOpenglArm64Debug -PstationAccessUrl=http://localhost:8000/
+```
+
 | Variable | Default | |
 |---|---|---|
 | `RESOURCES_DIR` | `../resources` | OsmAnd-resources checkout, cloned if missing |

@@ -1283,6 +1283,16 @@ public class OsmandSettings {
 	public final OsmandPreference<String> BIKE_GARAGE = new StringPreference(this,
 			"bike_garage", "").makeGlobal().makeShared();
 
+	// download at which stations a bike can be rolled onto the train, see StationAccessHelper
+	public final OsmandPreference<Boolean> STATION_ACCESS_DOWNLOAD = new BooleanPreference(this,
+			"station_access_download", true).makeGlobal().makeShared();
+
+	// when the station data was last up to date, and for which countries
+	public final OsmandPreference<Long> STATION_ACCESS_CHECKED_TIME = new LongPreference(this,
+			"station_access_checked_time", 0).makeGlobal();
+	public final OsmandPreference<String> STATION_ACCESS_CHECKED_REGIONS = new StringPreference(this,
+			"station_access_checked_regions", "").makeGlobal();
+
 	// id of the bike chosen with the bike button on the map
 	public final OsmandPreference<String> SELECTED_BIKE = new StringPreference(this,
 			"selected_bike", "").makeGlobal().makeShared();

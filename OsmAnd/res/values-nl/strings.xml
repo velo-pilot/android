@@ -1,5 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="station_access">Fiets op de trein</string>
+	<string name="station_access_all">Makkelijk op alle perrons</string>
+	<string name="station_access_some">Makkelijk op sommige perrons</string>
+	<string name="station_access_none">Trede of trap op elk perron</string>
+	<string name="station_access_unknown">Niet bekend</string>
+	<string name="station_access_track">Spoor %1$s</string>
+	<string name="station_access_tracks">Sporen %1$s</string>
+	<string name="station_access_platform">%1$s: %2$s; %3$s</string>
+	<string name="platform_access_level">gelijkvloers of met helling</string>
+	<string name="platform_access_lift">lift</string>
+	<string name="platform_access_gutter">trap met fietsgoot</string>
+	<string name="platform_access_stairs">trap</string>
+	<string name="platform_access_unknown">toegang niet bekend</string>
+	<string name="boarding_step_level">perron %1$d cm, bijna gelijk met lagevloertreinen</string>
+	<string name="boarding_step_small">perron %1$d cm, kleine trede</string>
+	<string name="boarding_step_high">perron %1$d cm, hoge trede</string>
+	<string name="boarding_step_unknown">perronhoogte niet bekend</string>
+	<string name="station_access_note">Hoe gelijk de instap is, hangt af van de trein, en liften kunnen defect zijn. Gegevens: %1$s.</string>
+	<string name="station_access_download">Fietsen in stations</string>
+	<string name="station_access_download_descr">Downloadt bij de kaart van een land in welke stations je je fiets zo de trein in rolt. Tik op een station op de kaart om het te zien.</string>
 	<string name="walk_with_bike_stairs">Opgelet, trap: stap af en draag je fiets</string>
 	<string name="walk_with_bike_to">Stap af en loop naar %1$s</string>
 	<string name="walk_with_bike_to_destination">Stap af en loop naar je bestemming</string>

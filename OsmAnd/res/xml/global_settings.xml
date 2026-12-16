@@ -57,6 +57,15 @@
 		app:isPreferenceVisible="false"
 		tools:icon="@drawable/ic_map" />
 
+	<net.osmand.plus.settings.preferences.SwitchPreferenceEx
+		android:key="station_access_download"
+		android:layout="@layout/preference_with_descr_dialog_and_switch"
+		android:summaryOff="@string/shared_string_off"
+		android:summaryOn="@string/shared_string_on"
+		android:title="@string/station_access_download"
+		app:isPreferenceVisible="false"
+		tools:icon="@drawable/ic_action_train" />
+
 	<Preference
 		android:layout="@layout/simple_divider_item"
 		android:selectable="false" />

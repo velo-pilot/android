@@ -11,6 +11,26 @@
 	Strings for OsmAnd core
 	Thx - Hardy
 -->
+	<string name="station_access">Bike on the train</string>
+	<string name="station_access_all">Easy on all platforms</string>
+	<string name="station_access_some">Easy on some platforms</string>
+	<string name="station_access_none">Step or stairs on every platform</string>
+	<string name="station_access_unknown">Not known</string>
+	<string name="station_access_track">Track %1$s</string>
+	<string name="station_access_tracks">Tracks %1$s</string>
+	<string name="station_access_platform">%1$s: %2$s; %3$s</string>
+	<string name="platform_access_level">street level or ramp</string>
+	<string name="platform_access_lift">lift</string>
+	<string name="platform_access_gutter">stairs with a bike gutter</string>
+	<string name="platform_access_stairs">stairs</string>
+	<string name="platform_access_unknown">access not known</string>
+	<string name="boarding_step_level">platform %1$d cm, nearly level with low-floor trains</string>
+	<string name="boarding_step_small">platform %1$d cm, small step</string>
+	<string name="boarding_step_high">platform %1$d cm, high step</string>
+	<string name="boarding_step_unknown">platform height not known</string>
+	<string name="station_access_note">How level it is depends on the train, and lifts can be out of order. Data: %1$s.</string>
+	<string name="station_access_download">Bikes at stations</string>
+	<string name="station_access_download_descr">Downloads, with the map of a country, at which stations you can roll your bike onto the train. Tap a station on the map to see it.</string>
 	<string name="walk_with_bike_stairs">Caution, stairs: step off and carry your bike</string>
 	<string name="walk_with_bike_to">Step off and walk to %1$s</string>
 	<string name="walk_with_bike_to_destination">Step off and walk to your destination</string>
