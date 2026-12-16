@@ -1,0 +1,93 @@
+package net.osmand.shared
+
+import net.osmand.shared.transport.RailBrand
+import net.osmand.shared.transport.StationBrands
+import net.osmand.shared.transport.StationLogos
+import net.osmand.shared.transport.StationRoute
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class StationBrandsTest {
+
+	private fun routes(operator: String, vararg refs: String) = refs.map { StationRoute(it, operator) }
+
+	@Test
+	fun sncbStationWithSTrains() {
+		// Leuven in the map of Flanders
+		val leuven = routes("NMBS/SNCB", "IC-01", "IC-24", "S2", "S20")
+		assertEquals(StationLogos(RailBrand.SNCB, suburban = true), StationBrands.resolve(leuven))
+	}
+
+	@Test
+	fun sncbStationWithoutSTrains() {
+		val brugge = routes("NMBS/SNCB", "IC-01", "IC-03", "L-02")
+		assertEquals(StationLogos(RailBrand.SNCB, suburban = false), StationBrands.resolve(brugge))
+	}
+
+	@Test
+	fun dashedSTrainRef() {
+		val antwerpen = routes("NMBS/SNCB", "IC-04", "S-34")
+		assertEquals(StationLogos(RailBrand.SNCB, suburban = true), StationBrands.resolve(antwerpen))
+	}
+
+	@Test
+	fun foreignTrainsDoNotChangeTheBrand() {
+		val mechelen = routes("NMBS/SNCB", "IC-05", "IC-07", "S1") + routes("NS International", "9200")
+		assertEquals(RailBrand.SNCB, StationBrands.resolve(mechelen)?.brand)
+	}
+
+	@Test
+	fun sncbTrainsAbroadDoNotChangeTheBrand() {
+		val roosendaal = routes("Nederlandse Spoorwegen", "IC-A", "IC-B", "SPR-C") + routes("NMBS/SNCB", "S1")
+		assertEquals(StationLogos(RailBrand.NS, suburban = false), StationBrands.resolve(roosendaal))
+	}
+
+	@Test
+	fun dutchAndFrenchSLinesHaveNoLogo() {
+		assertEquals(false, StationBrands.resolve(routes("Nederlandse Spoorwegen", "S1"))?.suburban)
+		assertEquals(false, StationBrands.resolve(routes("SNCF Voyageurs", "S1"))?.suburban)
+	}
+
+	@Test
+	fun germanOperators() {
+		val koeln = routes("DB Fernverkehr", "ICE 10", "IC 55") + routes("DB Regio NRW", "RE 1", "S 12")
+		assertEquals(StationLogos(RailBrand.DB, suburban = true), StationBrands.resolve(koeln))
+		assertEquals(StationLogos(RailBrand.DB, suburban = true), StationBrands.resolve(routes("S-Bahn Berlin GmbH", "S1")))
+		assertEquals(StationLogos(RailBrand.DB, suburban = false), StationBrands.resolve(routes("DB Regio AG", "ICE 1", "SWEG")))
+	}
+
+	@Test
+	fun sharedRouteCountsForBothOperators() {
+		val ice = StationRoute("ICE 121", "DB Fernverkehr;NS International")
+		assertEquals(RailBrand.NS, StationBrands.resolve(listOf(ice))?.brand)
+	}
+
+	@Test
+	fun sBahnOfAnotherOperatorIsNotDb() {
+		val station = routes("DB Regio AG", "RE 1", "RB 2") + routes("Nordwestbahn", "S1")
+		assertEquals(StationLogos(RailBrand.DB, suburban = false), StationBrands.resolve(station))
+	}
+
+	@Test
+	fun stationOfAnotherOperatorHasNoLogo() {
+		val luxembourg = routes("CFL", "RE 1", "RB 10", "IC 2", "RE 11") +
+				routes("NMBS/SNCB", "IC-16") + routes("SNCF Voyageurs", "TER 88") + routes("DB Regio AG", "RE 11b")
+		assertNull(StationBrands.resolve(luxembourg))
+		assertNull(StationBrands.resolve(routes("Le Petit Train à Vapeur de Forest", "1")))
+	}
+
+	@Test
+	fun routesWithoutOperator() {
+		assertNull(StationBrands.resolve(emptyList()))
+		assertNull(StationBrands.resolve(listOf(StationRoute("S1", null), StationRoute("S2", " "))))
+	}
+
+	@Test
+	fun similarNamesAreNotOperators() {
+		assertNull(RailBrand.ofOperator("Arriva"))
+		assertNull(RailBrand.ofOperator("NSB"))
+		assertNull(RailBrand.ofOperator("SNCFT"))
+		assertNull(RailBrand.ofOperator("ADBahn"))
+	}
+}

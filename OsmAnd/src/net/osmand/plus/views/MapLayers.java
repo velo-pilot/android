@@ -19,6 +19,7 @@ import net.osmand.StateChangedListener;
 import net.osmand.core.android.MapRendererView;
 import net.osmand.map.ITileSource;
 import net.osmand.map.TileSourceManager.TileSourceTemplate;
+import net.osmand.plus.BuildConfig;
 import net.osmand.plus.OsmandApplication;
 import net.osmand.plus.R;
 import net.osmand.plus.activities.MapActivity;
@@ -159,6 +160,9 @@ public class MapLayers {
 		// 5. transport layer
 		transportStopsLayer = new TransportStopsLayer(app);
 		mapView.addLayer(transportStopsLayer, 5);
+		if (BuildConfig.STATION_LOGOS) {
+			mapView.addLayer(new StationLogosLayer(app), 5.1f);
+		}
 		// 5.95 all text labels
 		// 6. point location layer 
 		locationLayer = new PointLocationLayer(app);

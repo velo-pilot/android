@@ -73,6 +73,9 @@ android {
 
 		// The first usage wizard asks for the bike and the kind of riding, see RidingQuestions
 		buildConfigField "boolean", "RIDING_QUESTIONS", "false"
+
+		// Operator logos on railway stations, see StationLogosLayer
+		buildConfigField "boolean", "STATION_LOGOS", "false"
 	}
 
 	lintOptions {
@@ -178,6 +181,7 @@ android {
 			// handlebars): without a car profile it keeps the current profile, see NavigationSession
 			buildConfigField "String", "HIDDEN_APP_MODES", "\"car,truck,boat,aircraft,ski,\""
 			buildConfigField "boolean", "RIDING_QUESTIONS", "true"
+			buildConfigField "boolean", "STATION_LOGOS", "true"
 			manifestPlaceholders = [velopilotIcon: "@mipmap/icon_velopilot"]
 		}
 		// VeloPilot dev (builds of main) and beta (pre-releases) builds: install next to the release app, with

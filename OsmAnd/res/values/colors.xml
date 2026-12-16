@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<color name="station_logo_border">#66000000</color>
 	<color name="lunar_eclipse_visibility">#7E57C2</color>
 	<color name="lunar_eclipse_marker">#ECEFF1</color>
 	<color name="lunar_eclipse_marker_outline">#4527A0</color>
