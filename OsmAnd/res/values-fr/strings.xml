@@ -4,6 +4,7 @@
 	<string name="station_access_all">Facile sur tous les quais</string>
 	<string name="station_access_some">Facile sur certains quais</string>
 	<string name="station_access_none">Marche ou escalier sur chaque quai</string>
+	<string name="station_access_banned">Vélos non admis, sauf les vélos pliants</string>
 	<string name="station_access_unknown">Inconnu</string>
 	<string name="station_access_track">Voie %1$s</string>
 	<string name="station_access_tracks">Voies %1$s</string>

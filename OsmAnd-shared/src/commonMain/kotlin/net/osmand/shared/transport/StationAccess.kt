@@ -12,6 +12,8 @@ enum class BikeBoarding {
 	@SerialName("all") ALL,
 	@SerialName("some") SOME,
 	@SerialName("none") NONE,
+	/** The railway doesn't allow taking a bike on or off the train here */
+	@SerialName("banned") BANNED,
 	@SerialName("unknown") UNKNOWN
 }
 

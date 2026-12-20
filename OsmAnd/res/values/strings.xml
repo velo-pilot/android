@@ -15,6 +15,7 @@
 	<string name="station_access_all">Easy on all platforms</string>
 	<string name="station_access_some">Easy on some platforms</string>
 	<string name="station_access_none">Step or stairs on every platform</string>
+	<string name="station_access_banned">Bikes not allowed, except folding bikes</string>
 	<string name="station_access_unknown">Not known</string>
 	<string name="station_access_track">Track %1$s</string>
 	<string name="station_access_tracks">Tracks %1$s</string>

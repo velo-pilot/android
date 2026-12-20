@@ -33,6 +33,12 @@ class StationAccessTest {
 	}
 
 	@Test
+	fun stationWhereBikesAreNotAllowed() {
+		val data = StationAccessData.decode(text.replace("\"easy\":\"all\"", "\"easy\":\"banned\""))
+		assertEquals(BikeBoarding.BANNED, data?.stations?.first()?.easy)
+	}
+
+	@Test
 	fun valuesOfLaterVersionsAreUnknown() {
 		val data = StationAccessData.decode(text.replace("\"lift\"", "\"escalator\""))
 		assertEquals(PlatformAccess.UNKNOWN, data?.stations?.first()?.platforms?.get(1)?.access)

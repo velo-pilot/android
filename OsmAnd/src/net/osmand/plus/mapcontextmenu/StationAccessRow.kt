@@ -66,6 +66,7 @@ object StationAccessRow {
 		BikeBoarding.ALL -> R.string.station_access_all
 		BikeBoarding.SOME -> R.string.station_access_some
 		BikeBoarding.NONE -> R.string.station_access_none
+		BikeBoarding.BANNED -> R.string.station_access_banned
 		BikeBoarding.UNKNOWN -> R.string.station_access_unknown
 	}
 

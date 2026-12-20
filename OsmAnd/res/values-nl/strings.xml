@@ -4,6 +4,7 @@
 	<string name="station_access_all">Makkelijk op alle perrons</string>
 	<string name="station_access_some">Makkelijk op sommige perrons</string>
 	<string name="station_access_none">Trede of trap op elk perron</string>
+	<string name="station_access_banned">Fietsen niet toegelaten, behalve vouwfietsen</string>
 	<string name="station_access_unknown">Niet bekend</string>
 	<string name="station_access_track">Spoor %1$s</string>
 	<string name="station_access_tracks">Sporen %1$s</string>
