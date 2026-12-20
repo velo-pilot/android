@@ -30,6 +30,12 @@
 		android:summaryOn="@string/shared_string_on"
 		android:title="@string/preview_next_turn" />
 
+	<SwitchPreferenceCompat
+		android:key="music_controls_on_map"
+		android:layout="@layout/preference_switch"
+		android:summary="@string/music_controls_on_map_descr"
+		android:title="@string/music_controls_on_map" />
+
 	<Preference
 		android:layout="@layout/divider_half_item_with_background"
 		android:selectable="false" />

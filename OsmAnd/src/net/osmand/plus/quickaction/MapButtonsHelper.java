@@ -23,6 +23,7 @@ import net.osmand.plus.quickaction.actions.special.OpenWunderLINQDatagridAction;
 import net.osmand.plus.settings.backend.ApplicationMode;
 import net.osmand.plus.settings.backend.OsmandSettings;
 import net.osmand.plus.settings.backend.preferences.CommonPreference;
+import net.osmand.plus.media.MusicControlsHelper;
 import net.osmand.plus.views.mapwidgets.configure.buttons.*;
 import net.osmand.util.Algorithms;
 
@@ -119,6 +120,8 @@ public class MapButtonsHelper {
 	private ZoomOutButtonState zoomOutButtonState;
 	private ConfigureMapButtonState configureMapButtonState;
 	private BikeButtonState bikeButtonState;
+	private final MusicControlsHelper musicControlsHelper;
+	private final Map<MusicAction, MusicButtonState> musicButtonStates = new EnumMap<>(MusicAction.class);
 	private DrawerMenuButtonState drawerMenuButtonState;
 	private CompassButtonState compassButtonState;
 	private List<QuickActionButtonState> quickActionStates = new ArrayList<>();
@@ -136,6 +139,8 @@ public class MapButtonsHelper {
 		this.defaultOpacityPref = settings.registerFloatPreference("default_map_button_opacity", ORIGINAL_VALUE).makeProfile().cache();
 		this.defaultCornerRadiusPref = settings.registerIntPreference("default_map_button_corner_radius", ORIGINAL_VALUE).makeProfile().cache();
 
+		this.musicControlsHelper = new MusicControlsHelper(app);
+
 		updateActionTypes();
 		initDefaultButtons();
 	}
@@ -151,6 +156,9 @@ public class MapButtonsHelper {
 		quickSearchButtonState = new QuickSearchButtonState(app);
 		zoomInButtonState = new ZoomInButtonState(app);
 		zoomOutButtonState = new ZoomOutButtonState(app);
+		for (MusicAction action : MusicAction.values()) {
+			musicButtonStates.put(action, new MusicButtonState(app, action, musicControlsHelper));
+		}
 	}
 
 	public void addUpdatesListener(@NonNull QuickActionUpdatesListener listener) {
@@ -214,6 +222,20 @@ public class MapButtonsHelper {
 	@NonNull
 	public BikeButtonState getBikeButtonState() {
 		return bikeButtonState;
+	}
+
+	@NonNull
+	public MusicControlsHelper getMusicControlsHelper() {
+		return musicControlsHelper;
+	}
+
+	/**
+	 * Music buttons stay out of {@link #getDefaultButtonsStates()}: they appear by themselves and have one switch
+	 * in the navigation settings, so they don't belong in the list of map buttons to configure.
+	 */
+	@NonNull
+	public MusicButtonState getMusicButtonState(@NonNull MusicAction action) {
+		return musicButtonStates.get(action);
 	}
 
 	@NonNull

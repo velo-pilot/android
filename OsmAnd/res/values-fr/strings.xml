@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="music_controls_on_map">Commandes de musique</string>
+	<string name="music_controls_on_map_descr">Affiche des boutons de volume et de pause sur la carte quand de la musique joue pendant la navigation.</string>
+	<string name="music_volume_down">Baisser le volume</string>
+	<string name="music_volume_up">Monter le volume</string>
 	<string name="station_access">Vélo dans le train</string>
 	<string name="station_access_all">Facile sur tous les quais</string>
 	<string name="station_access_some">Facile sur certains quais</string>

@@ -11,6 +11,10 @@
 	Strings for OsmAnd core
 	Thx - Hardy
 -->
+	<string name="music_controls_on_map">Music controls</string>
+	<string name="music_controls_on_map_descr">Show volume and pause buttons on the map while music plays during navigation.</string>
+	<string name="music_volume_down">Volume down</string>
+	<string name="music_volume_up">Volume up</string>
 	<string name="station_access">Bike on the train</string>
 	<string name="station_access_all">Easy on all platforms</string>
 	<string name="station_access_some">Easy on some platforms</string>

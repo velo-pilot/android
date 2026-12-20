@@ -58,4 +58,9 @@ public class NavigationMenuButton extends MapButton {
 	protected boolean shouldShow() {
 		return showBottomButtons;
 	}
+
+	@Override
+	public boolean isPlaceReserved() {
+		return app.getMapButtonsHelper().getMusicControlsHelper().isVisible();
+	}
 }

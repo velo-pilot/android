@@ -148,6 +148,10 @@ public class MapControlsLayer extends OsmandMapLayer {
 		addMapButton(createMapButton(inflater, R.layout.drawer_menu_button));
 		addMapButton(createMapButton(inflater, R.layout.navigation_menu_button));
 
+		addMapButton(createMapButton(inflater, R.layout.map_music_volume_down_button));
+		addMapButton(createMapButton(inflater, R.layout.map_music_play_pause_button));
+		addMapButton(createMapButton(inflater, R.layout.map_music_volume_up_button));
+
 		MapButton button = createMapButton(inflater, R.layout.map_3d_button);
 		button.setUseCustomPosition(true);
 		addMapButton(button);

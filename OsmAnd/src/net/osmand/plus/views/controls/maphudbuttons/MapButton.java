@@ -434,6 +434,14 @@ public abstract class MapButton extends FrameLayoutEx implements OnAttachStateCh
 
 	protected abstract boolean shouldShow();
 
+	/**
+	 * @return true to keep other buttons out of this button's place while it is hidden, so they don't jump aside
+	 * when it appears
+	 */
+	public boolean isPlaceReserved() {
+		return false;
+	}
+
 	public boolean updateVisibility() {
 		MapButtonState buttonState = getButtonState();
 		boolean enabled = buttonState != null && buttonState.isEnabled();

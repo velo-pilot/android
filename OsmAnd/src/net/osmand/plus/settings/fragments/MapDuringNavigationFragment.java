@@ -23,6 +23,7 @@ public class MapDuringNavigationFragment extends BaseSettingsFragment {
 		setupAutoZoomMapPref();
 		setupAutoZoom3dAnglePref();
 		setupPreviewNextTurnPref();
+		setupMusicControlsPref();
 		setupSnapToRoadPref();
 	}
 
@@ -94,6 +95,13 @@ public class MapDuringNavigationFragment extends BaseSettingsFragment {
 
 		Drawable enabled = getActiveIcon(R.drawable.ic_action_turn_preview_enabled);
 		Drawable disabled = getContentIcon(R.drawable.ic_action_turn_preview_disabled);
+		preference.setIcon(getPersistentPrefIcon(enabled, disabled));
+	}
+
+	private void setupMusicControlsPref() {
+		SwitchPreferenceCompat preference = findPreference(settings.MUSIC_CONTROLS_ON_MAP.getId());
+		Drawable enabled = getActiveIcon(R.drawable.ic_action_music_note);
+		Drawable disabled = getContentIcon(R.drawable.ic_action_music_off);
 		preference.setIcon(getPersistentPrefIcon(enabled, disabled));
 	}
 

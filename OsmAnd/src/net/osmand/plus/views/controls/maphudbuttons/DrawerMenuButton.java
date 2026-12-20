@@ -49,4 +49,9 @@ public class DrawerMenuButton extends MapButton {
 	protected boolean shouldShow() {
 		return showBottomButtons && mapActivity.isDrawerAvailable();
 	}
+
+	@Override
+	public boolean isPlaceReserved() {
+		return app.getMapButtonsHelper().getMusicControlsHelper().isVisible();
+	}
 }

@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="music_controls_on_map">Muziekknoppen</string>
+	<string name="music_controls_on_map_descr">Toont knoppen voor volume en pauze op de kaart zolang er muziek speelt tijdens het navigeren.</string>
+	<string name="music_volume_down">Volume lager</string>
+	<string name="music_volume_up">Volume hoger</string>
 	<string name="station_access">Fiets op de trein</string>
 	<string name="station_access_all">Makkelijk op alle perrons</string>
 	<string name="station_access_some">Makkelijk op sommige perrons</string>
