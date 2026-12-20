@@ -103,6 +103,7 @@ public class MapActivityActions extends MapActions {
 	public static final int ADD_GPX_WAYPOINT_ITEM_ORDER = 9000;
 	public static final int MEASURE_DISTANCE_ITEM_ORDER = 13000;
 	public static final int AVOID_ROAD_ITEM_ORDER = 14000;
+	public static final int REPORT_MAP_MISTAKE_ITEM_ORDER = 14500;
 
 	private static final String DRAWER_BIKES_ID = DRAWER_ITEM_ID_SCHEME + "bikes";
 	private static final int DRAWER_MODE_NORMAL = 0;
@@ -234,6 +235,15 @@ public class MapActivityActions extends MapActions {
 				.setTitleId(R.string.avoid_road, activity)
 				.setIcon(R.drawable.ic_action_alert)
 				.setOrder(AVOID_ROAD_ITEM_ORDER));
+
+		// The OSM editing plugin offers its own "Open OSM Note" when it is on
+		if (!PluginsHelper.isActive(OsmEditingPlugin.class)
+				&& PluginsHelper.getPlugin(OsmEditingPlugin.class) != null) {
+			adapter.addItem(new ContextMenuItem(MAP_CONTEXT_MENU_REPORT_MAP_MISTAKE)
+					.setTitleId(R.string.report_map_mistake, activity)
+					.setIcon(R.drawable.ic_action_osm_note_add)
+					.setOrder(REPORT_MAP_MISTAKE_ITEM_ORDER));
+		}
 	}
 
 	public void contextMenuPoint(MapActivity activity, double latitude, double longitude,
@@ -278,6 +288,11 @@ public class MapActivityActions extends MapActions {
 				MeasurementToolFragment.showInstance(activity.getSupportFragmentManager(), new LatLon(latitude, longitude));
 			} else if (standardId == R.string.avoid_road) {
 				app.getAvoidSpecificRoads().addImpassableRoad(activity, new LatLon(latitude, longitude), true, false, null);
+			} else if (standardId == R.string.report_map_mistake) {
+				OsmEditingPlugin plugin = PluginsHelper.getPlugin(OsmEditingPlugin.class);
+				if (plugin != null) {
+					plugin.reportMapMistake(activity, latitude, longitude);
+				}
 			} else if (standardId == R.string.shared_string_add || standardId == R.string.favourites_context_menu_edit) {
 				activity.getContextMenu().hide();
 				activity.getContextMenu().buttonFavoritePressed();

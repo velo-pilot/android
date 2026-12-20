@@ -400,27 +400,39 @@ public class RouteProvider {
 		return calcOfflineRouteImpl(params, env.getRouter(), env.getCtx(), env.getComplexCtx(), st, en, inters, env.getPrecalculated());
 	}
 
-	private RoutingConfiguration initOsmAndRoutingConfig(Builder builder, RouteCalculationParams params, OsmandSettings settings,
-	                                                     GeneralRouter generalRouter) {
+	/**
+	 * The values of the routing profile's parameters (options such as "avoid unpaved roads") that the user chose
+	 * for the given mode.
+	 */
+	@NonNull
+	public static Map<String, String> getRoutingParameterValues(@NonNull OsmandSettings settings,
+	                                                             @NonNull ApplicationMode mode,
+	                                                             @NonNull GeneralRouter generalRouter) {
 		Map<String, String> paramsR = new LinkedHashMap<String, String>();
-		for (Map.Entry<String, RoutingParameter> e : RoutingHelperUtils.getParametersForDerivedProfile(params.mode, generalRouter).entrySet()) {
+		for (Map.Entry<String, RoutingParameter> e : RoutingHelperUtils.getParametersForDerivedProfile(mode, generalRouter).entrySet()) {
 			String key = e.getKey();
 			RoutingParameter pr = e.getValue();
 			String vl;
 			if (key.equals(GeneralRouter.USE_SHORTEST_WAY)) {
-				boolean bool = !settings.FAST_ROUTE_MODE.getModeValue(params.mode);
+				boolean bool = !settings.FAST_ROUTE_MODE.getModeValue(mode);
 				vl = bool ? "true" : null;
 			} else if (pr.getType() == RoutingParameterType.BOOLEAN) {
 				CommonPreference<Boolean> pref = settings.getCustomRoutingBooleanProperty(key, pr.getDefaultBoolean());
-				Boolean bool = pref.getModeValue(params.mode);
+				Boolean bool = pref.getModeValue(mode);
 				vl = bool ? "true" : null;
 			} else {
-				vl = settings.getCustomRoutingProperty(key, pr.getDefaultString()).getModeValue(params.mode);
+				vl = settings.getCustomRoutingProperty(key, pr.getDefaultString()).getModeValue(mode);
 			}
 			if (vl != null && vl.length() > 0) {
 				paramsR.put(key, vl);
 			}
 		}
+		return paramsR;
+	}
+
+	private RoutingConfiguration initOsmAndRoutingConfig(Builder builder, RouteCalculationParams params, OsmandSettings settings,
+	                                                     GeneralRouter generalRouter) {
+		Map<String, String> paramsR = getRoutingParameterValues(settings, params.mode, generalRouter);
 		Float defaultSpeed = params.mode.getDefaultSpeed();
 		if (defaultSpeed > 0) {
 			paramsR.put(GeneralRouter.DEFAULT_SPEED, String.valueOf(defaultSpeed));

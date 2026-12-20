@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="report_map_mistake">Kaartfout melden</string>
+	<string name="report_map_mistake_no_internet">Een kaartfout melden kan alleen met een internetverbinding</string>
+	<string name="map_mistake_question_title">Fout op de kaart?</string>
+	<string name="map_mistake_question_oneway">Je reed op %1$s tegen de eenrichting in. Volgens de kaart mag dat niet, daarom stuurde de navigatie je eromheen. Mag je daar wel rijden, dan klopt de kaart waarschijnlijk niet.</string>
+	<string name="map_mistake_question_no_access">Je reed op %1$s. Volgens de kaart mag je daar niet rijden, daarom stuurde de navigatie je eromheen. Mag je daar wel rijden, dan klopt de kaart waarschijnlijk niet.</string>
+	<string name="map_mistake_map_is_right">Kaart klopt</string>
+	<string name="map_mistake_note_oneway">%1$s staat hier op de kaart als eenrichtingsstraat, maar lijkt ook in de andere richting open (%2$s). Graag de borden nakijken. %3$s</string>
+	<string name="map_mistake_note_no_access">%1$s staat hier op de kaart als verboden (%2$s), maar lijkt toegankelijk. Graag de borden nakijken. %3$s</string>
 	<string name="music_controls_on_map">Muziekknoppen</string>
 	<string name="music_controls_on_map_descr">Toont knoppen voor volume en pauze op de kaart zolang er muziek speelt tijdens het navigeren.</string>
 	<string name="music_volume_down">Volume lager</string>

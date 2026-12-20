@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="report_map_mistake">Signaler une erreur de carte</string>
+	<string name="report_map_mistake_no_internet">Signaler une erreur de carte nécessite une connexion Internet</string>
+	<string name="map_mistake_question_title">Erreur sur la carte ?</string>
+	<string name="map_mistake_question_oneway">Vous avez roulé à contresens sur %1$s. Selon la carte, c’est interdit, la navigation vous a donc fait faire un détour. Si vous pouvez y rouler, la carte est probablement fausse.</string>
+	<string name="map_mistake_question_no_access">Vous avez roulé sur %1$s. Selon la carte, vous ne pouvez pas y rouler, la navigation vous a donc fait faire un détour. Si vous pouvez y rouler, la carte est probablement fausse.</string>
+	<string name="map_mistake_map_is_right">La carte est juste</string>
+	<string name="map_mistake_note_oneway">%1$s est cartographiée en sens unique ici, mais semble ouverte dans l’autre sens aussi (%2$s). Merci de vérifier la signalisation. %3$s</string>
+	<string name="map_mistake_note_no_access">%1$s est cartographiée comme interdite ici (%2$s), mais semble accessible. Merci de vérifier la signalisation. %3$s</string>
 	<string name="music_controls_on_map">Commandes de musique</string>
 	<string name="music_controls_on_map_descr">Affiche des boutons de volume et de pause sur la carte quand de la musique joue pendant la navigation.</string>
 	<string name="music_volume_down">Baisser le volume</string>

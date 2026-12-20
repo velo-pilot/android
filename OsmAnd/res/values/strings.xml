@@ -11,6 +11,14 @@
 	Strings for OsmAnd core
 	Thx - Hardy
 -->
+	<string name="report_map_mistake">Report map mistake</string>
+	<string name="report_map_mistake_no_internet">Reporting a map mistake needs an Internet connection</string>
+	<string name="map_mistake_question_title">Mistake on the map?</string>
+	<string name="map_mistake_question_oneway">You rode on %1$s against the one-way direction. The map says that is not allowed, so navigation sent you around it. If you may ride there, the map is probably wrong.</string>
+	<string name="map_mistake_question_no_access">You rode on %1$s. The map says you may not ride there, so navigation sent you around it. If you may ride there, the map is probably wrong.</string>
+	<string name="map_mistake_map_is_right">Map is right</string>
+	<string name="map_mistake_note_oneway">%1$s is mapped as one-way here, but it seems to be open in the other direction too (%2$s). Please check the signs. %3$s</string>
+	<string name="map_mistake_note_no_access">%1$s is mapped as closed here (%2$s), but it seems to be open. Please check the signs. %3$s</string>
 	<string name="music_controls_on_map">Music controls</string>
 	<string name="music_controls_on_map_descr">Show volume and pause buttons on the map while music plays during navigation.</string>
 	<string name="music_volume_down">Volume down</string>

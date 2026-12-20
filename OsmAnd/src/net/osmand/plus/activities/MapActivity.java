@@ -94,6 +94,7 @@ import net.osmand.plus.measurementtool.MeasurementToolFragment;
 import net.osmand.plus.onlinerouting.engine.OnlineRoutingEngine;
 import net.osmand.plus.plugins.OsmandPlugin;
 import net.osmand.plus.plugins.PluginsHelper;
+import net.osmand.plus.plugins.osmedit.MapMistakeDetector;
 import net.osmand.plus.plugins.accessibility.MapAccessibilityActions;
 import net.osmand.plus.plugins.audionotes.AudioVideoNoteRecordingMenu;
 import net.osmand.plus.routepreparationmenu.MapRouteInfoMenu;
@@ -810,6 +811,11 @@ public class MapActivity extends OsmandActionBarActivity implements DownloadEven
 		extendedMapActivity.onResume(this);
 
 		getMapView().getAnimatedDraggingThread().toggleAnimations();
+		// A ride that ended while the app was in the background: ask about roads used against the map now
+		MapMistakeDetector mapMistakeDetector = app.getMapMistakeDetector();
+		if (mapMistakeDetector != null) {
+			app.runInUIThread(() -> mapMistakeDetector.askPendingQuestions(false), 1000);
+		}
 	}
 
 	@Override

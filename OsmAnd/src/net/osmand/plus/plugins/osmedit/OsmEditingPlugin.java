@@ -52,6 +52,7 @@ import net.osmand.plus.plugins.osmedit.data.OsmPoint;
 import net.osmand.plus.plugins.osmedit.data.OsmPoint.Action;
 import net.osmand.plus.plugins.osmedit.dialogs.EditPoiDialogFragment;
 import net.osmand.plus.plugins.osmedit.dialogs.SendGpxBottomSheetFragment;
+import net.osmand.plus.plugins.osmedit.dialogs.SendOsmNoteBottomSheetFragment;
 import net.osmand.plus.plugins.osmedit.dialogs.UploadMultipleGPXBottomSheet;
 import net.osmand.plus.plugins.osmedit.fragments.DashOsmEditsFragment;
 import net.osmand.plus.plugins.osmedit.fragments.OsmEditsFragment;
@@ -393,6 +394,31 @@ public class OsmEditingPlugin extends OsmandPlugin {
 			registerLayers(mapActivity, mapActivity);
 		}
 		osmBugsLayer.openBug(mapActivity, latitude, longitude, message, autofill);
+	}
+
+	/**
+	 * Reports a mistake on the map: opens the form that sends an OSM note straight to openstreetmap.org, so that
+	 * mappers can fix it. Works while this plugin is turned off, unlike {@link #openOsmNote}, which keeps notes in
+	 * the local OSM edits when offline editing is on (the default).
+	 */
+	public void reportMapMistake(@NonNull MapActivity mapActivity, double latitude, double longitude) {
+		reportMapMistake(mapActivity, latitude, longitude, "");
+	}
+
+	/** Like {@link #reportMapMistake(MapActivity, double, double)}, with the note's text filled in. */
+	public void reportMapMistake(@NonNull MapActivity mapActivity, double latitude, double longitude,
+	                             @NonNull String text) {
+		if (!settings.isInternetConnectionAvailable(true)) {
+			app.showToastMessage(R.string.report_map_mistake_no_internet);
+			return;
+		}
+		OsmNotesPoint point = new OsmNotesPoint();
+		point.setAction(Action.CREATE);
+		point.setLatitude(latitude);
+		point.setLongitude(longitude);
+		point.setText(text);
+		mapActivity.getContextMenu().close();
+		SendOsmNoteBottomSheetFragment.showInstance(mapActivity.getSupportFragmentManager(), new OsmPoint[] {point});
 	}
 
 	public void modifyOsmNote(@NonNull MapActivity mapActivity, OsmNotesPoint point) {

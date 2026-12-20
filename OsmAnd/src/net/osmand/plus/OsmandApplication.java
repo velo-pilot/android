@@ -87,6 +87,7 @@ import net.osmand.plus.plugins.accessibility.AccessibilityMode;
 import net.osmand.plus.plugins.accessibility.AccessibilityPlugin;
 import net.osmand.plus.plugins.monitoring.SavingTrackHelper;
 import net.osmand.plus.plugins.monitoring.live.LiveMonitoringHelper;
+import net.osmand.plus.plugins.osmedit.MapMistakeDetector;
 import net.osmand.plus.plugins.osmedit.oauth.OsmOAuthHelper;
 import net.osmand.plus.plugins.rastermaps.DownloadTilesHelper;
 import net.osmand.plus.plugins.weather.OfflineForecastHelper;
@@ -180,6 +181,7 @@ public class OsmandApplication extends MultiDexApplication {
 	PoiFiltersHelper poiFilters;
 	MapPoiTypes poiTypes;
 	RoutingHelper routingHelper;
+	MapMistakeDetector mapMistakeDetector;
 	TransportRoutingHelper transportRoutingHelper;
 	FavouritesHelper favoritesHelper;
 	CommandPlayer player;
@@ -641,6 +643,10 @@ public class OsmandApplication extends MultiDexApplication {
 
 	public boolean isApplicationInitializing() {
 		return appInitializer.isAppInitializing();
+	}
+
+	public MapMistakeDetector getMapMistakeDetector() {
+		return mapMistakeDetector;
 	}
 
 	public RoutingHelper getRoutingHelper() {
