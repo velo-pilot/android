@@ -1,5 +1,6 @@
 package net.osmand.plus.bikes
 
+import android.app.backup.BackupManager
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import net.osmand.plus.OsmandApplication
@@ -31,6 +32,8 @@ class BikeHelper(private val app: OsmandApplication) {
 
 	fun saveGarage(garage: BikeGarage) {
 		settings.BIKE_GARAGE.set(garage.encode())
+		// the garage is in the global preferences, but Android only backs them up after being told they changed
+		BackupManager.dataChanged(app.packageName)
 	}
 
 	fun hasBikes(): Boolean = getGarage().bikes.isNotEmpty()
