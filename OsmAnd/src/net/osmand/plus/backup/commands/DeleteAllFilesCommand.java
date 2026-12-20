@@ -13,6 +13,7 @@ import net.osmand.plus.backup.BackupError;
 import net.osmand.plus.backup.BackupHelper;
 import net.osmand.plus.backup.BackupListeners.OnDeleteFilesListener;
 import net.osmand.plus.backup.RemoteFile;
+import net.osmand.plus.backup.webdav.WebDavStorage;
 import net.osmand.plus.settings.backend.backup.exporttype.ExportType;
 import net.osmand.plus.utils.AndroidNetworkUtils;
 import net.osmand.plus.utils.AndroidNetworkUtils.OnRequestResultListener;
@@ -46,6 +47,15 @@ public class DeleteAllFilesCommand extends BaseDeleteFilesCommand {
 
 	@Override
 	protected Void doInBackground(Object... objects) {
+		WebDavStorage webDavStorage = getHelper().getWebDavStorage();
+		if (webDavStorage != null) {
+			try {
+				deleteListedFiles(webDavStorage.listFiles(null));
+			} catch (Exception e) {
+				publishProgress(STATUS_SERVER_ERROR, BackupHelper.getWebDavError(e));
+			}
+			return null;
+		}
 		Map<String, String> params = new HashMap<>();
 		params.put("deviceid", getHelper().getDeviceId());
 		params.put("accessToken", getHelper().getAccessToken());
@@ -98,22 +108,26 @@ public class DeleteAllFilesCommand extends BaseDeleteFilesCommand {
 			if (status != STATUS_SUCCESS) {
 				publishProgress(status, message);
 			} else {
-				List<RemoteFile> filesToDelete = new ArrayList<>();
-				if (types != null) {
-					for (RemoteFile file : remoteFiles) {
-						ExportType exportType = ExportType.findBy(file);
-						if (types.contains(exportType)) {
-							filesToDelete.add(file);
-						}
-					}
-				} else {
-					filesToDelete.addAll(remoteFiles);
-				}
-				if (!filesToDelete.isEmpty()) {
-					publishProgress(filesToDelete);
-					deleteFiles(filesToDelete);
-				}
+				deleteListedFiles(remoteFiles);
 			}
 		};
+	}
+
+	private void deleteListedFiles(@NonNull List<RemoteFile> remoteFiles) {
+		List<RemoteFile> filesToDelete = new ArrayList<>();
+		if (types != null) {
+			for (RemoteFile file : remoteFiles) {
+				ExportType exportType = ExportType.findBy(file);
+				if (types.contains(exportType)) {
+					filesToDelete.add(file);
+				}
+			}
+		} else {
+			filesToDelete.addAll(remoteFiles);
+		}
+		if (!filesToDelete.isEmpty()) {
+			publishProgress(filesToDelete);
+			deleteFiles(filesToDelete);
+		}
 	}
 }

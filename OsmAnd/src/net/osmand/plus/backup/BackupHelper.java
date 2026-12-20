@@ -15,12 +15,14 @@ import net.osmand.PlatformUtil;
 import net.osmand.StreamWriter;
 import net.osmand.plus.OsmAndTaskManager;
 import net.osmand.plus.OsmandApplication;
+import net.osmand.plus.Version;
 import net.osmand.plus.backup.BackupDbHelper.AutoSyncActionType;
 import net.osmand.plus.backup.BackupDbHelper.AutoSyncEvent;
 import net.osmand.plus.backup.BackupExecutor.BackupExecutorListener;
 import net.osmand.plus.backup.BackupListeners.*;
 import net.osmand.plus.backup.PrepareBackupTask.OnPrepareBackupListener;
 import net.osmand.plus.backup.commands.*;
+import net.osmand.plus.backup.webdav.WebDavStorage;
 import net.osmand.plus.base.ProgressHelper;
 import net.osmand.plus.inapp.InAppPurchaseHelper;
 import net.osmand.plus.inapp.InAppPurchaseUtils;
@@ -109,6 +111,9 @@ public class BackupHelper {
 	private final OsmandSettings settings;
 	private final BackupDbHelper dbHelper;
 	private final BackupExecutor executor;
+	// builds without OsmAnd Cloud sync to the user's WebDAV server instead
+	@Nullable
+	private final WebDavStorage webDavStorage;
 	private List<OnPrepareBackupListener> prepareBackupListeners = new ArrayList<>();
 
 	private PrepareBackupTask prepareBackupTask;
@@ -122,6 +127,19 @@ public class BackupHelper {
 		this.executor = new BackupExecutor(app);
 		this.settings = app.getSettings();
 		this.dbHelper = new BackupDbHelper(app);
+		this.webDavStorage = Version.isOsmAndPurchasesEnabled() ? null : new WebDavStorage(app);
+	}
+
+	/**
+	 * The WebDAV storage the backup uses instead of OsmAnd Cloud, or null if it uses OsmAnd Cloud.
+	 */
+	@Nullable
+	public WebDavStorage getWebDavStorage() {
+		return webDavStorage;
+	}
+
+	public boolean isWebDav() {
+		return webDavStorage != null;
 	}
 
 	@NonNull
@@ -181,7 +199,7 @@ public class BackupHelper {
 	}
 
 	public boolean isBackupSubscriptionsExpired() {
-		if (InAppPurchaseUtils.isBackupAvailable(app)) {
+		if (webDavStorage != null || InAppPurchaseUtils.isBackupAvailable(app)) {
 			return false;
 		}
 		InAppPurchaseHelper purchaseHelper = app.getInAppPurchaseHelper();
@@ -224,11 +242,14 @@ public class BackupHelper {
 	}
 
 	public boolean isRegistered() {
+		if (webDavStorage != null) {
+			return webDavStorage.isConfigured();
+		}
 		return !Algorithms.isEmpty(getDeviceId()) && !Algorithms.isEmpty(getAccessToken());
 	}
 
 	private void checkRegistered() throws UserNotRegisteredException {
-		if (Algorithms.isEmpty(getDeviceId()) || Algorithms.isEmpty(getAccessToken())) {
+		if (!isRegistered()) {
 			throw new UserNotRegisteredException();
 		}
 	}
@@ -262,6 +283,10 @@ public class BackupHelper {
 	}
 
 	public void logout() {
+		if (webDavStorage != null) {
+			webDavStorage.disconnect();
+			return;
+		}
 		resetBackupPurchase();
 		settings.BACKUP_DEVICE_ID.resetToDefault();
 		settings.BACKUP_ACCESS_TOKEN.resetToDefault();
@@ -329,6 +354,13 @@ public class BackupHelper {
 	}
 
 	void checkSubscriptions(@Nullable OnUpdateSubscriptionListener listener) {
+		if (webDavStorage != null) {
+			// the user's own server needs no OsmAnd subscription
+			if (listener != null) {
+				listener.onUpdateSubscription(STATUS_SUCCESS, "WebDAV storage", null);
+			}
+			return;
+		}
 		boolean subscriptionActive = false;
 		InAppPurchaseHelper purchaseHelper = app.getInAppPurchaseHelper();
 		if (purchaseHelper != null) {
@@ -453,6 +485,9 @@ public class BackupHelper {
 			@NonNull StreamWriter streamWriter, @Nullable OnUploadFileListener listener,
 			boolean autoSync) throws UserNotRegisteredException {
 		checkRegistered();
+		if (webDavStorage != null) {
+			return uploadWebDavFile(fileName, type, clienttime, streamWriter, listener, autoSync);
+		}
 
 		Map<String, String> params = new HashMap<>();
 		params.put("deviceid", getDeviceId());
@@ -555,6 +590,10 @@ public class BackupHelper {
 
 	void downloadFileList(@Nullable OnDownloadFileListListener listener, boolean autoSync) throws UserNotRegisteredException {
 		checkRegistered();
+		if (webDavStorage != null) {
+			downloadWebDavFileList(listener, autoSync);
+			return;
+		}
 
 		Map<String, String> params = new HashMap<>();
 		params.put("deviceid", getDeviceId());
@@ -652,6 +691,9 @@ public class BackupHelper {
 	String downloadFile(@NonNull File file, @NonNull RemoteFile remoteFile,
 			@Nullable OnDownloadFileListener listener, boolean autoSync) throws UserNotRegisteredException {
 		checkRegistered();
+		if (webDavStorage != null) {
+			return downloadWebDavFile(file, remoteFile, listener, autoSync);
+		}
 
 		OperationLog operationLog = new OperationLog("downloadFile " + file.getName(), DEBUG);
 		String error;
@@ -727,6 +769,173 @@ public class BackupHelper {
 		}
 		operationLog.finishOperation(error);
 		return error;
+	}
+
+	@Nullable
+	private String uploadWebDavFile(@NonNull String fileName, @NonNull String type, long clienttime,
+			@NonNull StreamWriter streamWriter, @Nullable OnUploadFileListener listener, boolean autoSync) {
+		OperationLog operationLog = new OperationLog("uploadWebDavFile", DEBUG);
+		operationLog.startOperation(type + " " + fileName);
+		IProgress progress = createProgress(new ProgressCallback() {
+			@Override
+			public void onStarted(int totalWork) {
+				if (listener != null) {
+					listener.onFileUploadStarted(type, fileName, totalWork);
+				}
+			}
+
+			@Override
+			public void onProgress(int progress, int deltaProgress) {
+				if (listener != null) {
+					listener.onFileUploadProgress(type, fileName, progress, deltaProgress);
+				}
+			}
+
+			@Override
+			public boolean isCancelled() {
+				return listener != null && listener.isUploadCancelled();
+			}
+		});
+		String error = null;
+		long uploadTime = 0;
+		try {
+			uploadTime = webDavStorage.uploadFile(type, fileName, clienttime, streamWriter, progress);
+			updateFileUploadTime(type, fileName, uploadTime);
+			if (autoSync) {
+				addAutoSyncEvent(type, fileName, uploadTime, 0, AutoSyncActionType.UPLOAD);
+			}
+		} catch (Exception e) {
+			error = getWebDavError(e);
+		}
+		if (listener != null) {
+			listener.onFileUploadDone(type, fileName, uploadTime, error);
+		}
+		operationLog.finishOperation(type + " " + fileName + (error != null ? " Error: " + error : " OK"));
+		return error;
+	}
+
+	private void downloadWebDavFileList(@Nullable OnDownloadFileListListener listener, boolean autoSync) {
+		OperationLog operationLog = new OperationLog("downloadWebDavFileList", DEBUG);
+		operationLog.startOperation();
+		int status;
+		String message;
+		List<RemoteFile> remoteFiles = new ArrayList<>();
+		try {
+			remoteFiles.addAll(webDavStorage.listFiles(ExportType.getEnabledExportTypes(app, autoSync)));
+			status = STATUS_SUCCESS;
+			message = "Total files: " + remoteFiles.size();
+		} catch (Exception e) {
+			status = STATUS_SERVER_ERROR;
+			message = getWebDavError(e);
+		}
+		operationLog.finishOperation("(" + status + "): " + message);
+		if (listener != null) {
+			listener.onDownloadFileList(status, message, remoteFiles);
+		}
+	}
+
+	@NonNull
+	private String downloadWebDavFile(@NonNull File file, @NonNull RemoteFile remoteFile,
+			@Nullable OnDownloadFileListener listener, boolean autoSync) {
+		OperationLog operationLog = new OperationLog("downloadWebDavFile " + file.getName(), DEBUG);
+		String type = remoteFile.getType();
+		String fileName = remoteFile.getName();
+		IProgress progress = createProgress(new ProgressCallback() {
+			@Override
+			public void onStarted(int totalWork) {
+				if (listener != null) {
+					listener.onFileDownloadStarted(type, fileName, totalWork);
+				}
+			}
+
+			@Override
+			public void onProgress(int progress, int deltaProgress) {
+				if (listener != null) {
+					listener.onFileDownloadProgress(type, fileName, progress, deltaProgress);
+				}
+			}
+
+			@Override
+			public boolean isCancelled() {
+				return listener != null && listener.isDownloadCancelled();
+			}
+		});
+		String error = null;
+		try {
+			progress.startWork(remoteFile.getFilesize() / 1024);
+			webDavStorage.downloadFile(remoteFile, file, progress);
+			if (autoSync) {
+				addAutoSyncEvent(type, fileName, System.currentTimeMillis(), remoteFile.getFilesize(), AutoSyncActionType.DOWNLOAD);
+			}
+		} catch (Exception e) {
+			error = getWebDavError(e);
+		}
+		if (listener != null) {
+			listener.onFileDownloadDone(type, fileName, error);
+		}
+		operationLog.finishOperation(error);
+		return error;
+	}
+
+	/**
+	 * The error text the backup code expects: "&lt;HTTP code&gt; &lt;message&gt;" (see {@link BackupError}).
+	 */
+	@NonNull
+	public static String getWebDavError(@NonNull Exception e) {
+		String message = e.getMessage();
+		if (Algorithms.isEmpty(message)) {
+			message = e.getClass().getSimpleName();
+		}
+		if (!(e instanceof net.osmand.plus.backup.webdav.WebDavException)) {
+			LOG.error("WebDAV sync error", e);
+		}
+		return message;
+	}
+
+	private interface ProgressCallback {
+		void onStarted(int totalWork);
+
+		void onProgress(int progress, int deltaProgress);
+
+		boolean isCancelled();
+	}
+
+	@NonNull
+	private static IProgress createProgress(@NonNull ProgressCallback callback) {
+		return new AbstractProgress() {
+
+			private ProgressHelper progressHelper;
+
+			@Override
+			public void startWork(int work) {
+				progressHelper = new ProgressHelper(() -> callback.onProgress(
+						progressHelper.getLastKnownProgress(), progressHelper.getLastAddedDeltaProgress()));
+				progressHelper.onStartWork(work);
+				callback.onStarted(progressHelper.getTotalWork());
+			}
+
+			@Override
+			public void progress(int deltaWork) {
+				if (progressHelper != null) {
+					progressHelper.onProgress(deltaWork);
+				}
+			}
+
+			@Override
+			public boolean isInterrupted() {
+				return callback.isCancelled();
+			}
+
+			@Override
+			public void finishTask() {
+				if (progressHelper != null) {
+					int remainingProgress = progressHelper.getTotalWork() - progressHelper.getLastKnownProgress();
+					if (remainingProgress > 0) {
+						progress(remainingProgress);
+					}
+				}
+			}
+		};
 	}
 
 	@SuppressLint("StaticFieldLeak")

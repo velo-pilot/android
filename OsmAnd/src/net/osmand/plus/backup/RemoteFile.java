@@ -54,6 +54,19 @@ public class RemoteFile {
 		}
 	}
 
+	/**
+	 * A file of a storage other than OsmAnd Cloud (WebDAV); [filesize] -1 marks a deleted file.
+	 */
+	public RemoteFile(@NonNull String type, @NonNull String name, int filesize,
+			long updatetimems, long clienttimems) {
+		this.type = type;
+		this.name = name;
+		this.filesize = filesize;
+		this.updatetimems = updatetimems;
+		this.clienttimems = clienttimems;
+		this.zipSize = Math.max(filesize, 0);
+	}
+
 	public int getUserid() {
 		return userid;
 	}

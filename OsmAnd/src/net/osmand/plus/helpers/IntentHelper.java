@@ -48,6 +48,7 @@ import net.osmand.plus.backup.BackupUtils;
 import net.osmand.plus.backup.ui.AuthorizeFragment;
 import net.osmand.plus.backup.ui.BackupAuthorizationFragment;
 import net.osmand.plus.backup.ui.BackupCloudFragment;
+import net.osmand.plus.backup.ui.BackupUiUtils;
 import net.osmand.plus.backup.ui.LoginDialogType;
 import net.osmand.plus.chooseplan.ChoosePlanFragment;
 import net.osmand.plus.chooseplan.OsmAndFeature;
@@ -861,7 +862,7 @@ public class IntentHelper {
 				clearIntent(intent);
 			}
 			if (intent.hasExtra(BackupAuthorizationFragment.OPEN_BACKUP_AUTH)) {
-				BackupAuthorizationFragment.showInstance(mapActivity.getSupportFragmentManager());
+				BackupUiUtils.showSignIn(mapActivity);
 				clearIntent(intent);
 			}
 			if (intent.hasExtra(GpxNotification.OSMAND_START_GPX_SERVICE_ACTION)) {

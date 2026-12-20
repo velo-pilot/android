@@ -167,6 +167,9 @@ public class SettingsItemsFactory {
 			case ITINERARY_GROUPS:
 				item = new ItinerarySettingsItem(app, json);
 				break;
+			case BIKES:
+				item = new BikeGarageSettingsItem(app, json);
+				break;
 		}
 		return item;
 	}

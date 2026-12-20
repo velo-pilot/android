@@ -1282,9 +1282,16 @@ public class OsmandSettings {
 	public final OsmandPreference<Float> FUEL_TANK_CAPACITY = new FloatPreference(this,
 			"fuel_tank_capacity", OBDDataComputer.DEFAULT_FUEL_TANK_CAPACITY).makeProfile();
 
-	// the user's bikes and their batteries (JSON of BikeGarage); a battery can be used by several bikes
+	// the user's bikes and their batteries (JSON of BikeGarage); a battery can be used by several bikes.
+	// Not shared: export and sync carry it as its own item (BikeGarageSettingsItem), merged per bike
 	public final OsmandPreference<String> BIKE_GARAGE = new StringPreference(this,
-			"bike_garage", "").makeGlobal().makeShared();
+			"bike_garage", "").makeGlobal();
+	// when the garage last changed on this device, 0 = before this was recorded
+	public final OsmandPreference<Long> BIKE_GARAGE_EDIT_TIME = new LongPreference(this,
+			"bike_garage_edit_time", 0L).makeGlobal();
+	// the garage as last synced: the common base for merging changes of two devices (BikesBackupMerger)
+	public final OsmandPreference<String> BIKE_GARAGE_SYNCED = new StringPreference(this,
+			"bike_garage_synced", "").makeGlobal();
 
 	// download at which stations a bike can be rolled onto the train, see StationAccessHelper
 	public final OsmandPreference<Boolean> STATION_ACCESS_DOWNLOAD = new BooleanPreference(this,
@@ -1296,9 +1303,9 @@ public class OsmandSettings {
 	public final OsmandPreference<String> STATION_ACCESS_CHECKED_REGIONS = new StringPreference(this,
 			"station_access_checked_regions", "").makeGlobal();
 
-	// id of the bike chosen with the bike button on the map
+	// id of the bike chosen with the bike button on the map; per device, so it is not shared
 	public final OsmandPreference<String> SELECTED_BIKE = new StringPreference(this,
-			"selected_bike", "").makeGlobal().makeShared();
+			"selected_bike", "").makeGlobal();
 
 
 	// cache of metrics constants as they are used very often
@@ -1620,6 +1627,14 @@ public class OsmandSettings {
 	public final OsmandPreference<String> BACKUP_NATIVE_DEVICE_ID = new StringPreference(this, "backup_native_device_id", "").makeGlobal();
 	public final OsmandPreference<String> BACKUP_ACCESS_TOKEN = new StringPreference(this, "backup_access_token", "").makeGlobal();
 	public final OsmandPreference<String> BACKUP_ACCESS_TOKEN_UPDATE_TIME = new StringPreference(this, "backup_access_token_update_time", "").makeGlobal();
+
+	// WebDAV server the sync uses in builds without OsmAnd Cloud (see WebDavStorage); never exported
+	public final OsmandPreference<String> WEBDAV_URL = new StringPreference(this, "webdav_url", "").makeGlobal();
+	public final OsmandPreference<String> WEBDAV_USER = new StringPreference(this, "webdav_user", "").makeGlobal();
+	public final OsmandPreference<String> WEBDAV_PASSWORD = new StringPreference(this, "webdav_password", "").makeGlobal();
+	public final OsmandPreference<String> WEBDAV_FOLDER = new StringPreference(this, "webdav_folder", "").makeGlobal();
+	// true if the login came from Nextcloud's login flow, so the app password can be revoked on disconnect
+	public final OsmandPreference<Boolean> WEBDAV_NEXTCLOUD = new BooleanPreference(this, "webdav_nextcloud", false).makeGlobal();
 
 	public final OsmandPreference<String> BACKUP_PROMOCODE = new StringPreference(this, "backup_promocode", "").makeGlobal();
 	public final OsmandPreference<Boolean> BACKUP_PURCHASE_ACTIVE = new BooleanPreference(this, "backup_promocode_active", false).makeGlobal();

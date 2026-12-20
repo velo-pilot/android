@@ -35,6 +35,7 @@ public enum ExportType {
 
 	PROFILE(new ProfileExportType()),
 	GLOBAL(new GlobalExportType()),
+	BIKES(new BikesExportType()),
 	QUICK_ACTIONS(new QuickActionsExportType()),
 	POI_TYPES(new PoiTypesExportType()),
 	AVOID_ROADS(new AvoidRoadsExportType()),

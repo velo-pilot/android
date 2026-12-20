@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="?attr/list_background_color"
+	android:clickable="true"
+	android:focusable="true"
+	android:orientation="vertical">
+
+	<include layout="@layout/profile_preference_toolbar" />
+
+	<ScrollView
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical"
+			android:paddingHorizontal="@dimen/content_padding"
+			android:paddingTop="@dimen/content_padding"
+			android:paddingBottom="@dimen/content_padding">
+
+			<androidx.appcompat.widget.AppCompatImageView
+				android:layout_width="@dimen/setting_list_item_large_height"
+				android:layout_height="@dimen/setting_list_item_large_height"
+				android:layout_gravity="center_horizontal"
+				android:background="@drawable/cloud_upload_colored_bg_big"
+				android:padding="@dimen/content_padding"
+				app:srcCompat="@drawable/ic_action_cloud_upload_colored" />
+
+			<net.osmand.plus.widgets.TextViewEx
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="@dimen/content_padding"
+				android:gravity="center_horizontal"
+				android:text="@string/webdav_sync_descr"
+				android:textColor="?android:textColorSecondary"
+				android:textSize="@dimen/default_desc_text_size"
+				app:lineHeight="@dimen/default_desc_line_height" />
+
+			<com.google.android.material.button.MaterialButtonToggleGroup
+				android:id="@+id/server_type"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="@dimen/content_padding"
+				app:checkedButton="@+id/type_nextcloud"
+				app:selectionRequired="true"
+				app:singleSelection="true">
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/type_nextcloud"
+					style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:text="@string/webdav_nextcloud" />
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/type_webdav"
+					style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:text="@string/webdav_other_server" />
+
+			</com.google.android.material.button.MaterialButtonToggleGroup>
+
+			<LinearLayout
+				android:id="@+id/nextcloud_container"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical">
+
+				<com.google.android.material.textfield.TextInputLayout
+					android:id="@+id/nextcloud_address_layout"
+					style="@style/InputLayoutStyle.FilledBox"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="@dimen/content_padding"
+					android:hint="@string/webdav_nextcloud_address">
+
+					<com.google.android.material.textfield.TextInputEditText
+						android:id="@+id/nextcloud_address"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:inputType="textUri"
+						android:maxLines="1" />
+
+				</com.google.android.material.textfield.TextInputLayout>
+
+				<net.osmand.plus.widgets.TextViewEx
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="@dimen/content_padding_small"
+					android:text="@string/webdav_nextcloud_login_descr"
+					android:textColor="?android:textColorSecondary"
+					android:textSize="@dimen/default_desc_text_size"
+					app:lineHeight="@dimen/default_desc_line_height" />
+
+			</LinearLayout>
+
+			<LinearLayout
+				android:id="@+id/webdav_container"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical"
+				android:visibility="gone">
+
+				<com.google.android.material.textfield.TextInputLayout
+					android:id="@+id/webdav_url_layout"
+					style="@style/InputLayoutStyle.FilledBox"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="@dimen/content_padding"
+					android:hint="@string/webdav_url"
+					app:helperText="@string/webdav_url_helper">
+
+					<com.google.android.material.textfield.TextInputEditText
+						android:id="@+id/webdav_url"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:inputType="textUri"
+						android:maxLines="1" />
+
+				</com.google.android.material.textfield.TextInputLayout>
+
+				<com.google.android.material.textfield.TextInputLayout
+					style="@style/InputLayoutStyle.FilledBox"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="@dimen/content_padding"
+					android:hint="@string/webdav_user">
+
+					<com.google.android.material.textfield.TextInputEditText
+						android:id="@+id/webdav_user"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:inputType="text"
+						android:maxLines="1" />
+
+				</com.google.android.material.textfield.TextInputLayout>
+
+				<com.google.android.material.textfield.TextInputLayout
+					style="@style/InputLayoutStyle.FilledBox"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="@dimen/content_padding"
+					android:hint="@string/webdav_password"
+					app:endIconMode="password_toggle">
+
+					<com.google.android.material.textfield.TextInputEditText
+						android:id="@+id/webdav_password"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:inputType="textPassword"
+						android:maxLines="1" />
+
+				</com.google.android.material.textfield.TextInputLayout>
+
+			</LinearLayout>
+
+			<com.google.android.material.textfield.TextInputLayout
+				android:id="@+id/folder_layout"
+				style="@style/InputLayoutStyle.FilledBox"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="@dimen/content_padding"
+				android:hint="@string/webdav_folder"
+				app:helperText="@string/webdav_folder_helper">
+
+				<com.google.android.material.textfield.TextInputEditText
+					android:id="@+id/folder"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:inputType="text"
+					android:maxLines="1" />
+
+			</com.google.android.material.textfield.TextInputLayout>
+
+			<LinearLayout
+				android:id="@+id/progress_container"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="@dimen/content_padding"
+				android:gravity="center_vertical"
+				android:orientation="horizontal"
+				android:visibility="gone">
+
+				<ProgressBar
+					android:layout_width="@dimen/standard_icon_size"
+					android:layout_height="@dimen/standard_icon_size"
+					android:indeterminate="true" />
+
+				<net.osmand.plus.widgets.TextViewEx
+					android:id="@+id/progress_text"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_marginStart="@dimen/content_padding"
+					android:layout_weight="1"
+					android:textColor="?android:textColorSecondary"
+					android:textSize="@dimen/default_desc_text_size" />
+
+			</LinearLayout>
+
+			<net.osmand.plus.widgets.TextViewEx
+				android:id="@+id/error_text"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="@dimen/content_padding"
+				android:textColor="@color/color_osm_edit_delete"
+				android:textSize="@dimen/default_desc_text_size"
+				android:visibility="gone" />
+
+		</LinearLayout>
+
+	</ScrollView>
+
+	<net.osmand.plus.widgets.dialogbutton.DialogButton
+		android:id="@+id/connect_button"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="@dimen/content_padding"
+		app:dialogButtonBottomMargin="@dimen/content_padding"
+		app:dialogButtonTitle="@string/webdav_nextcloud_login"
+		app:dialogButtonType="primary" />
+
+</LinearLayout>

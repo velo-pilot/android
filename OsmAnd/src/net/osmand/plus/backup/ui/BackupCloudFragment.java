@@ -127,7 +127,7 @@ public class BackupCloudFragment extends BaseFullScreenFragment implements InApp
 		ViewCompat.setElevation(view.findViewById(R.id.appbar), 5.0f);
 
 		TextView toolbarTitle = toolbar.findViewById(R.id.toolbar_title);
-		toolbarTitle.setText(R.string.osmand_cloud);
+		toolbarTitle.setText(backupHelper.isWebDav() ? R.string.webdav_sync : R.string.osmand_cloud);
 
 		ImageView closeButton = toolbar.findViewById(R.id.close_button);
 		closeButton.setImageDrawable(getIcon(AndroidUtils.getNavigationIconResId(view.getContext())));
@@ -198,9 +198,12 @@ public class BackupCloudFragment extends BaseFullScreenFragment implements InApp
 			syncCard.setListener(this);
 			container.addView(syncCard.build(view.getContext()));
 
-			BackupStorageCard storageCard = new BackupStorageCard(activity);
-			storageCard.setListener(this);
-			container.addView(storageCard.build(view.getContext()));
+			// a WebDAV folder has no trash: deleted files leave only an empty marker
+			if (!backupHelper.isWebDav()) {
+				BackupStorageCard storageCard = new BackupStorageCard(activity);
+				storageCard.setListener(this);
+				container.addView(storageCard.build(view.getContext()));
+			}
 		}
 	}
 

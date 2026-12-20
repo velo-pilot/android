@@ -12,9 +12,12 @@ import android.content.Context;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.fragment.app.FragmentActivity;
+import androidx.fragment.app.FragmentManager;
 
 import net.osmand.plus.OsmandApplication;
 import net.osmand.plus.R;
+import net.osmand.plus.backup.webdav.WebDavLoginFragment;
 import net.osmand.plus.settings.backend.backup.exporttype.ExportType;
 import net.osmand.plus.settings.backend.backup.items.FileSettingsItem;
 import net.osmand.plus.settings.backend.backup.items.FileSettingsItem.FileSubtype;
@@ -30,6 +33,31 @@ import java.util.Calendar;
 import java.util.Locale;
 
 public class BackupUiUtils {
+
+	/**
+	 * Opens the sign-in: OsmAnd Cloud's, or the WebDAV login in builds that sync to a WebDAV folder.
+	 */
+	public static void showSignIn(@NonNull FragmentActivity activity) {
+		OsmandApplication app = (OsmandApplication) activity.getApplication();
+		FragmentManager manager = activity.getSupportFragmentManager();
+		if (app.getBackupHelper().isWebDav()) {
+			WebDavLoginFragment.showInstance(manager);
+		} else {
+			BackupAuthorizationFragment.showInstance(manager);
+		}
+	}
+
+	/**
+	 * Opens the backup screen, or the sign-in if the user hasn't signed in yet.
+	 */
+	public static void showBackup(@NonNull FragmentActivity activity) {
+		OsmandApplication app = (OsmandApplication) activity.getApplication();
+		if (app.getBackupHelper().isRegistered()) {
+			BackupCloudFragment.showInstance(activity.getSupportFragmentManager());
+		} else {
+			showSignIn(activity);
+		}
+	}
 
 	private static final int MIN_DURATION_FOR_DATE_FORMAT = 48 * 60 * 60;
 	private static final int MIN_DURATION_FOR_YESTERDAY_DATE_FORMAT = 24 * 60 * 60;

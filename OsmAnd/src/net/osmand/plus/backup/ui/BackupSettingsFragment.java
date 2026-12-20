@@ -28,6 +28,7 @@ import net.osmand.plus.backup.PrepareBackupResult;
 import net.osmand.plus.backup.PrepareBackupResult.RemoteFilesType;
 import net.osmand.plus.backup.PrepareBackupTask.OnPrepareBackupListener;
 import net.osmand.plus.backup.RemoteFile;
+import net.osmand.plus.backup.webdav.WebDavStorage;
 import net.osmand.plus.backup.UserNotRegisteredException;
 import net.osmand.plus.backup.ui.DeleteAllDataConfirmationBottomSheet.OnConfirmDeletionListener;
 import net.osmand.plus.base.BaseFullScreenFragment;
@@ -91,8 +92,31 @@ public class BackupSettingsFragment extends BaseFullScreenFragment implements On
 		setupDeleteAccountData(view);
 		setupVersionHistory(view);
 		setupAutoBackup(view);
+		if (backupHelper.isWebDav()) {
+			hideOsmAndCloudItems(view);
+		}
 
 		return view;
+	}
+
+	/**
+	 * A WebDAV folder has no account to delete and keeps no old versions.
+	 */
+	private void hideOsmAndCloudItems(@NonNull View view) {
+		View versionHistory = view.findViewById(R.id.version_history);
+		AndroidUiHelper.updateVisibility((View) versionHistory.getParent(), false);
+		AndroidUiHelper.updateVisibility(view.findViewById(R.id.auto_backup_divider), false);
+		hideWithDividerBefore(view.findViewById(R.id.delete_old_container));
+		hideWithDividerBefore(view.findViewById(R.id.delete_account_container));
+	}
+
+	private void hideWithDividerBefore(@NonNull View item) {
+		ViewGroup parent = (ViewGroup) item.getParent();
+		int index = parent.indexOfChild(item);
+		if (index > 0) {
+			AndroidUiHelper.updateVisibility(parent.getChildAt(index - 1), false);
+		}
+		AndroidUiHelper.updateVisibility(item, false);
 	}
 
 	@Override
@@ -158,12 +182,13 @@ public class BackupSettingsFragment extends BaseFullScreenFragment implements On
 
 	private void setupAccount(@NonNull View view) {
 		TextView userName = view.findViewById(R.id.user_name);
-		userName.setText(backupHelper.getEmail());
+		WebDavStorage webDavStorage = backupHelper.getWebDavStorage();
+		userName.setText(webDavStorage != null ? webDavStorage.getAccountDescription() : backupHelper.getEmail());
 
 		View container = view.findViewById(R.id.logout_container);
 
 		TextView title = container.findViewById(android.R.id.title);
-		title.setText(R.string.shared_string_logout);
+		title.setText(webDavStorage != null ? R.string.webdav_disconnect : R.string.shared_string_logout);
 		title.setTextColor(ContextCompat.getColor(app, R.color.color_osm_edit_delete));
 
 		ImageView icon = container.findViewById(android.R.id.icon);
@@ -183,7 +208,7 @@ public class BackupSettingsFragment extends BaseFullScreenFragment implements On
 		if (activity != null) {
 			backupHelper.logout();
 			((MapActivity) activity).getFragmentsHelper().dismissFragment(BackupCloudFragment.TAG);
-			BackupAuthorizationFragment.showInstance(getActivity().getSupportFragmentManager());
+			BackupUiUtils.showSignIn(activity);
 		}
 	}
 

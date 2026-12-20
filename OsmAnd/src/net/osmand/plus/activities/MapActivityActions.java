@@ -29,8 +29,7 @@ import net.osmand.plus.R;
 import net.osmand.plus.bikes.BikeDialogs;
 import net.osmand.plus.bikes.BikeHelper;
 import net.osmand.plus.Version;
-import net.osmand.plus.backup.ui.BackupAuthorizationFragment;
-import net.osmand.plus.backup.ui.BackupCloudFragment;
+import net.osmand.plus.backup.ui.BackupUiUtils;
 import net.osmand.plus.dashboard.DashboardType;
 import net.osmand.plus.dialogs.SpeedCamerasBottomSheet;
 import net.osmand.plus.download.IndexItem;
@@ -491,17 +490,13 @@ public class MapActivityActions extends MapActions {
 					R.drawable.ic_action_folder_osm_notes, DRAWER_OSM_EDITS_ID);
 		}
 
-		if (Version.isOsmAndPurchasesEnabled()) {
+		if (Version.isOsmAndPurchasesEnabled() || app.getBackupHelper().isWebDav()) {
 			adapter.addItem(new ContextMenuItem(DRAWER_BACKUP_RESTORE_ID)
-					.setTitleId(R.string.backup_and_restore, activity)
+					.setTitleId(app.getBackupHelper().isWebDav() ? R.string.webdav_sync : R.string.backup_and_restore, activity)
 					.setIcon(R.drawable.ic_action_cloud_upload)
 					.setListener((uiAdapter, view, item, isChecked) -> {
 						app.logEvent("drawer_backup_restore_open");
-						if (app.getBackupHelper().isRegistered()) {
-							BackupCloudFragment.showInstance(activity.getSupportFragmentManager());
-						} else {
-							BackupAuthorizationFragment.showInstance(activity.getSupportFragmentManager());
-						}
+						BackupUiUtils.showBackup(activity);
 						return true;
 					}));
 		}

@@ -181,6 +181,7 @@ class BackupImporter {
 						updateFileM5Digest(remoteFile, item, file);
 						updateFileUploadTime(remoteFile, item);
 						FavoritesBackupMerger.onDownloadSuccess(app, item, remoteFile);
+						BikesBackupMerger.onDownloadSuccess(app, item);
 					} else {
 						// Leaving the upload time unrecorded makes the next sync download the file
 						// again, instead of reading the missing local file as a local deletion.

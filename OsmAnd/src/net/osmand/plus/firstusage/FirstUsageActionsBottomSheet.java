@@ -11,6 +11,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
 
+import net.osmand.plus.OsmandApplication;
 import net.osmand.plus.R;
 import net.osmand.plus.Version;
 import net.osmand.plus.utils.AndroidUtils;
@@ -29,8 +30,10 @@ public class FirstUsageActionsBottomSheet extends BaseFirstUsageBottomSheet {
 
 	@Override
 	protected void setupItems(@NonNull ViewGroup container) {
-		if (Version.isOsmAndPurchasesEnabled()) {
-			container.addView(createItemView(getString(R.string.restore_from_osmand_cloud), R.drawable.ic_action_restore, view -> {
+		boolean webDav = ((OsmandApplication) requireActivity().getApplication()).getBackupHelper().isWebDav();
+		if (Version.isOsmAndPurchasesEnabled() || webDav) {
+			String title = getString(webDav ? R.string.restore_from_webdav : R.string.restore_from_osmand_cloud);
+			container.addView(createItemView(title, R.drawable.ic_action_restore, view -> {
 				processActionClick(RESTORE_FROM_CLOUD);
 				dismiss();
 			}));

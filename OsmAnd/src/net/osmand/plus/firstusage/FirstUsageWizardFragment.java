@@ -40,8 +40,7 @@ import net.osmand.map.WorldRegion;
 import net.osmand.plus.*;
 import net.osmand.plus.OsmAndLocationProvider.OsmAndLocationListener;
 import net.osmand.plus.activities.MapActivity;
-import net.osmand.plus.backup.ui.BackupAuthorizationFragment;
-import net.osmand.plus.backup.ui.BackupCloudFragment;
+import net.osmand.plus.backup.ui.BackupUiUtils;
 import net.osmand.plus.base.BaseFullScreenFragment;
 import net.osmand.plus.download.DownloadActivity;
 import net.osmand.plus.download.DownloadActivityType;
@@ -858,11 +857,7 @@ public class FirstUsageWizardFragment extends BaseFullScreenFragment implements 
 	}
 
 	public void restoreFromCloud() {
-		if (app.getBackupHelper().isRegistered()) {
-			BackupCloudFragment.showInstance(activity.getSupportFragmentManager());
-		} else {
-			BackupAuthorizationFragment.showInstance(activity.getSupportFragmentManager());
-		}
+		BackupUiUtils.showBackup(activity);
 	}
 
 	public void restoreFromFile() {

@@ -14,6 +14,8 @@ import net.osmand.plus.Version;
 import net.osmand.plus.backup.BackupError;
 import net.osmand.plus.backup.BackupHelper;
 import net.osmand.plus.backup.PrepareBackupResult;
+import net.osmand.util.Algorithms;
+import net.osmand.plus.backup.webdav.WebDavLoginFragment;
 import net.osmand.plus.chooseplan.OsmAndProPlanFragment;
 import net.osmand.plus.helpers.AndroidUiHelper;
 import net.osmand.plus.routepreparationmenu.cards.BaseCard;
@@ -58,7 +60,13 @@ public class WarningStatusCard extends BaseCard {
 			description.setText(status.warningDescriptionRes);
 		} else {
 			title.setText(R.string.subscribe_email_error);
-			description.setText(new BackupError(backup.getError()).getLocalizedError(app));
+			BackupError error = new BackupError(backup.getError());
+			if (backupHelper.isWebDav()) {
+				String message = error.getMessage() != null ? error.getMessage() : error.getError();
+				description.setText(WebDavLoginFragment.describeError(app, error.getCode(), message));
+			} else {
+				description.setText(error.getLocalizedError(app));
+			}
 		}
 		if (status.warningIconRes != -1) {
 			ImageView icon = container.findViewById(R.id.icon);
@@ -83,6 +91,20 @@ public class WarningStatusCard extends BaseCard {
 
 	private void setupButton(@NonNull BackupStatus status) {
 		DialogButton actionButton = view.findViewById(R.id.action_button);
+		if (backupHelper.isWebDav() && !Algorithms.isEmpty(backupHelper.getBackup().getError())) {
+			// the user's own server: nothing OsmAnd's support can help with
+			String error = backupHelper.getBackup().getError();
+			boolean loginError = error != null && WebDavLoginFragment.isLoginError(new BackupError(error).getCode());
+			actionButton.setOnClickListener(v -> {
+				if (loginError) {
+					WebDavLoginFragment.showInstance(activity.getSupportFragmentManager());
+				} else {
+					onRetryPressed();
+				}
+			});
+			actionButton.setTitleId(loginError ? R.string.webdav_login_again : R.string.retry);
+			return;
+		}
 		if (status == BackupStatus.ERROR) {
 			actionButton.setOnClickListener(v -> onSupportPressed());
 		} else if (status == BackupStatus.SUBSCRIPTION_EXPIRED) {

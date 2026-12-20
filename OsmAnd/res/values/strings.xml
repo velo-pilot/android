@@ -11,6 +11,33 @@
 	Strings for OsmAnd core
 	Thx - Hardy
 -->
+	<string name="webdav_sync">Cloud sync</string>
+	<string name="webdav_sync_descr">Keep your bikes, favorites, tracks, profiles and settings in a folder on your own Nextcloud or another WebDAV server, and use them on all your devices.</string>
+	<string name="webdav_nextcloud">Nextcloud</string>
+	<string name="webdav_other_server">Other WebDAV server</string>
+	<string name="webdav_nextcloud_address">Nextcloud address</string>
+	<string name="webdav_nextcloud_login">Log in with Nextcloud</string>
+	<string name="webdav_nextcloud_login_descr">Nextcloud opens in your browser. Log in, grant access and come back here. The app gets a password of its own, which you can revoke in Nextcloud\'s security settings.</string>
+	<string name="webdav_waiting_for_login">Waiting for the login in the browser…</string>
+	<string name="webdav_url">WebDAV address</string>
+	<string name="webdav_url_helper">For example https://example.com/remote.php/dav/files/name/</string>
+	<string name="webdav_user">Username</string>
+	<string name="webdav_password">Password or app password</string>
+	<string name="webdav_folder">Folder</string>
+	<string name="webdav_folder_helper">Created if it doesn\'t exist. Use the same folder on all your devices.</string>
+	<string name="webdav_connect">Connect</string>
+	<string name="webdav_connecting">Connecting…</string>
+	<string name="webdav_disconnect">Disconnect</string>
+	<string name="webdav_disconnect_descr">Disconnect from %1$s?\nYour data stays on this device and in the cloud folder.</string>
+	<string name="webdav_connected_as">%1$s on %2$s</string>
+	<string name="webdav_invalid_address">Enter a valid address</string>
+	<string name="webdav_error_login">The server refused the username or password.</string>
+	<string name="webdav_error_not_found">There is no WebDAV folder at this address.</string>
+	<string name="webdav_error_no_nextcloud">There is no Nextcloud at this address.</string>
+	<string name="webdav_error_connection">Could not reach the server: %1$s</string>
+	<string name="restore_from_webdav">Restore from cloud sync</string>
+	<string name="webdav_login_again">Log in again</string>
+	<string name="webdav_error_storage_full">The cloud folder is full.</string>
 	<string name="report_map_mistake">Report map mistake</string>
 	<string name="report_map_mistake_no_internet">Reporting a map mistake needs an Internet connection</string>
 	<string name="map_mistake_question_title">Mistake on the map?</string>

@@ -13,6 +13,7 @@ import net.osmand.plus.backup.BackupError;
 import net.osmand.plus.backup.BackupHelper;
 import net.osmand.plus.backup.BackupListeners.OnDeleteFilesListener;
 import net.osmand.plus.backup.RemoteFile;
+import net.osmand.plus.backup.webdav.WebDavStorage;
 import net.osmand.plus.utils.AndroidNetworkUtils;
 import net.osmand.util.Algorithms;
 
@@ -73,6 +74,20 @@ public class EmptyTrashCommand extends BackupCommand {
 	protected Object doInBackground(Object... objects) {
 		OperationLog operationLog = createOperationLog("emptyTrash");
 		operationLog.startOperation();
+		WebDavStorage webDavStorage = getHelper().getWebDavStorage();
+		if (webDavStorage != null) {
+			// the trash of a WebDAV folder is its deletion markers
+			for (RemoteFile file : deletedFiles) {
+				try {
+					webDavStorage.deleteFile(file, true);
+				} catch (Exception e) {
+					errors.put(file, BackupHelper.getWebDavError(e));
+				}
+				publishProgress(file);
+			}
+			operationLog.finishOperation("Files: " + deletedFiles.size());
+			return null;
+		}
 
 		Map<String, String> parameters = new HashMap<>();
 		parameters.put("deviceid", getHelper().getDeviceId());

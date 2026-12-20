@@ -13,6 +13,7 @@ import net.osmand.plus.backup.UploadedFileInfo;
 import net.osmand.plus.backup.BackupHelper;
 import net.osmand.plus.backup.BackupListeners.OnDeleteFilesListener;
 import net.osmand.plus.backup.RemoteFile;
+import net.osmand.plus.backup.webdav.WebDavStorage;
 import net.osmand.plus.backup.BackupError;
 import net.osmand.plus.backup.ThreadPoolTaskExecutor;
 import net.osmand.plus.backup.ThreadPoolTaskExecutor.OnThreadPoolTaskExecutorListener;
@@ -171,8 +172,18 @@ public abstract class BaseDeleteFilesCommand extends BackupCommand {
 		@Override
 		public Void call() {
 			OperationLog operationLog = new OperationLog("deleteFile", BackupHelper.DEBUG);
-			AndroidNetworkUtils.sendRequest(app, request, (result, error, resultCode) ->
-					response = new RequestResponse(request, result, error));
+			WebDavStorage webDavStorage = app.getBackupHelper().getWebDavStorage();
+			if (webDavStorage != null) {
+				try {
+					webDavStorage.deleteFile(remoteFile, byVersion);
+					response = new RequestResponse(request, "{\"status\":\"ok\"}", null);
+				} catch (Exception e) {
+					response = new RequestResponse(request, null, BackupHelper.getWebDavError(e));
+				}
+			} else {
+				AndroidNetworkUtils.sendRequest(app, request, (result, error, resultCode) ->
+						response = new RequestResponse(request, result, error));
+			}
 			if (response.getError() == null && !byVersion) {
 				app.getBackupHelper().getDbHelper().removeUploadedFileInfo(
 						new UploadedFileInfo(remoteFile.getType(), remoteFile.getName()));

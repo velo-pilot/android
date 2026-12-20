@@ -26,7 +26,8 @@ public enum SettingsItemType {
 	SEARCH_HISTORY,
 	NAVIGATION_HISTORY,
 	ONLINE_ROUTING_ENGINES,
-	ITINERARY_GROUPS;
+	ITINERARY_GROUPS,
+	BIKES;
 
 	@Nullable
 	public static SettingsItemType fromName(@NonNull String name) {

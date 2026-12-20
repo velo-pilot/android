@@ -22,8 +22,7 @@ import androidx.preference.PreferenceViewHolder;
 import net.osmand.plus.R;
 import net.osmand.plus.Version;
 import net.osmand.plus.activities.MapActivity;
-import net.osmand.plus.backup.ui.BackupAuthorizationFragment;
-import net.osmand.plus.backup.ui.BackupCloudFragment;
+import net.osmand.plus.backup.ui.BackupUiUtils;
 import net.osmand.plus.helpers.AndroidUiHelper;
 import net.osmand.plus.profiles.SelectBaseProfileBottomSheet;
 import net.osmand.plus.profiles.SelectProfileBottomSheet.OnSelectProfileCallback;
@@ -139,11 +138,7 @@ public class MainSettingsFragment extends BaseSettingsFragment implements OnSele
 		} else if (BACKUP_AND_RESTORE.equals(prefId)) {
 			MapActivity mapActivity = getMapActivity();
 			if (mapActivity != null) {
-				if (app.getBackupHelper().isRegistered()) {
-					BackupCloudFragment.showInstance(mapActivity.getSupportFragmentManager());
-				} else {
-					BackupAuthorizationFragment.showInstance(mapActivity.getSupportFragmentManager());
-				}
+				BackupUiUtils.showBackup(mapActivity);
 			}
 		} else if (EXPORT_TO_FILE.equals(prefId)) {
 			MapActivity mapActivity = getMapActivity();
@@ -193,7 +188,11 @@ public class MainSettingsFragment extends BaseSettingsFragment implements OnSele
 	private void setupBackupAndRestorePref() {
 		Preference backupSettings = findPreference(BACKUP_AND_RESTORE);
 		backupSettings.setIcon(getContentIcon(R.drawable.ic_action_cloud_upload));
-		backupSettings.setVisible(Version.isOsmAndPurchasesEnabled());
+		boolean webDav = app.getBackupHelper().isWebDav();
+		backupSettings.setVisible(Version.isOsmAndPurchasesEnabled() || webDav);
+		if (webDav) {
+			backupSettings.setTitle(R.string.webdav_sync);
+		}
 
 		if (app.getBackupHelper().isRegistered()) {
 			String time = getLastBackupTimeDescription(app, "");

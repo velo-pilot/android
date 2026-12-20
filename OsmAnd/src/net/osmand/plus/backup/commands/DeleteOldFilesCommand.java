@@ -46,6 +46,10 @@ public class DeleteOldFilesCommand extends BaseDeleteFilesCommand {
 
 	@Override
 	protected Void doInBackground(Object... objects) {
+		if (getHelper().isWebDav()) {
+			// a WebDAV folder keeps only the latest version of each file
+			return null;
+		}
 		Map<String, String> params = new HashMap<>();
 		params.put("deviceid", getHelper().getDeviceId());
 		params.put("accessToken", getHelper().getAccessToken());
@@ -102,22 +106,26 @@ public class DeleteOldFilesCommand extends BaseDeleteFilesCommand {
 			if (status != STATUS_SUCCESS) {
 				publishProgress(status, message);
 			} else {
-				List<RemoteFile> filesToDelete = new ArrayList<>();
-				if (types != null) {
-					for (RemoteFile file : remoteFiles) {
-						ExportType exportType = ExportType.findBy(file);
-						if (types.contains(exportType)) {
-							filesToDelete.add(file);
-						}
-					}
-				} else {
-					filesToDelete.addAll(remoteFiles);
-				}
-				if (!filesToDelete.isEmpty()) {
-					publishProgress(filesToDelete);
-					deleteFiles(filesToDelete);
-				}
+				deleteListedFiles(remoteFiles);
 			}
 		};
+	}
+
+	private void deleteListedFiles(@NonNull List<RemoteFile> remoteFiles) {
+		List<RemoteFile> filesToDelete = new ArrayList<>();
+		if (types != null) {
+			for (RemoteFile file : remoteFiles) {
+				ExportType exportType = ExportType.findBy(file);
+				if (types.contains(exportType)) {
+					filesToDelete.add(file);
+				}
+			}
+		} else {
+			filesToDelete.addAll(remoteFiles);
+		}
+		if (!filesToDelete.isEmpty()) {
+			publishProgress(filesToDelete);
+			deleteFiles(filesToDelete);
+		}
 	}
 }

@@ -259,6 +259,8 @@ public abstract class SettingsHelper {
 				}
 			} else if (object instanceof GlobalSettingsItem) {
 				result.add((GlobalSettingsItem) object);
+			} else if (object instanceof BikeGarageSettingsItem) {
+				result.add((BikeGarageSettingsItem) object);
 			} else if (object instanceof OnlineRoutingEngine) {
 				onlineRoutingEngines.add((OnlineRoutingEngine) object);
 			} else if (object instanceof GpxDirItem dirItem) {

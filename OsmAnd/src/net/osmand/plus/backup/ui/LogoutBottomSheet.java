@@ -9,6 +9,7 @@ import androidx.fragment.app.FragmentManager;
 
 import net.osmand.plus.utils.AndroidUtils;
 import net.osmand.plus.R;
+import net.osmand.plus.backup.webdav.WebDavStorage;
 import net.osmand.plus.widgets.dialogbutton.DialogButtonType;
 import net.osmand.plus.base.MenuBottomSheetDialogFragment;
 import net.osmand.plus.base.bottomsheetmenu.BaseBottomSheetItem;
@@ -21,10 +22,15 @@ public class LogoutBottomSheet extends MenuBottomSheetDialogFragment {
 
 	@Override
 	public void createMenuItems(Bundle savedInstanceState) {
-		items.add(new TitleItem(getString(R.string.logout_from_osmand_cloud)));
+		WebDavStorage webDavStorage = app.getBackupHelper().getWebDavStorage();
+		boolean webDav = webDavStorage != null;
+		items.add(new TitleItem(getString(webDav ? R.string.webdav_disconnect : R.string.logout_from_osmand_cloud)));
 
+		String description = webDav
+				? getString(R.string.webdav_disconnect_descr, webDavStorage.getServerName())
+				: getString(R.string.logout_from_osmand_cloud_decsr);
 		BaseBottomSheetItem item = new SimpleBottomSheetItem.Builder()
-				.setTitle(getString(R.string.logout_from_osmand_cloud_decsr))
+				.setTitle(description)
 				.setLayoutId(R.layout.bottom_sheet_item_title_long)
 				.create();
 		items.add(item);
@@ -47,7 +53,7 @@ public class LogoutBottomSheet extends MenuBottomSheetDialogFragment {
 
 	@Override
 	protected int getRightBottomButtonTextId() {
-		return R.string.shared_string_logout;
+		return app.getBackupHelper().isWebDav() ? R.string.webdav_disconnect : R.string.shared_string_logout;
 	}
 
 	@Override

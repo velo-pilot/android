@@ -31,9 +31,33 @@ class BikeHelper(private val app: OsmandApplication) {
 	fun getGarage(): BikeGarage = BikeGarage.decode(settings.BIKE_GARAGE.get())
 
 	fun saveGarage(garage: BikeGarage) {
+		if (garage == getGarage()) {
+			return
+		}
 		settings.BIKE_GARAGE.set(garage.encode())
+		settings.BIKE_GARAGE_EDIT_TIME.set(System.currentTimeMillis())
 		// the garage is in the global preferences, but Android only backs them up after being told they changed
 		BackupManager.dataChanged(app.packageName)
+		app.autoBackupHelper?.requestAutoBackup()
+	}
+
+	/** Stores a garage that came from the sync or an import; the caller sets the edit time. */
+	fun saveSyncedGarage(garage: BikeGarage) {
+		settings.BIKE_GARAGE.set(garage.encode())
+		BackupManager.dataChanged(app.packageName)
+	}
+
+	/**
+	 * When the garage last changed here. Bikes saved before this was recorded count as changed now, once, so the
+	 * first sync merges them with the bikes in the cloud instead of letting the cloud replace them.
+	 */
+	fun getGarageEditTime(): Long {
+		var time = settings.BIKE_GARAGE_EDIT_TIME.get()
+		if (time == 0L && getGarage().bikes.isNotEmpty()) {
+			time = System.currentTimeMillis()
+			settings.BIKE_GARAGE_EDIT_TIME.set(time)
+		}
+		return time
 	}
 
 	fun hasBikes(): Boolean = getGarage().bikes.isNotEmpty()

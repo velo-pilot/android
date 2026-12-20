@@ -2,6 +2,7 @@ package net.osmand.shared.vehicle.battery
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlin.random.Random
 
 /**
  * A battery the user owns, e.g. "Bosch PowerTube 625". Batteries are kept in one list and each bike refers to
@@ -145,10 +146,52 @@ data class BikeGarage(
 			}
 		}
 
-		// deleting takes a battery off its bikes first, so reusing the id of a deleted one is safe
+		/**
+		 * Three-way merge for the sync: [base] is the garage as last synced, [local] and [remote] the garages of
+		 * this device and of the cloud. Per bike and per battery: an addition or change on one side is kept, a
+		 * deletion on one side is kept unless the other side changed that item, and an item changed on both sides
+		 * takes the [remote] version. Battery references to deleted batteries are dropped.
+		 */
+		fun merge(base: BikeGarage, local: BikeGarage, remote: BikeGarage): BikeGarage {
+			val batteries = mergeById(base.batteries, local.batteries, remote.batteries) { it.id }
+			val batteryIds = batteries.map { it.id }.toSet()
+			val bikes = mergeById(base.bikes, local.bikes, remote.bikes) { it.id }.map { bike ->
+				if (bike.batteryIds.all { it in batteryIds }) bike
+				else bike.copy(batteryIds = bike.batteryIds.filter { it in batteryIds })
+			}
+			return BikeGarage(bikes, batteries)
+		}
+
+		private fun <T> mergeById(base: List<T>, local: List<T>, remote: List<T>, id: (T) -> String): List<T> {
+			val baseById = base.associateBy(id)
+			val localById = local.associateBy(id)
+			val remoteById = remote.associateBy(id)
+			// the remote order, then what only this device has, in its order
+			val ids = LinkedHashSet<String>()
+			remote.forEach { ids.add(id(it)) }
+			local.forEach { ids.add(id(it)) }
+			return ids.mapNotNull { key ->
+				val b = baseById[key]
+				val l = localById[key]
+				val r = remoteById[key]
+				when {
+					l == null && r == null -> null
+					l == null -> if (r == b) null else r
+					r == null -> if (l == b) null else l
+					l == r || r == b -> l
+					else -> r
+				}
+			}
+		}
+
+		// random, so bikes added on two devices before they sync don't get the same id
 		private fun newId(prefix: String, ids: List<String>): String {
-			val max = ids.mapNotNull { it.removePrefix(prefix).toIntOrNull() }.maxOrNull() ?: 0
-			return prefix + (max + 1)
+			while (true) {
+				val id = prefix + Random.nextInt(0x10000000, Int.MAX_VALUE).toString(16)
+				if (id !in ids) {
+					return id
+				}
+			}
 		}
 
 		private fun <T> replaceOrAdd(list: List<T>, item: T, match: (T) -> Boolean): List<T> {

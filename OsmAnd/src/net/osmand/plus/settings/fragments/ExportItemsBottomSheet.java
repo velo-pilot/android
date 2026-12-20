@@ -54,6 +54,7 @@ import net.osmand.plus.settings.backend.backup.exporttype.ExportType;
 import net.osmand.plus.settings.backend.backup.items.AttachedMediaSettingsItem;
 import net.osmand.plus.settings.backend.backup.items.FileSettingsItem;
 import net.osmand.plus.settings.backend.backup.items.FileSettingsItem.FileSubtype;
+import net.osmand.plus.settings.backend.backup.items.BikeGarageSettingsItem;
 import net.osmand.plus.settings.backend.backup.items.GlobalSettingsItem;
 import net.osmand.plus.settings.backend.backup.items.GpxDirSettingsItem;
 import net.osmand.plus.settings.backend.backup.items.GpxSettingsItem;
@@ -367,6 +368,10 @@ public class ExportItemsBottomSheet extends MenuBottomSheetDialogFragment {
 		} else if (object instanceof GlobalSettingsItem globalSettingsItem) {
 			item.setTitle(globalSettingsItem.getPublicName(app));
 			item.setIcon(getIcon(R.drawable.ic_action_settings, getItemIconColor(object)));
+		} else if (object instanceof BikeGarageSettingsItem bikesItem) {
+			item.setTitle(bikesItem.getPublicName(app));
+			item.setIcon(getIcon(R.drawable.ic_action_bicycle_dark, getItemIconColor(object)));
+			item.setDescription(String.valueOf(bikesItem.getGarage().getBikes().size()));
 		} else if (object instanceof MapMarkersGroup markersGroup) {
 			if (ExportType.ACTIVE_MARKERS.name().equals(markersGroup.getId())) {
 				item.setTitle(getString(R.string.map_markers));
