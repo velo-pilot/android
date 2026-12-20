@@ -335,7 +335,8 @@ dependencies {
 }
 
 afterEvaluate {
-	def remoteAarSnapshot = "master-snapshot"
+	// Pinned to an OsmAndCore release: master-snapshot follows OsmAnd's master, whose API changes break this fork's older code
+	def remoteAarSnapshot = "5.5"
 	def localAarFile = file("../../core/wrappers/android/build/outputs/aar/OsmAndCore_android-debug.aar")
 
 	def requestedTasks = gradle.startParameter.taskNames.join(",").toLowerCase()
