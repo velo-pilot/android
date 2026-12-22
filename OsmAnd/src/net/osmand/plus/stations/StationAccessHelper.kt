@@ -86,7 +86,7 @@ class StationAccessHelper(private val app: OsmandApplication) : ResourceManager.
 		removeOthers(index?.filesFor(regions).orEmpty())
 		load()
 
-		if (regions.isEmpty() || isUpToDate(regions)) {
+		if (regions.isEmpty() || isUpToDate(regions, index)) {
 			return
 		}
 		if (!app.settings.isInternetConnectionAvailable(true)) {
@@ -102,10 +102,14 @@ class StationAccessHelper(private val app: OsmandApplication) : ResourceManager.
 		load()
 	}
 
-	private fun isUpToDate(regions: Set<String>): Boolean {
+	/**
+	 * Whether the last check was for these countries and recent enough. Countries without data at the last check
+	 * are checked again sooner: we add countries one by one, and their data should not wait a month.
+	 */
+	private fun isUpToDate(regions: Set<String>, index: StationAccessIndex?): Boolean {
 		val age = System.currentTimeMillis() - app.settings.STATION_ACCESS_CHECKED_TIME.get()
-		return app.settings.STATION_ACCESS_CHECKED_REGIONS.get() == key(regions)
-				&& age in 0..CHECK_INTERVAL_MILLIS
+		val interval = if (index?.covers(regions) == true) CHECK_INTERVAL_MILLIS else MISSING_CHECK_INTERVAL_MILLIS
+		return app.settings.STATION_ACCESS_CHECKED_REGIONS.get() == key(regions) && age in 0..interval
 	}
 
 	private fun key(regions: Set<String>) = regions.sorted().joinToString(",")
@@ -196,6 +200,7 @@ class StationAccessHelper(private val app: OsmandApplication) : ResourceManager.
 		private const val TEMP_EXT = ".part"
 		private const val MAP_CLOSED_DELAY_SECONDS = 10L
 		private val CHECK_INTERVAL_MILLIS = TimeUnit.DAYS.toMillis(30)
+		private val MISSING_CHECK_INTERVAL_MILLIS = TimeUnit.DAYS.toMillis(1)
 
 		// Map files end in the version of the map format, e.g. Belgium_flanders_europe_2.obf
 		private val VERSION_SUFFIX = Regex("_\\d+$")

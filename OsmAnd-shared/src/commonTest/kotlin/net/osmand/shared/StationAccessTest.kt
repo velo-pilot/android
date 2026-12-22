@@ -9,8 +9,10 @@ import net.osmand.shared.transport.StationAccessIndex
 import net.osmand.shared.transport.StationPlatforms
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class StationAccessTest {
 
@@ -66,5 +68,16 @@ class StationAccessTest {
 			"nl":{"file":"nl.json","region":"europe_netherlands","sha256":"bb"},
 			"xx":{"file":"../xx.json","region":"europe_belgium","sha256":"cc"}}}"""))
 		assertEquals(listOf(StationAccessFile("be.json", "europe_belgium", "aa")), index.filesFor(setOf("europe_belgium", "europe_spain")))
+	}
+
+	@Test
+	fun countriesWithoutData() {
+		val index = assertNotNull(StationAccessIndex.decode("""{"format":1,"countries":{
+			"be":{"file":"be.json","region":"europe_belgium","sha256":"aa"},
+			"xx":{"file":"../xx.json","region":"europe_spain","sha256":"cc"}}}"""))
+		assertTrue(index.covers(setOf("europe_belgium")))
+		assertTrue(index.covers(emptySet()))
+		assertFalse(index.covers(setOf("europe_belgium", "europe_germany")))
+		assertFalse(index.covers(setOf("europe_spain")))
 	}
 }

@@ -99,6 +99,9 @@ data class StationAccessIndex(val format: Int, val countries: Map<String, Statio
 	fun filesFor(regions: Set<String>): List<StationAccessFile> =
 		countries.values.filter { it.region in regions && FILE_NAME.matches(it.file) }
 
+	/** Whether there is a file for each of [regions]. */
+	fun covers(regions: Set<String>): Boolean = filesFor(regions).map { it.region }.toSet().containsAll(regions)
+
 	companion object {
 		private val FILE_NAME = Regex("[a-z0-9_-]+\\.json")
 
