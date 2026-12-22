@@ -365,6 +365,12 @@
 			</ifnot></ifnot></ifnot></ifnot></ifnot>
 			</ifnot></ifnot></if>
 
+			<!-- Dismount signs: walking too -->
+			<if param="allow_walking_with_bike">
+				<select value="0" t="moped" v="dismount"/>
+				<select value="0" t="bicycle" v="dismount"/>
+			</if>
+
 			<!-- Contraflow for cyclists (M2/M4) does not include speed pedelecs unless the sub-sign shows
 			     the speed pedelec symbol; OsmAnd maps do not store oneway:moped. -->
 			<if param="allow_bicycle_contraflow">
@@ -502,51 +508,58 @@
 			<ifnot t="moped" v="yes"><ifnot t="moped" v="designated"><ifnot t="moped" v="permissive"><ifnot t="moped" v="destination"><ifnot t="moped" v="dismount">
 				<ifnot param="allow_pedestrian_zones">
 					<!-- moped=no with bicycle=designated is read as a cycle path open to class P -->
-					<select value="0.8" t="highway" v="pedestrian"><ifnot t="moped" v="no"/></select>
-					<select value="0.8" t="highway" v="pedestrian"><ifnot t="bicycle" v="designated"/></select>
+					<select value="1" t="highway" v="pedestrian"><ifnot t="moped" v="no"/></select>
+					<select value="1" t="highway" v="pedestrian"><ifnot t="bicycle" v="designated"/></select>
 				</ifnot>
 				<ifnot param="moped_rules">
-					<select value="0.8" t="segregated" v="no"/>
-					<select value="0.8" t="highway" v="footway"><ifnot t="bicycle" v="designated"/></select>
-					<select value="0.8" t="bicycle" v="no"><ifnot t="moped" v="no"/></select>
+					<select value="1" t="segregated" v="no"/>
+					<select value="1" t="highway" v="footway"><ifnot t="bicycle" v="designated"/></select>
+					<select value="1" t="bicycle" v="no"><ifnot t="moped" v="no"/></select>
 				</ifnot>
 				<if param="moped_rules">
-					<select value="0.8" t="highway" v="footway"/>
-					<select value="0.8" t="highway" v="path"/>
+					<select value="1" t="highway" v="footway"/>
+					<select value="1" t="highway" v="path"/>
 				</if>
 				<!-- Roads closed to vehicles where a speed pedelec may not ride: walk on the sidewalk -->
 				<ifnot t="highway" v="cycleway"><ifnot t="highway" v="footway"><ifnot t="highway" v="pedestrian">
 				<ifnot t="moped" v="no"><ifnot t="access" v="no"><ifnot t="access" v="agricultural"><ifnot t="access" v="forestry">
 					<if param="moped_rules">
-						<select value="0.8" t="vehicle" v="no"/>
-						<select value="0.8" t="vehicle" v="agricultural"/>
-						<select value="0.8" t="vehicle" v="forestry"/>
-						<select value="0.8" t="motor_vehicle" v="no"/>
-						<select value="0.8" t="motor_vehicle" v="agricultural"/>
-						<select value="0.8" t="motor_vehicle" v="forestry"/>
+						<select value="1" t="vehicle" v="no"/>
+						<select value="1" t="vehicle" v="agricultural"/>
+						<select value="1" t="vehicle" v="forestry"/>
+						<select value="1" t="motor_vehicle" v="no"/>
+						<select value="1" t="motor_vehicle" v="agricultural"/>
+						<select value="1" t="motor_vehicle" v="forestry"/>
 					</if>
 					<ifnot param="moped_rules">
 						<ifnot t="bicycle" v="yes"><ifnot t="bicycle" v="designated"><ifnot t="bicycle" v="permissive">
-							<select value="0.8" t="vehicle" v="no"/>
-							<select value="0.8" t="vehicle" v="agricultural"/>
-							<select value="0.8" t="vehicle" v="forestry"/>
-							<select value="0.8" t="motor_vehicle" v="no"/>
-							<select value="0.8" t="motor_vehicle" v="agricultural"/>
-							<select value="0.8" t="motor_vehicle" v="forestry"/>
+							<select value="1" t="vehicle" v="no"/>
+							<select value="1" t="vehicle" v="agricultural"/>
+							<select value="1" t="vehicle" v="forestry"/>
+							<select value="1" t="motor_vehicle" v="no"/>
+							<select value="1" t="motor_vehicle" v="agricultural"/>
+							<select value="1" t="motor_vehicle" v="forestry"/>
 						</ifnot></ifnot></ifnot>
 						<ifnot param="allow_closed_to_vehicles"><ifnot t="route_bicycle">
-							<select value="0.8" t="vehicle" v="no"/>
-							<select value="0.8" t="vehicle" v="agricultural"/>
-							<select value="0.8" t="vehicle" v="forestry"/>
-							<select value="0.8" t="motor_vehicle" v="no"/>
-							<select value="0.8" t="motor_vehicle" v="agricultural"/>
-							<select value="0.8" t="motor_vehicle" v="forestry"/>
+							<select value="1" t="vehicle" v="no"/>
+							<select value="1" t="vehicle" v="agricultural"/>
+							<select value="1" t="vehicle" v="forestry"/>
+							<select value="1" t="motor_vehicle" v="no"/>
+							<select value="1" t="motor_vehicle" v="agricultural"/>
+							<select value="1" t="motor_vehicle" v="forestry"/>
 						</ifnot></ifnot>
 					</ifnot>
 				</ifnot></ifnot></ifnot></ifnot>
 				</ifnot></ifnot></ifnot>
 			</ifnot></ifnot></ifnot></ifnot></ifnot>
 			</ifnot></ifnot></if>
+
+			<!-- Dismount signs: walking too (speed 5 above), with the same cost; switched off they stay a
+			     last resort -->
+			<if param="allow_walking_with_bike">
+				<select value="1" t="moped" v="dismount"/>
+				<select value="1" t="bicycle" v="dismount"/>
+			</if>
 
 			<!-- Cycle node network: ways off the network, in the order of the table below -->
 			<if param="node_network_prefer">
@@ -851,7 +864,7 @@
 
 		<!-- ============================ Transitions ============================ -->
 		<!-- Routing cost of |a - b| / 2 seconds between ways with different values: stepping off or back
-		     on the bike costs 10 s each -->
+		     on the bike costs 5 s each -->
 		<way attribute="penalty_transition">
 			<!-- Walking with the bike (same rule set in access, oneway, speed, priority and
 			     penalty_transition; WalkingWithBikeTest keeps the copies in sync) -->
@@ -859,51 +872,57 @@
 			<ifnot t="moped" v="yes"><ifnot t="moped" v="designated"><ifnot t="moped" v="permissive"><ifnot t="moped" v="destination"><ifnot t="moped" v="dismount">
 				<ifnot param="allow_pedestrian_zones">
 					<!-- moped=no with bicycle=designated is read as a cycle path open to class P -->
-					<select value="20" t="highway" v="pedestrian"><ifnot t="moped" v="no"/></select>
-					<select value="20" t="highway" v="pedestrian"><ifnot t="bicycle" v="designated"/></select>
+					<select value="10" t="highway" v="pedestrian"><ifnot t="moped" v="no"/></select>
+					<select value="10" t="highway" v="pedestrian"><ifnot t="bicycle" v="designated"/></select>
 				</ifnot>
 				<ifnot param="moped_rules">
-					<select value="20" t="segregated" v="no"/>
-					<select value="20" t="highway" v="footway"><ifnot t="bicycle" v="designated"/></select>
-					<select value="20" t="bicycle" v="no"><ifnot t="moped" v="no"/></select>
+					<select value="10" t="segregated" v="no"/>
+					<select value="10" t="highway" v="footway"><ifnot t="bicycle" v="designated"/></select>
+					<select value="10" t="bicycle" v="no"><ifnot t="moped" v="no"/></select>
 				</ifnot>
 				<if param="moped_rules">
-					<select value="20" t="highway" v="footway"/>
-					<select value="20" t="highway" v="path"/>
+					<select value="10" t="highway" v="footway"/>
+					<select value="10" t="highway" v="path"/>
 				</if>
 				<!-- Roads closed to vehicles where a speed pedelec may not ride: walk on the sidewalk -->
 				<ifnot t="highway" v="cycleway"><ifnot t="highway" v="footway"><ifnot t="highway" v="pedestrian">
 				<ifnot t="moped" v="no"><ifnot t="access" v="no"><ifnot t="access" v="agricultural"><ifnot t="access" v="forestry">
 					<if param="moped_rules">
-						<select value="20" t="vehicle" v="no"/>
-						<select value="20" t="vehicle" v="agricultural"/>
-						<select value="20" t="vehicle" v="forestry"/>
-						<select value="20" t="motor_vehicle" v="no"/>
-						<select value="20" t="motor_vehicle" v="agricultural"/>
-						<select value="20" t="motor_vehicle" v="forestry"/>
+						<select value="10" t="vehicle" v="no"/>
+						<select value="10" t="vehicle" v="agricultural"/>
+						<select value="10" t="vehicle" v="forestry"/>
+						<select value="10" t="motor_vehicle" v="no"/>
+						<select value="10" t="motor_vehicle" v="agricultural"/>
+						<select value="10" t="motor_vehicle" v="forestry"/>
 					</if>
 					<ifnot param="moped_rules">
 						<ifnot t="bicycle" v="yes"><ifnot t="bicycle" v="designated"><ifnot t="bicycle" v="permissive">
-							<select value="20" t="vehicle" v="no"/>
-							<select value="20" t="vehicle" v="agricultural"/>
-							<select value="20" t="vehicle" v="forestry"/>
-							<select value="20" t="motor_vehicle" v="no"/>
-							<select value="20" t="motor_vehicle" v="agricultural"/>
-							<select value="20" t="motor_vehicle" v="forestry"/>
+							<select value="10" t="vehicle" v="no"/>
+							<select value="10" t="vehicle" v="agricultural"/>
+							<select value="10" t="vehicle" v="forestry"/>
+							<select value="10" t="motor_vehicle" v="no"/>
+							<select value="10" t="motor_vehicle" v="agricultural"/>
+							<select value="10" t="motor_vehicle" v="forestry"/>
 						</ifnot></ifnot></ifnot>
 						<ifnot param="allow_closed_to_vehicles"><ifnot t="route_bicycle">
-							<select value="20" t="vehicle" v="no"/>
-							<select value="20" t="vehicle" v="agricultural"/>
-							<select value="20" t="vehicle" v="forestry"/>
-							<select value="20" t="motor_vehicle" v="no"/>
-							<select value="20" t="motor_vehicle" v="agricultural"/>
-							<select value="20" t="motor_vehicle" v="forestry"/>
+							<select value="10" t="vehicle" v="no"/>
+							<select value="10" t="vehicle" v="agricultural"/>
+							<select value="10" t="vehicle" v="forestry"/>
+							<select value="10" t="motor_vehicle" v="no"/>
+							<select value="10" t="motor_vehicle" v="agricultural"/>
+							<select value="10" t="motor_vehicle" v="forestry"/>
 						</ifnot></ifnot>
 					</ifnot>
 				</ifnot></ifnot></ifnot></ifnot>
 				</ifnot></ifnot></ifnot>
 			</ifnot></ifnot></ifnot></ifnot></ifnot>
 			</ifnot></ifnot></if>
+
+			<!-- Dismount signs: walking too -->
+			<if param="allow_walking_with_bike">
+				<select value="10" t="moped" v="dismount"/>
+				<select value="10" t="bicycle" v="dismount"/>
+			</if>
 		</way>
 
 		<!-- ============================ Elevation (optional) ============================ -->

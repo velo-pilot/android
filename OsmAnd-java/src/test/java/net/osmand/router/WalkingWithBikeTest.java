@@ -27,11 +27,11 @@ import java.util.Map;
 public class WalkingWithBikeTest {
 
 	static final String ALLOW_WALKING = RouteResultPreparation.ALLOW_WALKING_WITH_BIKE;
-	private static final float WALKING_TRANSITION = 20;
+	private static final float WALKING_TRANSITION = 10;
 
 	private static final String SPEED_PEDELEC = "speed_pedelec";
 	private static final double PEDELEC_WALKING_KMH = 5;
-	private static final float PEDELEC_WALKING_PRIORITY = 0.8f;
+	private static final float PEDELEC_WALKING_PRIORITY = 1f;
 	private static final String[][] PEDELEC_PARAM_SETS = {
 			{},
 			{"moped_rules"},
@@ -45,6 +45,8 @@ public class WalkingWithBikeTest {
 	private static final String[] BICYCLES = {"bicycle", "e_bike", "cargo_bike", "road_bike", "mountain_bike",
 			"velomobile", "trike", "e_scooter"};
 	private static final double BICYCLE_WALKING_KMH = 4;
+	// routing raises the 4 km/h to minSpeed (5 km/h): 5 x 0.8 = the real 4 km/h
+	private static final float BICYCLE_WALKING_PRIORITY = 0.8f;
 	private static final String[][] BICYCLE_PARAM_SETS = {
 			{},
 			{"driving_style_speed"},
@@ -90,6 +92,43 @@ public class WalkingWithBikeTest {
 		// C3 street open to buses and bicycles, off a signed cycle route
 		assertPedelecWalk(tags("highway", "residential", "motor_vehicle", "no", "bicycle", "yes", "oneway", "yes"));
 		assertPedelecWalk(tags("highway", "path"), "moped_rules");
+	}
+
+	@Test
+	public void testWalkingCostsRealTime() {
+		// Walking costs what it takes, like riding a road with priority 1: the route walks wherever that is quicker
+		GeneralRouter pedelec = router(SPEED_PEDELEC, ALLOW_WALKING);
+		for (Map<String, String> tags : Arrays.asList(tags("highway", "footway"), tags("highway", "pedestrian"),
+				tags("highway", "cycleway", "bicycle", "dismount"), tags("highway", "path", "moped", "dismount"),
+				tags("highway", "cycleway", "moped", "dismount", "oneway", "yes"))) {
+			RouteDataObject way = way(tags);
+			Assert.assertEquals(tags.toString(), PEDELEC_WALKING_KMH, routingKmh(pedelec, way), 0.01);
+			Assert.assertEquals(tags.toString(), WALKING_TRANSITION, pedelec.getPenaltyTransition(way), 0.001);
+			Assert.assertEquals(tags.toString(), 0, pedelec.isOneWay(way));
+		}
+		// Walking off: dismount signs stay a last resort
+		RouteDataObject dismount = way(tags("highway", "cycleway", "bicycle", "dismount"));
+		Assert.assertTrue(routingKmh(router(SPEED_PEDELEC), dismount) < 1);
+		Assert.assertEquals(0, router(SPEED_PEDELEC).getPenaltyTransition(dismount), 0.001);
+
+		for (String profile : BICYCLES) {
+			GeneralRouter r = router(profile, ALLOW_WALKING);
+			List<Map<String, String>> walks = new ArrayList<>(Arrays.asList(tags("highway", "footway"),
+					tags("highway", "pedestrian"), tags("highway", "footway", "footway", "sidewalk")));
+			if (profile.equals("bicycle") || profile.equals("e_bike")) {
+				// the other profiles put their own priorities for paths and roads first
+				walks.addAll(Arrays.asList(tags("highway", "path", "bicycle", "dismount"),
+						tags("highway", "path", "bicycle", "no"), tags("highway", "residential", "vehicle", "no")));
+			}
+			for (Map<String, String> tags : walks) {
+				String msg = profile + " " + tags;
+				Assert.assertEquals(msg, BICYCLE_WALKING_KMH, routingKmh(r, way(tags)), 0.01);
+			}
+			// Stairs: the bike is carried, slower than walking
+			Assert.assertTrue(profile, routingKmh(r, way(tags("highway", "steps", "bicycle", "no"))) < BICYCLE_WALKING_KMH);
+			// Avoid footways: also on foot
+			Assert.assertTrue(profile, routingKmh(router(profile, ALLOW_WALKING, "avoid_footways"), way(tags("highway", "footway"))) < 1);
+		}
 	}
 
 	@Test
@@ -145,12 +184,17 @@ public class WalkingWithBikeTest {
 				if (rideAccess == 1) {
 					Assert.assertEquals("riding stays allowed: " + msg, 1, walkAccess);
 					Assert.assertEquals("speed: " + msg, ride.defineRoutingSpeed(way, true), walk.defineRoutingSpeed(way, true), 0.001);
-					Assert.assertEquals("priority: " + msg, ride.defineSpeedPriority(way, true), walk.defineSpeedPriority(way, true), 0.001);
-					Assert.assertEquals("oneway: " + msg, ride.isOneWay(way), walk.isOneWay(way));
-					Assert.assertEquals("transition: " + msg, 0, walk.getPenaltyTransition(way), 0.001);
 					if (ruleSpeed(walk, way) <= PEDELEC_WALKING_KMH + 0.01) {
-						// dismount signs: legal, but on foot
+						// dismount signs: legal, but on foot, at the walking cost
 						Assert.assertTrue("only dismount signs walk: " + msg, tags.containsValue("dismount"));
+						walking++;
+						Assert.assertEquals("dismount priority: " + msg, PEDELEC_WALKING_PRIORITY, walk.defineSpeedPriority(way, true), 0.001);
+						Assert.assertEquals("dismount oneway: " + msg, 0, walk.isOneWay(way));
+						Assert.assertEquals("dismount transition: " + msg, WALKING_TRANSITION, walk.getPenaltyTransition(way), 0.001);
+					} else {
+						Assert.assertEquals("priority: " + msg, ride.defineSpeedPriority(way, true), walk.defineSpeedPriority(way, true), 0.001);
+						Assert.assertEquals("oneway: " + msg, ride.isOneWay(way), walk.isOneWay(way));
+						Assert.assertEquals("transition: " + msg, 0, walk.getPenaltyTransition(way), 0.001);
 					}
 				} else if (walkAccess == 1) {
 					walking++;
@@ -241,7 +285,8 @@ public class WalkingWithBikeTest {
 						Assert.assertEquals("walking speed: " + msg, BICYCLE_WALKING_KMH, ruleSpeed(walk, way), 0.01);
 						Assert.assertEquals("walking oneway: " + msg, 0, walk.isOneWay(way));
 						Assert.assertEquals("walking transition: " + msg, WALKING_TRANSITION, walk.getPenaltyTransition(way), 0.001);
-						Assert.assertEquals("priority: " + msg, ride.defineSpeedPriority(way, true), walk.defineSpeedPriority(way, true), 0.001);
+						Assert.assertEquals("walking priority: " + msg, bicycleWalkingPriority(walk, way, tags, params),
+								walk.defineSpeedPriority(way, true), 0.001);
 					} else if (walkAccess == 1) {
 						Assert.assertEquals("oneway: " + msg, ride.isOneWay(way), walk.isOneWay(way));
 						Assert.assertEquals("transition: " + msg, ride.getPenaltyTransition(way), walk.getPenaltyTransition(way), 0.001);
@@ -324,6 +369,27 @@ public class WalkingWithBikeTest {
 	}
 
 	// ---------------------------------------------------------------- helpers
+
+	// The node network keeps its own priorities off the network, avoid_footways its 0.1 for footways
+	private static float bicycleWalkingPriority(GeneralRouter walk, RouteDataObject way,
+			Map<String, String> tags, String[] params) {
+		List<String> p = Arrays.asList(params);
+		if ((p.contains("node_network_prefer") || p.contains("node_network_strict")) && !tags.containsKey("route_bicycle")) {
+			return walk.defineSpeedPriority(way, true);
+		}
+		if ("steps".equals(tags.get("highway"))) {
+			return walk.defineSpeedPriority(way, true);
+		}
+		if (p.contains("avoid_footways") && "footway".equals(tags.get("highway"))) {
+			return 0.1f;
+		}
+		return BICYCLE_WALKING_PRIORITY;
+	}
+
+	// km/h the router plans with: speed after minSpeed, times priority
+	private static double routingKmh(GeneralRouter router, RouteDataObject way) {
+		return router.defineRoutingSpeed(way, true) * router.defineSpeedPriority(way, true) * 3.6;
+	}
 
 	private static void assertPedelecWalk(Map<String, String> tags, String... params) {
 		RouteDataObject way = way(tags);

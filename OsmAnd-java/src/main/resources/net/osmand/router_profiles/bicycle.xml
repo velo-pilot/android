@@ -48,7 +48,7 @@
 		<parameter id="allow_walking_with_bike" name="Allow walking with the bike" description="Where you may not ride (pedestrian zones, footways, dismount signs), the route can have you walk beside the bike, and tells you when to step off and get back on" type="boolean" default="true" hhRouting="false"/>
 
 		<way attribute="access">
-			<!-- Walking with the bike (same rule set in access, oneway, speed and penalty_transition;
+			<!-- Walking with the bike (same rule set in access, oneway, speed, priority and penalty_transition;
 			     WalkingWithBikeTest keeps the copies in sync) -->
 			<if param="allow_walking_with_bike"><ifnot t="foot" v="no"><ifnot t="foot" v="use_sidepath">
 			<ifnot t="bicycle" v="yes"><ifnot t="bicycle" v="designated"><ifnot t="bicycle" v="permissive"><ifnot t="bicycle" v="destination"><ifnot t="cycleway:bicycle" v="designated">
@@ -70,7 +70,7 @@
 		</way>
 
 		<way attribute="oneway">
-			<!-- Walking with the bike (same rule set in access, oneway, speed and penalty_transition;
+			<!-- Walking with the bike (same rule set in access, oneway, speed, priority and penalty_transition;
 			     WalkingWithBikeTest keeps the copies in sync) -->
 			<if param="allow_walking_with_bike"><ifnot t="foot" v="no"><ifnot t="foot" v="use_sidepath">
 			<ifnot t="bicycle" v="yes"><ifnot t="bicycle" v="designated"><ifnot t="bicycle" v="permissive"><ifnot t="bicycle" v="destination"><ifnot t="cycleway:bicycle" v="designated">
@@ -92,7 +92,7 @@
 		</way>
 
 		<way attribute="speed" type="speed">
-			<!-- Walking with the bike (same rule set in access, oneway, speed and penalty_transition;
+			<!-- Walking with the bike (same rule set in access, oneway, speed, priority and penalty_transition;
 			     WalkingWithBikeTest keeps the copies in sync) -->
 			<if param="allow_walking_with_bike"><ifnot t="foot" v="no"><ifnot t="foot" v="use_sidepath">
 			<ifnot t="bicycle" v="yes"><ifnot t="bicycle" v="designated"><ifnot t="bicycle" v="permissive"><ifnot t="bicycle" v="destination"><ifnot t="cycleway:bicycle" v="designated">
@@ -114,9 +114,9 @@
 		</way>
 
 		<!-- Routing cost of |a - b| / 2 seconds between ways with different values: stepping off or back on
-		     the bike costs about 10 s each -->
+		     the bike costs about 5 s each -->
 		<way attribute="penalty_transition">
-			<!-- Walking with the bike (same rule set in access, oneway, speed and penalty_transition;
+			<!-- Walking with the bike (same rule set in access, oneway, speed, priority and penalty_transition;
 			     WalkingWithBikeTest keeps the copies in sync) -->
 			<if param="allow_walking_with_bike"><ifnot t="foot" v="no"><ifnot t="foot" v="use_sidepath">
 			<ifnot t="bicycle" v="yes"><ifnot t="bicycle" v="designated"><ifnot t="bicycle" v="permissive"><ifnot t="bicycle" v="destination"><ifnot t="cycleway:bicycle" v="designated">
@@ -124,12 +124,12 @@
 			<ifnot t="highway" v="motorway"><ifnot t="highway" v="motorway_link"><ifnot t="motorroad" v="yes"><ifnot t="highway" v="construction"><ifnot t="highway" v="proposed">
 			<!-- Zebra crossings: too short to announce, and walking them would push routes away from them -->
 			<ifnot t="footway" v="crossing">
-				<select value="20" t="bicycle" v="no"/>
-				<select value="20" t="bicycle" v="dismount"/>
-				<select value="20" t="highway" v="pedestrian"/>
-				<select value="20" t="highway" v="footway"/>
+				<select value="10" t="bicycle" v="no"/>
+				<select value="10" t="bicycle" v="dismount"/>
+				<select value="10" t="highway" v="pedestrian"/>
+				<select value="10" t="highway" v="footway"/>
 				<!-- Roads closed to all vehicles (C3) -->
-				<select value="20" t="vehicle" v="no"/>
+				<select value="10" t="vehicle" v="no"/>
 			</ifnot>
 			</ifnot></ifnot></ifnot></ifnot></ifnot>
 			</ifnot></ifnot></ifnot></ifnot>
@@ -240,6 +240,33 @@
 					<select value="0.28"/>
 				</ifnot>
 			</if>
+			<!-- Walking with the bike (same rule set in access, oneway, speed, priority and penalty_transition;
+			     WalkingWithBikeTest keeps the copies in sync). After the node network, so "Stay on the network"
+			     still holds. Costed at the real walking time: routing raises walkingSpeed (4) to minSpeed (5),
+			     and 5 x 0.8 = 4 km/h. -->
+			<if param="allow_walking_with_bike"><ifnot t="foot" v="no"><ifnot t="foot" v="use_sidepath">
+			<ifnot t="bicycle" v="yes"><ifnot t="bicycle" v="designated"><ifnot t="bicycle" v="permissive"><ifnot t="bicycle" v="destination"><ifnot t="cycleway:bicycle" v="designated">
+			<ifnot t="access" v="no"><ifnot t="access" v="private"><ifnot t="vehicle" v="private"><ifnot t="osmand_change" v="delete">
+			<ifnot t="highway" v="motorway"><ifnot t="highway" v="motorway_link"><ifnot t="motorroad" v="yes"><ifnot t="highway" v="construction"><ifnot t="highway" v="proposed">
+			<!-- Zebra crossings: too short to announce, and walking them would push routes away from them -->
+			<!-- Stairs keep the priorities below: the bike is carried, slower than walking -->
+			<ifnot t="footway" v="crossing"><ifnot t="highway" v="steps">
+				<!-- Avoid footways (routing.xml): also on foot -->
+				<if param="avoid_footways">
+					<select value="0.1" t="highway" v="footway"/>
+				</if>
+				<select value="0.8" t="bicycle" v="no"/>
+				<select value="0.8" t="bicycle" v="dismount"/>
+				<select value="0.8" t="highway" v="pedestrian"/>
+				<select value="0.8" t="highway" v="footway"/>
+				<!-- Roads closed to all vehicles (C3) -->
+				<select value="0.8" t="vehicle" v="no"/>
+			</ifnot></ifnot>
+			</ifnot></ifnot></ifnot></ifnot></ifnot>
+			</ifnot></ifnot></ifnot></ifnot>
+			</ifnot></ifnot></ifnot></ifnot></ifnot>
+			</ifnot></ifnot></if>
+
 			<if param="driving_style_leisure">
 				<select value="0.2" t="highway" v="steps"/>
 				<select value="0.1" t="bicycle" v="private"/>
