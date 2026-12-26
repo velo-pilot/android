@@ -80,4 +80,17 @@ class StationAccessTest {
 		assertFalse(index.covers(setOf("europe_belgium", "europe_germany")))
 		assertFalse(index.covers(setOf("europe_spain")))
 	}
+
+	@Test
+	fun platformEasy() {
+		fun platform(access: PlatformAccess, height: Int?, step: BoardingStep?) =
+			StationPlatforms(listOf("1"), access, height, step).easy
+		assertEquals(BikeBoarding.ALL, platform(PlatformAccess.LIFT, 76, BoardingStep.LEVEL))
+		assertEquals(BikeBoarding.NONE, platform(PlatformAccess.LEVEL, 28, BoardingStep.HIGH))
+		assertEquals(BikeBoarding.NONE, platform(PlatformAccess.GUTTER, 76, BoardingStep.LEVEL))
+		assertEquals(BikeBoarding.NONE, platform(PlatformAccess.STAIRS, null, null))
+		assertEquals(BikeBoarding.NONE, platform(PlatformAccess.UNKNOWN, 55, BoardingStep.SMALL))
+		assertEquals(BikeBoarding.UNKNOWN, platform(PlatformAccess.UNKNOWN, 76, BoardingStep.LEVEL))
+		assertEquals(BikeBoarding.UNKNOWN, platform(PlatformAccess.LEVEL, null, null))
+	}
 }

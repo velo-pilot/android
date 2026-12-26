@@ -20,7 +20,8 @@
 	<string name="station_access_unknown">Niet bekend</string>
 	<string name="station_access_track">Spoor %1$s</string>
 	<string name="station_access_tracks">Sporen %1$s</string>
-	<string name="station_access_platform">%1$s: %2$s; %3$s</string>
+	<string name="station_access_getting_there">Naar het perron: %1$s</string>
+	<string name="station_access_boarding">Instappen: %1$s</string>
 	<string name="platform_access_level">gelijkvloers of met helling</string>
 	<string name="platform_access_lift">lift</string>
 	<string name="platform_access_gutter">trap met fietsgoot</string>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mark of a station's or platform's bike access, the same as on velopilot.be/stations (layouts/partials/station-marker.html
+     in velo-pilot/site). White: StationAccessRow paints it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+	android:width="24dp"
+	android:height="24dp"
+	android:viewportWidth="14"
+	android:viewportHeight="14">
+	<group
+		android:translateX="7"
+		android:translateY="7">
+		<path
+			android:fillColor="#FFFFFFFF"
+			android:pathData="M0,-5.4L5.4,0L0,5.4L-5.4,0Z" />
+	</group>
+</vector>

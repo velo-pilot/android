@@ -792,6 +792,14 @@
     <color name="scrim_dark">#52000000</color>
 	
 
-
+	<!-- Bike access of a station, as on velopilot.be/stations (assets/css/velopilot.css in velo-pilot/site): told apart
+	     by colour-blind people too, and the marks' shapes say the same -->
+	<color name="station_access_all_light">#0B7FAB</color>
+	<color name="station_access_all_dark">#12A5C9</color>
+	<color name="station_access_some">#C98500</color>
+	<color name="station_access_none_light">#C2374A</color>
+	<color name="station_access_none_dark">#E0566A</color>
+	<color name="station_access_unknown_light">#7B8194</color>
+	<color name="station_access_unknown_dark">#8D94AB</color>
 
 </resources>

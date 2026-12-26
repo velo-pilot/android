@@ -20,7 +20,8 @@
 	<string name="station_access_unknown">Inconnu</string>
 	<string name="station_access_track">Voie %1$s</string>
 	<string name="station_access_tracks">Voies %1$s</string>
-	<string name="station_access_platform">%1$s : %2$s ; %3$s</string>
+	<string name="station_access_getting_there">Accès au quai : %1$s</string>
+	<string name="station_access_boarding">Montée dans le train : %1$s</string>
 	<string name="platform_access_level">de plain-pied ou par une rampe</string>
 	<string name="platform_access_lift">ascenseur</string>
 	<string name="platform_access_gutter">escalier avec goulotte à vélos</string>

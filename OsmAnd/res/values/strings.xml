@@ -58,7 +58,8 @@
 	<string name="station_access_unknown">Not known</string>
 	<string name="station_access_track">Track %1$s</string>
 	<string name="station_access_tracks">Tracks %1$s</string>
-	<string name="station_access_platform">%1$s: %2$s; %3$s</string>
+	<string name="station_access_getting_there">Getting there: %1$s</string>
+	<string name="station_access_boarding">Boarding: %1$s</string>
 	<string name="platform_access_level">street level or ramp</string>
 	<string name="platform_access_lift">lift</string>
 	<string name="platform_access_gutter">stairs with a bike gutter</string>

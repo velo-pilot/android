@@ -44,7 +44,19 @@ data class StationPlatforms(
 	val access: PlatformAccess = PlatformAccess.UNKNOWN,
 	val height: Int? = null,
 	val step: BoardingStep? = null
-)
+) {
+	/**
+	 * Whether a bike rolls onto the train here: [BikeBoarding.ALL], [BikeBoarding.NONE] or [BikeBoarding.UNKNOWN].
+	 * The same rule as summarize() in scripts/stations/build_stations.py of velo-pilot/site, which gives the station's.
+	 */
+	val easy: BikeBoarding
+		get() = when {
+			access == PlatformAccess.GUTTER || access == PlatformAccess.STAIRS -> BikeBoarding.NONE
+			step != null && step != BoardingStep.LEVEL -> BikeBoarding.NONE
+			access == PlatformAccess.UNKNOWN || height == null -> BikeBoarding.UNKNOWN
+			else -> BikeBoarding.ALL
+		}
+}
 
 @Serializable
 data class StationAccess(
