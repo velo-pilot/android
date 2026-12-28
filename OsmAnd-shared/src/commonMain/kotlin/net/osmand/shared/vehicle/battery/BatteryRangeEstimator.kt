@@ -34,7 +34,8 @@ data class BatteryProfile(
 		// ~8 Wh/km at 25 km/h in a medium assist level
 		val E_BIKE = BatteryProfile(8.0, climbWhPerMeter(110.0, 0.5))
 
-		// kick scooter: no pedalling, the motor does everything
+		// kick scooter: no pedalling, the motor does everything; less drag at 20 km/h than at 25
+		val E_SCOOTER_20 = BatteryProfile(9.0, climbWhPerMeter(95.0, 1.0))
 		val E_SCOOTER = BatteryProfile(11.0, climbWhPerMeter(95.0, 1.0))
 
 		// cargo bikes, trikes, velomobiles... with an assisting motor
@@ -43,6 +44,7 @@ data class BatteryProfile(
 		fun forProfile(profileKey: String?): BatteryProfile = when (profileKey) {
 			"speed_pedelec" -> SPEED_PEDELEC
 			"e_bike" -> E_BIKE
+			"e_scooter_20" -> E_SCOOTER_20
 			"e_scooter" -> E_SCOOTER
 			else -> OTHER
 		}

@@ -219,7 +219,7 @@ class BikeHelper(private val app: OsmandApplication) {
 		val BIKE_COLORS = listOf(0xFF1582DE, 0xFF002467, 0xFF00897B, 0xFF43A047, 0xFFF9A825, 0xFFFB8C00,
 			0xFFE53935, 0xFFD81B60, 0xFF8E24AA, 0xFF6D4C41, 0xFF546E7A, 0xFF212121).map { it.toInt() }
 
-		private val MOTOR_PROFILES = setOf("speed_pedelec", "e_bike", "e_scooter")
+		private val MOTOR_PROFILES = setOf("speed_pedelec", "e_bike", "e_scooter_20", "e_scooter")
 		private val NO_BATTERY_PROFILES = setOf("bicycle", "moped")
 
 		/** Bike profiles where a battery can matter: all but the plain bicycle and the moped. */

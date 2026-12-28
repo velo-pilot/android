@@ -21,6 +21,8 @@ public class VehicleSpeedConfigLimits {
 	public static final float MAX_PUBLIC_TRANSPORT_SPEED_LIMIT = 142.5f;
 	public static final float MAX_MOPED_SPEED_LIMIT = 70;
 	public static final float MAX_SPEED_PEDELEC_SPEED_LIMIT = 45;
+	public static final float MAX_E_SCOOTER_20_SPEED_LIMIT = 20;
+	public static final float MAX_E_SCOOTER_SPEED_LIMIT = 25;
 	public static final float MAX_TRAIN_SPEED_LIMIT = 255;
 	public static final float MAX_STRAIGHT_SPEED_LIMIT = 1080;
 	public static final float MAX_DIRECT_TO_SPEED_LIMIT = 1080;
@@ -53,8 +55,11 @@ public class VehicleSpeedConfigLimits {
 			case "mountain_bike":
 			case "velomobile":
 			case "trike":
-			case "e_scooter":
 				return MAX_BICYCLE_SPEED_LIMIT;
+			case "e_scooter_20":
+				return MAX_E_SCOOTER_20_SPEED_LIMIT;
+			case "e_scooter":
+				return MAX_E_SCOOTER_SPEED_LIMIT;
 			case "pedestrian":
 				return MAX_PEDESTRIAN_SPEED_LIMIT;
 			case "horsebackriding":

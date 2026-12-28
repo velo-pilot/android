@@ -877,7 +877,7 @@ public class VoiceRouter {
 	
 	@Nullable
 	private String getWalkWithBikePhrase(@NonNull CommandBuilder p, @NonNull RouteDirectionInfo next) {
-		return p.canSpeakText() ? WalkWithBikeInstructions.getPhrase(app, next) : null;
+		return p.canSpeakText() ? WalkWithBikeInstructions.getPhrase(app, router.getAppMode(), next) : null;
 	}
 
 	private String getTurnType(@NonNull TurnType t) {

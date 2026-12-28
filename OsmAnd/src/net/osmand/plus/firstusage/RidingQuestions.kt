@@ -73,7 +73,7 @@ enum class RidingUsage(
 
 /**
  * The first steps of the first usage wizard of cycling editions (BuildConfig.RIDING_QUESTIONS): which bike the
- * rider prefers as default profile (the three main bikes, more under "Other bike"), what they ride for,
+ * rider prefers as default profile (the main bikes and e-scooters, more under "Other bike"), what they ride for,
  * their bikes (several of a type, each with its own ways of use) and the batteries of the electric ones.
  * [onDone] continues to the maps step.
  */
@@ -290,7 +290,8 @@ class RidingQuestions(
 		const val STEP_BATTERIES = 3
 
 		@JvmField
-		val BIKES = listOf(ApplicationMode.BICYCLE, ApplicationMode.E_BIKE, ApplicationMode.SPEED_PEDELEC)
+		val BIKES = listOf(ApplicationMode.BICYCLE, ApplicationMode.E_BIKE, ApplicationMode.SPEED_PEDELEC) +
+				ApplicationMode.E_SCOOTERS
 
 		/** [BIKES] and the bikes under "Other bike" */
 		@JvmField

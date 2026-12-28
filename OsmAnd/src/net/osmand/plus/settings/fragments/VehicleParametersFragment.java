@@ -258,7 +258,7 @@ public class VehicleParametersFragment extends BaseSettingsFragment {
 
 	private void setupRoutingParameterPref(@Nullable RoutingParameter parameter) {
 		if (parameter != null) {
-			Preference preference = createRoutingParameterPref(requireContext(), parameter);
+			Preference preference = createRoutingParameterPref(requireContext(), getSelectedAppMode(), parameter);
 			preference.setIcon(getPreferenceIcon(parameter.getId()));
 			getPreferenceScreen().addPreference(preference);
 		}

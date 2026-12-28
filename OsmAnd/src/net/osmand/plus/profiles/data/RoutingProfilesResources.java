@@ -25,6 +25,7 @@ public enum RoutingProfilesResources {
 	MOUNTAIN_BIKE(R.string.app_mode_mountain_bike, R.drawable.ic_action_mountain_bike),
 	VELOMOBILE(R.string.app_mode_velomobile, R.drawable.ic_action_velomobile),
 	TRIKE(R.string.app_mode_trike, R.drawable.ic_action_trike),
+	E_SCOOTER_20(R.string.app_mode_e_scooter_20, R.drawable.ic_action_scooter),
 	E_SCOOTER(R.string.app_mode_e_scooter, R.drawable.ic_action_scooter),
 	TRAIN(R.string.app_mode_train, R.drawable.ic_action_train);
 

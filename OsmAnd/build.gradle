@@ -411,7 +411,7 @@ abstract class GenerateVelopilotStrings extends DefaultTask {
 
 	@TaskAction
 	void generate() {
-		def keepNames = ~/shared_osmand_maps.*|osmand_team|send_uuid_preference_desc|calculate_online_altitude_descr|help_article_.*|free_versions_descr|install_selected_build|loading_builds.*|select_build_to_install/
+		def keepNames = ~/shared_osmand_maps.*|app_mode_e_scooter_descr|osmand_team|send_uuid_preference_desc|calculate_online_altitude_descr|help_article_.*|free_versions_descr|install_selected_build|loading_builds.*|select_build_to_install/
 		def element = ~/(?s)<(string-array|plurals|string)\b[^>]*\bname="([^"]+)"[^>]*>.*?<\/\1>/
 		def text = ~/>[^<]*</
 		def osmand = ~/(?<![A-Za-z])OsmAnd(?![A-Za-z0-9_+~]| (?:Cloud|Live|Pro|Maps|Plans|Start|Unlimited)\b| ?\(OSM)/

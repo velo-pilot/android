@@ -1338,6 +1338,7 @@ public class OsmandSettings {
 		DEFAULT_SPEED.setModeDefaultValue(ApplicationMode.MOUNTAIN_BIKE, 4.17f);
 		DEFAULT_SPEED.setModeDefaultValue(ApplicationMode.VELOMOBILE, 8.33f);
 		DEFAULT_SPEED.setModeDefaultValue(ApplicationMode.TRIKE, 4.17f);
+		DEFAULT_SPEED.setModeDefaultValue(ApplicationMode.E_SCOOTER_20, 4.44f);
 		DEFAULT_SPEED.setModeDefaultValue(ApplicationMode.E_SCOOTER, 5f);
 		DEFAULT_SPEED.setModeDefaultValue(ApplicationMode.PEDESTRIAN, 1.11f);
 		DEFAULT_SPEED.setModeDefaultValue(ApplicationMode.BOAT, 1.38f);
@@ -1377,6 +1378,7 @@ public class OsmandSettings {
 		ICON_RES_NAME.setModeDefaultValue(ApplicationMode.MOUNTAIN_BIKE, "ic_action_mountain_bike");
 		ICON_RES_NAME.setModeDefaultValue(ApplicationMode.VELOMOBILE, "ic_action_velomobile");
 		ICON_RES_NAME.setModeDefaultValue(ApplicationMode.TRIKE, "ic_action_trike");
+		ICON_RES_NAME.setModeDefaultValue(ApplicationMode.E_SCOOTER_20, "ic_action_scooter");
 		ICON_RES_NAME.setModeDefaultValue(ApplicationMode.E_SCOOTER, "ic_action_scooter");
 		ICON_RES_NAME.setModeDefaultValue(ApplicationMode.BOAT, "ic_action_sail_boat_dark");
 		ICON_RES_NAME.setModeDefaultValue(ApplicationMode.AIRCRAFT, "ic_action_aircraft");
@@ -1422,6 +1424,7 @@ public class OsmandSettings {
 		ROUTING_PROFILE.setModeDefaultValue(ApplicationMode.MOUNTAIN_BIKE, "mountain_bike");
 		ROUTING_PROFILE.setModeDefaultValue(ApplicationMode.VELOMOBILE, "velomobile");
 		ROUTING_PROFILE.setModeDefaultValue(ApplicationMode.TRIKE, "trike");
+		ROUTING_PROFILE.setModeDefaultValue(ApplicationMode.E_SCOOTER_20, "e_scooter_20");
 		ROUTING_PROFILE.setModeDefaultValue(ApplicationMode.E_SCOOTER, "e_scooter");
 		ROUTING_PROFILE.setModeDefaultValue(ApplicationMode.TRAIN, "train");
 	}
@@ -1485,6 +1488,7 @@ public class OsmandSettings {
 		APP_MODE_ORDER.setModeDefaultValue(ApplicationMode.MOUNTAIN_BIKE, 8);
 		APP_MODE_ORDER.setModeDefaultValue(ApplicationMode.VELOMOBILE, 8);
 		APP_MODE_ORDER.setModeDefaultValue(ApplicationMode.TRIKE, 8);
+		APP_MODE_ORDER.setModeDefaultValue(ApplicationMode.E_SCOOTER_20, 8);
 		APP_MODE_ORDER.setModeDefaultValue(ApplicationMode.E_SCOOTER, 8);
 		APP_MODE_ORDER.setModeDefaultValue(ApplicationMode.PUBLIC_TRANSPORT, 9);
 		APP_MODE_ORDER.setModeDefaultValue(ApplicationMode.TRAIN, 10);
@@ -3290,6 +3294,9 @@ public class OsmandSettings {
 		RENDERER.setModeDefaultValue(ApplicationMode.BICYCLE, RendererRegistry.VELOPILOT_TRAVEL_RENDER);
 		RENDERER.setModeDefaultValue(ApplicationMode.E_BIKE, RendererRegistry.VELOPILOT_TRAVEL_RENDER);
 		RENDERER.setModeDefaultValue(ApplicationMode.SPEED_PEDELEC, RendererRegistry.VELOPILOT_TRAVEL_RENDER);
+		for (ApplicationMode mode : ApplicationMode.E_SCOOTERS) {
+			RENDERER.setModeDefaultValue(mode, RendererRegistry.VELOPILOT_TRAVEL_RENDER);
+		}
 		for (ApplicationMode mode : ApplicationMode.OTHER_BIKES) {
 			RENDERER.setModeDefaultValue(mode, RendererRegistry.VELOPILOT_TRAVEL_RENDER);
 		}
@@ -3637,6 +3644,7 @@ public class OsmandSettings {
 		// Cycling profiles show cycle routes as node networks (fietsknooppunten): numbered junctions and the routes
 		// between them, as on the signs
 		List<ApplicationMode> cyclingModes = new ArrayList<>(Arrays.asList(ApplicationMode.BICYCLE, ApplicationMode.E_BIKE, ApplicationMode.SPEED_PEDELEC));
+		cyclingModes.addAll(ApplicationMode.E_SCOOTERS);
 		cyclingModes.addAll(ApplicationMode.OTHER_BIKES);
 		CommonPreference<Boolean> cycleRoutes = getCustomRenderBooleanProperty(RenderingPropertyAttr.CYCLE_ROUTES.getAttrName());
 		CommonPreference<Boolean> nodeNetwork = getCustomRenderBooleanProperty(CYCLE_NODE_NETWORK_ROUTES_ATTR);

@@ -82,6 +82,7 @@ class BatteryRangeEstimatorTest {
 	fun profilesPerAppMode() {
 		assertEquals(BatteryProfile.SPEED_PEDELEC, BatteryProfile.forProfile("speed_pedelec"))
 		assertEquals(BatteryProfile.E_BIKE, BatteryProfile.forProfile("e_bike"))
+		assertEquals(BatteryProfile.E_SCOOTER_20, BatteryProfile.forProfile("e_scooter_20"))
 		assertEquals(BatteryProfile.E_SCOOTER, BatteryProfile.forProfile("e_scooter"))
 		assertEquals(BatteryProfile.OTHER, BatteryProfile.forProfile("cargo_bike"))
 		// a 100 m climb on a speed pedelec costs ~27 Wh, about 1.7 km of flat riding

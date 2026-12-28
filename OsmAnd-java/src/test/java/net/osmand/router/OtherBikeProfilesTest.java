@@ -14,12 +14,12 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * The cargo bike, road bike, mountain bike, velomobile, trike and e-scooter profiles (router_profiles/*.xml), which
- * extend the bicycle profile (the e-scooter through the e-bike profile).
+ * The cargo bike, road bike, mountain bike, velomobile and trike profiles (router_profiles/*.xml), which extend the
+ * bicycle profile. The e-scooters are in EScooterProfilesTest.
  */
 public class OtherBikeProfilesTest {
 
-	private static final String[] PROFILES = {"cargo_bike", "road_bike", "mountain_bike", "velomobile", "trike", "e_scooter"};
+	private static final String[] PROFILES = {"cargo_bike", "road_bike", "mountain_bike", "velomobile", "trike"};
 	private static final String[] WIDE_PROFILES = {"cargo_bike", "velomobile", "trike"};
 
 	private static RoutingConfiguration.Builder builder;
@@ -46,8 +46,6 @@ public class OtherBikeProfilesTest {
 			Assert.assertEquals(name, 1, access(name, cycleway));
 		}
 		Assert.assertEquals("car", builder.getDefaultRouter());
-		Assert.assertEquals(builder.getRouter("e_bike").getParameters().keySet(),
-				builder.getRouter("e_scooter").getParameters().keySet());
 		Assert.assertTrue(builder.getRouter("cargo_bike").getParameters().containsKey("electric_assist"));
 		Assert.assertEquals(18, builder.getRouter("cargo_bike").getDefaultSpeed() * 3.6, 0.01);
 		Assert.assertEquals(30, builder.getRouter("velomobile").getDefaultSpeed() * 3.6, 0.01);
@@ -92,7 +90,6 @@ public class OtherBikeProfilesTest {
 		Map<String, String> asphalt = tags("highway", "residential", "surface", "asphalt");
 		Assert.assertTrue(priority("road_bike", gravelTrack) < priority("bicycle", gravelTrack));
 		Assert.assertTrue(priority("road_bike", cobbles) < priority("bicycle", cobbles));
-		Assert.assertTrue(priority("e_scooter", gravelTrack) <= 0.05f);
 		Assert.assertTrue(priority("mountain_bike", gravelTrack) > priority("bicycle", gravelTrack));
 		Assert.assertTrue(priority("mountain_bike", gravelTrack) > priority("mountain_bike", asphalt));
 		Assert.assertTrue(priority("mountain_bike", tags("highway", "path", "mtb:scale", "4"))

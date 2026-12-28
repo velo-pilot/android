@@ -11,6 +11,13 @@
 	Strings for OsmAnd core
 	Thx - Hardy
 -->
+	<string name="app_mode_e_scooter_20">E-scooter 20 km/h</string>
+	<string name="app_mode_e_scooter_20_descr">Electric kick scooter limited to 20 km/h. Follows bicycle rules; avoids unpaved roads, cobblestones and kerbs.</string>
+	<string name="walk_with_scooter_stairs">Caution, stairs: step off and carry your scooter</string>
+	<string name="walk_with_scooter">Step off and walk with your scooter</string>
+	<string name="walk_with_scooter_end">Get back on your scooter</string>
+	<string name="routing_attr_allow_walking_with_bike_e_scooter_name">Allow walking with the scooter</string>
+	<string name="routing_attr_allow_walking_with_bike_e_scooter_description">Where you may not ride (pedestrian zones, footways, dismount signs), the route can have you walk beside the scooter, and tells you when to step off and get back on.</string>
 	<string name="webdav_sync">Cloud sync</string>
 	<string name="webdav_sync_descr">Keep your bikes, favorites, tracks, profiles and settings in a folder on your own Nextcloud or another WebDAV server, and use them on all your devices.</string>
 	<string name="webdav_nextcloud">Nextcloud</string>
@@ -128,7 +135,7 @@
 	<string name="riding_questions_batteries_descr">Add the batteries of your electric bikes, so %1$s can tell before a ride whether they last and how full they need to be. A battery that fits several bikes is added once. You can skip this and do it later with the bike button on the map → Manage bikes.</string>
 	<string name="riding_questions_batteries_none">No battery yet: tap to add one</string>
 	<string name="riding_questions_other_bike">Other bike</string>
-	<string name="riding_questions_other_bike_descr">Cargo bike, road bike, mountain bike, velomobile, trike or e-scooter</string>
+	<string name="riding_questions_other_bike_descr">Cargo bike, road bike, mountain bike, velomobile or trike</string>
 	<string name="app_mode_cargo_bike">Cargo bike</string>
 	<string name="app_mode_cargo_bike_descr">Bakfiets, longtail or bike with a trailer. Avoids steps, narrow barriers, cobblestones and steep climbs.</string>
 	<string name="app_mode_road_bike">Road bike</string>
@@ -139,8 +146,8 @@
 	<string name="app_mode_velomobile_descr">Faired recumbent trike. Fast on smooth roads; avoids narrow barriers, kerbs, speed bumps and unpaved roads.</string>
 	<string name="app_mode_trike">Trike or handbike</string>
 	<string name="app_mode_trike_descr">Trike, recumbent or adapted bike. Avoids steps, kerbs, narrow barriers and rough surfaces.</string>
-	<string name="app_mode_e_scooter">E-scooter</string>
-	<string name="app_mode_e_scooter_descr">Electric kick scooter up to 25 km/h. Follows bicycle rules; avoids unpaved roads, cobblestones and kerbs.</string>
+	<string name="app_mode_e_scooter">E-scooter 25 km/h</string>
+	<string name="app_mode_e_scooter_descr">Electric kick scooter limited to 25 km/h. Follows bicycle rules; avoids unpaved roads, cobblestones and kerbs. A scooter that is faster or has a saddle is a moped: use OsmAnd for that.</string>
 	<string name="routing_attr_electric_assist_name">Electric assistance</string>
 	<string name="routing_attr_electric_assist_description">The bike has pedal assistance: climbs count for less.</string>
 	<string name="app_mode_bicycle_descr">Bicycle without pedal assistance: city, road or mountain bike. Follows bicycle rules.</string>

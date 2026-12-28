@@ -316,7 +316,7 @@ public class RouteParametersFragment extends BaseSettingsFragment {
 				} else if (GOODS_RESTRICTIONS.equals(p.getId())) {
 					setupGoodsRestrictionsPreference(p, screen);
 				} else {
-					Preference preference = createRoutingParameterPref(ctx, p);
+					Preference preference = createRoutingParameterPref(ctx, getSelectedAppMode(), p);
 					preference.setIcon(getRoutingPrefIcon(p.getId()));
 					if (p.getType() == RoutingParameterType.BOOLEAN) {
 						setupOtherBooleanParameterSummary(am, p, (SwitchPreferenceEx) preference);
@@ -345,13 +345,13 @@ public class RouteParametersFragment extends BaseSettingsFragment {
 		screen.addPreference(preference);
 	}
 
-	public static Preference createRoutingParameterPref(@NonNull Context ctx,
+	public static Preference createRoutingParameterPref(@NonNull Context ctx, @NonNull ApplicationMode mode,
 			@NonNull RoutingParameter p) {
 		OsmandApplication app = (OsmandApplication) ctx.getApplicationContext();
 		OsmandSettings settings = app.getSettings();
 
-		String title = getRoutingStringPropertyName(ctx, p.getId(), p.getName());
-		String description = AndroidUtils.getRoutingStringPropertyDescription(ctx, p.getId(), p.getDescription());
+		String title = getRoutingStringPropertyName(ctx, mode, p.getId(), p.getName());
+		String description = AndroidUtils.getRoutingStringPropertyDescription(ctx, mode, p.getId(), p.getDescription());
 
 		if (p.getType() == RoutingParameterType.BOOLEAN) {
 			CommonPreference<Boolean> pref = settings.getCustomRoutingBooleanProperty(p.getId(), p.getDefaultBoolean());

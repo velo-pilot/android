@@ -44,7 +44,8 @@ public class RoutingConfiguration {
 			"/net/osmand/router_profiles/mountain_bike.xml",
 			"/net/osmand/router_profiles/velomobile.xml",
 			"/net/osmand/router_profiles/trike.xml",
-			"/net/osmand/router_profiles/e_scooter.xml"};
+			"/net/osmand/router_profiles/e_scooter.xml",
+			"/net/osmand/router_profiles/e_scooter_20.xml"};
 	public Map<String, String> attributes = new LinkedHashMap<String, String>();
 
 	// 1. parameters of routing and different tweaks

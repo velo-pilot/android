@@ -20,6 +20,7 @@ import net.osmand.plus.profiles.ProfileIconColors;
 import net.osmand.plus.routing.RouteService;
 import net.osmand.plus.settings.backend.OsmAndAppCustomization.OsmAndAppCustomizationListener;
 import net.osmand.plus.settings.enums.MarkerDisplayOption;
+import net.osmand.plus.settings.fragments.VehicleSpeedConfigLimits;
 import net.osmand.util.Algorithms;
 
 import java.util.*;
@@ -86,6 +87,15 @@ public class ApplicationMode {
 	public static final ApplicationMode SPEED_PEDELEC = create(BICYCLE, R.string.app_mode_speed_pedelec, "speed_pedelec")
 			.icon(R.drawable.ic_action_speed_pedelec)
 			.description(R.string.app_mode_speed_pedelec_descr).reg();
+	// E-scooters without a saddle, by the speed they are limited to. "e_scooter" (25 km/h) was the only one at first
+	public static final ApplicationMode E_SCOOTER_20 = create(BICYCLE, R.string.app_mode_e_scooter_20, "e_scooter_20")
+			.icon(R.drawable.ic_action_scooter)
+			.description(R.string.app_mode_e_scooter_20_descr).reg();
+	public static final ApplicationMode E_SCOOTER = create(BICYCLE, R.string.app_mode_e_scooter, "e_scooter")
+			.icon(R.drawable.ic_action_scooter)
+			.description(R.string.app_mode_e_scooter_descr).reg();
+	public static final List<ApplicationMode> E_SCOOTERS = Collections.unmodifiableList(
+			Arrays.asList(E_SCOOTER_20, E_SCOOTER));
 	// Other bikes, offered under "Other bike" in the first usage wizard (RidingQuestions)
 	public static final ApplicationMode CARGO_BIKE = create(BICYCLE, R.string.app_mode_cargo_bike, "cargo_bike")
 			.icon(R.drawable.ic_action_cargo_bike)
@@ -102,11 +112,8 @@ public class ApplicationMode {
 	public static final ApplicationMode TRIKE = create(BICYCLE, R.string.app_mode_trike, "trike")
 			.icon(R.drawable.ic_action_trike)
 			.description(R.string.app_mode_trike_descr).reg();
-	public static final ApplicationMode E_SCOOTER = create(BICYCLE, R.string.app_mode_e_scooter, "e_scooter")
-			.icon(R.drawable.ic_action_scooter)
-			.description(R.string.app_mode_e_scooter_descr).reg();
 	public static final List<ApplicationMode> OTHER_BIKES = Collections.unmodifiableList(
-			Arrays.asList(CARGO_BIKE, ROAD_BIKE, MOUNTAIN_BIKE, VELOMOBILE, TRIKE, E_SCOOTER));
+			Arrays.asList(CARGO_BIKE, ROAD_BIKE, MOUNTAIN_BIKE, VELOMOBILE, TRIKE));
 
 	public static final ApplicationMode PUBLIC_TRANSPORT = createBase(R.string.app_mode_public_transport, "public_transport")
 			.icon(R.drawable.ic_action_bus_dark)
@@ -331,7 +338,24 @@ public class ApplicationMode {
 	}
 
 	public float getMaxSpeed() {
-		return app.getSettings().MAX_SPEED.getModeValue(this);
+		float maxSpeed = app.getSettings().MAX_SPEED.getModeValue(this);
+		if (maxSpeed > 0 && isEScooter()) {
+			// An e-scooter type stands for its top speed. The 25 km/h one had none at first: its speed dialog
+			// could save 33 km/h
+			return Math.min(maxSpeed, VehicleSpeedConfigLimits.getMaxSpeedConfigLimit(app, this));
+		}
+		return maxSpeed;
+	}
+
+	/** An e-scooter profile or a custom profile that routes like one. */
+	public boolean isEScooter() {
+		String routingProfile = getRoutingProfile();
+		for (ApplicationMode mode : E_SCOOTERS) {
+			if (mode.getStringKey().equals(routingProfile)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public void setMaxSpeed(float defaultSpeed) {
@@ -558,7 +582,9 @@ public class ApplicationMode {
 		if (settings.APP_MODE_ORDER.isSetForMode(SPEED_PEDELEC) && !settings.APP_MODE_ORDER.isSetForMode(E_BIKE)) {
 			E_BIKE.setOrder(SPEED_PEDELEC.getOrder());
 		}
-		for (ApplicationMode mode : OTHER_BIKES) {
+		List<ApplicationMode> afterSpeedPedelec = new ArrayList<>(OTHER_BIKES);
+		afterSpeedPedelec.addAll(E_SCOOTERS);
+		for (ApplicationMode mode : afterSpeedPedelec) {
 			if (settings.APP_MODE_ORDER.isSetForMode(SPEED_PEDELEC) && !settings.APP_MODE_ORDER.isSetForMode(mode)) {
 				mode.setOrder(SPEED_PEDELEC.getOrder());
 			}

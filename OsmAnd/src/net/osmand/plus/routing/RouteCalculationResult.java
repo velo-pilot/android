@@ -177,7 +177,7 @@ public class RouteCalculationResult {
 		this.intermediatePoints = new int[intermediates == null ? 0 : intermediates.size()];
 		List<Location> locations = new ArrayList<>();
 		ArrayList<AlarmInfo> alarms = new ArrayList<>();
-		List<RouteSegmentResult> segments = convertVectorResult(computeDirections, locations, list, alarms, ctx);
+		List<RouteSegmentResult> segments = convertVectorResult(computeDirections, locations, list, alarms, ctx, mode);
 		if (calculateFirstAndLastPoint) {
 			introduceFirstPointAndLastPoint(locations, computeDirections, segments, start, end, ctx);
 		}
@@ -363,7 +363,8 @@ public class RouteCalculationResult {
 	 */
 	private static List<RouteSegmentResult> convertVectorResult(List<RouteDirectionInfo> directions,
 	                                                            List<Location> locations, List<RouteSegmentResult> list,
-	                                                            List<AlarmInfo> alarms, OsmandApplication ctx) {
+	                                                            List<AlarmInfo> alarms, OsmandApplication ctx,
+	                                                            ApplicationMode mode) {
 		float prevDirectionTime = 0;
 		float prevDirectionDistance = 0;
 		double lastHeight = HEIGHT_UNDEFINED;
@@ -504,7 +505,7 @@ public class RouteCalculationResult {
 				}
 				String description = toString(turn, ctx, true) + " " + RoutingHelperUtils.formatStreetName(info.getStreetName(),
 						info.getRef(), info.getDestinationRefAndName(), ctx.getString(R.string.towards));
-				description = WalkWithBikeInstructions.describe(ctx, info, description.trim());
+				description = WalkWithBikeInstructions.describe(ctx, mode, info, description.trim());
 				String[] pointNames = s.getObject().getPointNames(s.getStartPointIndex());
 				if (pointNames != null) {
 					for (int t = 0; t < pointNames.length; t++) {

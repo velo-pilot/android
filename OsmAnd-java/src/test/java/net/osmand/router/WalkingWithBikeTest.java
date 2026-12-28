@@ -21,8 +21,9 @@ import java.util.Map;
 /**
  * Walking beside the bike where riding is not allowed (parameter allow_walking_with_bike, which the app passes
  * unless the rider switches it off). The walking rule set is repeated in several sections of speed_pedelec.xml
- * and router_profiles/bicycle.xml; this test checks that the copies agree, that walking only replaces riding
- * where riding is not allowed, and that RouteResultPreparation.markWalkingWithBike finds the walks.
+ * and router_profiles/bicycle.xml, and in the speed and priority of e_scooter.xml; this test checks that the
+ * copies agree, that walking only replaces riding where riding is not allowed, and that
+ * RouteResultPreparation.markWalkingWithBike finds the walks.
  */
 public class WalkingWithBikeTest {
 
@@ -43,7 +44,7 @@ public class WalkingWithBikeTest {
 	};
 
 	private static final String[] BICYCLES = {"bicycle", "e_bike", "cargo_bike", "road_bike", "mountain_bike",
-			"velomobile", "trike", "e_scooter"};
+			"velomobile", "trike", "e_scooter", "e_scooter_20"};
 	private static final double BICYCLE_WALKING_KMH = 4;
 	// routing raises the 4 km/h to minSpeed (5 km/h): 5 x 0.8 = the real 4 km/h
 	private static final float BICYCLE_WALKING_PRIORITY = 0.8f;
@@ -269,7 +270,7 @@ public class WalkingWithBikeTest {
 		List<Map<String, String>> combos = combos(highways, options);
 		int checked = 0;
 		int walking = 0;
-		for (String profile : new String[] {"bicycle", "e_bike"}) {
+		for (String profile : new String[] {"bicycle", "e_bike", "e_scooter", "e_scooter_20"}) {
 			for (String[] params : BICYCLE_PARAM_SETS) {
 				GeneralRouter ride = router(profile, params);
 				GeneralRouter walk = router(profile, with(params, ALLOW_WALKING));

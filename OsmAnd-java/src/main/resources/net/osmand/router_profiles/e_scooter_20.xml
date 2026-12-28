@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	Built-in routing profile for electric kick scooters limited to 20 km/h, the legal maximum in several countries
+	and the limit of many shared scooters. Same rules as e_scooter.xml, which has the explanation; only the speed
+	differs: maxSpeed caps every speed of that profile at 20.
+-->
+<osmand_routing_config>
+
+	<routingProfile name="e_scooter_20" extends="e_scooter" defaultSpeed="16" maxSpeed="20" hhRouting="false">
+	</routingProfile>
+</osmand_routing_config>

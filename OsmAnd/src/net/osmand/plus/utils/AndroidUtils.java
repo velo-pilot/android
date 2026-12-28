@@ -77,6 +77,7 @@ import net.osmand.plus.R;
 import net.osmand.plus.activities.MapActivity;
 import net.osmand.plus.help.HelpArticleUtils;
 import net.osmand.plus.render.RenderingIcons;
+import net.osmand.plus.settings.backend.ApplicationMode;
 import net.osmand.plus.settings.backend.OsmandSettings;
 import net.osmand.plus.views.OsmandMap;
 import net.osmand.plus.views.mapwidgets.OutlinedTextContainer;
@@ -1232,6 +1233,22 @@ public class AndroidUtils {
 	public static String getRoutingStringPropertyName(Context ctx, String propertyName, String defValue) {
 		String value = getStringByProperty(ctx, "routing_attr_" + propertyName + "_name");
 		return value != null ? value : defValue;
+	}
+
+	/** The name of a routing parameter; for e-scooters "routing_attr_..._e_scooter_name" where there is one. */
+	public static String getRoutingStringPropertyName(Context ctx, @Nullable ApplicationMode mode,
+	                                                  String propertyName, String defValue) {
+		String value = mode != null && mode.isEScooter()
+				? getStringByProperty(ctx, "routing_attr_" + propertyName + "_e_scooter_name") : null;
+		return value != null ? value : getRoutingStringPropertyName(ctx, propertyName, defValue);
+	}
+
+	/** As {@link #getRoutingStringPropertyName(Context, ApplicationMode, String, String)}, for the description. */
+	public static String getRoutingStringPropertyDescription(Context ctx, @Nullable ApplicationMode mode,
+	                                                         String propertyName, String defValue) {
+		String value = mode != null && mode.isEScooter()
+				? getStringByProperty(ctx, "routing_attr_" + propertyName + "_e_scooter_description") : null;
+		return value != null ? value : getRoutingStringPropertyDescription(ctx, propertyName, defValue);
 	}
 
 	public static String getRoutingStringPropertyDescription(Context ctx, String propertyName, String defValue) {

@@ -49,7 +49,7 @@ public class LocalRoutingParameter {
 	}
 
 	public String getText(MapActivity mapActivity) {
-		return AndroidUtils.getRoutingStringPropertyName(mapActivity, routingParameter.getId(),
+		return AndroidUtils.getRoutingStringPropertyName(mapActivity, mode, routingParameter.getId(),
 				routingParameter.getName());
 	}
 

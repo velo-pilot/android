@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="app_mode_e_scooter_20">Elektrische step 20 km/u</string>
+	<string name="app_mode_e_scooter_20_descr">Elektrische step begrensd op 20 km/u. Volgt de regels voor fietsers; vermijdt onverharde wegen, kasseien en stoepranden.</string>
+	<string name="walk_with_scooter_stairs">Opgelet, trap: stap af en draag je step</string>
+	<string name="walk_with_scooter">Stap af en loop met je step</string>
+	<string name="walk_with_scooter_end">Stap weer op je step</string>
+	<string name="routing_attr_allow_walking_with_bike_e_scooter_name">Met de step aan de hand lopen</string>
+	<string name="routing_attr_allow_walking_with_bike_e_scooter_description">Waar je niet mag rijden (voetgangerszones, voetpaden, borden \"fietsers afstappen\"), kan de route je met de step aan de hand laten lopen. Je hoort wanneer je moet afstappen en weer opstappen.</string>
 	<string name="report_map_mistake">Kaartfout melden</string>
 	<string name="report_map_mistake_no_internet">Een kaartfout melden kan alleen met een internetverbinding</string>
 	<string name="map_mistake_question_title">Fout op de kaart?</string>
@@ -90,7 +97,7 @@
 	<string name="riding_questions_batteries_descr">Voeg de batterijen van je elektrische fietsen toe, dan zegt %1$s voor een rit of ze het halen en hoe vol ze moeten zijn. Een batterij die op meerdere fietsen past, voeg je één keer toe. Je kan dit overslaan en later doen met de fietsknop op de kaart → Fietsen beheren.</string>
 	<string name="riding_questions_batteries_none">Nog geen batterij: tik om er een toe te voegen</string>
 	<string name="riding_questions_other_bike">Andere fiets</string>
-	<string name="riding_questions_other_bike_descr">Bakfiets, racefiets, mountainbike, velomobiel, driewieler of elektrische step</string>
+	<string name="riding_questions_other_bike_descr">Bakfiets, racefiets, mountainbike, velomobiel of driewieler</string>
 	<string name="app_mode_cargo_bike">Bakfiets</string>
 	<string name="app_mode_cargo_bike_descr">Bakfiets, longtail of fiets met aanhanger. Vermijdt trappen, smalle hekjes, kasseien en steile hellingen.</string>
 	<string name="app_mode_road_bike">Racefiets</string>
@@ -101,8 +108,8 @@
 	<string name="app_mode_velomobile_descr">Gestroomlijnde ligdriewieler. Snel op gladde wegen; vermijdt smalle hekjes, stoepranden, verkeersdrempels en onverharde wegen.</string>
 	<string name="app_mode_trike">Driewieler of handbike</string>
 	<string name="app_mode_trike_descr">Driewieler, ligfiets of aangepaste fiets. Vermijdt trappen, stoepranden, smalle hekjes en ruwe ondergrond.</string>
-	<string name="app_mode_e_scooter">Elektrische step</string>
-	<string name="app_mode_e_scooter_descr">Elektrische step tot 25 km/u. Volgt de regels voor fietsers; vermijdt onverharde wegen, kasseien en stoepranden.</string>
+	<string name="app_mode_e_scooter">Elektrische step 25 km/u</string>
+	<string name="app_mode_e_scooter_descr">Elektrische step begrensd op 25 km/u. Volgt de regels voor fietsers; vermijdt onverharde wegen, kasseien en stoepranden. Een step die sneller rijdt of een zadel heeft, is een bromfiets: gebruik daarvoor OsmAnd.</string>
 	<string name="routing_attr_electric_assist_name">Elektrische ondersteuning</string>
 	<string name="routing_attr_electric_assist_description">De fiets heeft trapondersteuning: hellingen wegen minder door.</string>
 	<string name="app_mode_bicycle_descr">Fiets zonder trapondersteuning: stadsfiets, racefiets of mountainbike. Volgt de regels voor fietsers.</string>
