@@ -437,6 +437,10 @@ public class RouteResultPreparation {
 				speed = speed - (speed / SLOW_DOWN_SPEED_THRESHOLD - 1) * SLOW_DOWN_SPEED;
 			}
 		}
+		float brusselsMaxSpeed = currentRouter.getFloatAttribute(BrusselsRegion.MAX_SPEED_ATTRIBUTE, -1) / 3.6f;
+		if (brusselsMaxSpeed > 0 && speed > brusselsMaxSpeed && BrusselsRegion.contains(rr)) {
+			speed = brusselsMaxSpeed;
+		}
 		boolean plus = rr.getStartPointIndex() < rr.getEndPointIndex();
 		int next;
 		double distance = 0;

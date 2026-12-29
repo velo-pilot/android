@@ -109,7 +109,7 @@
 	<string name="app_mode_trike">Driewieler of handbike</string>
 	<string name="app_mode_trike_descr">Driewieler, ligfiets of aangepaste fiets. Vermijdt trappen, stoepranden, smalle hekjes en ruwe ondergrond.</string>
 	<string name="app_mode_e_scooter">Elektrische step 25 km/u</string>
-	<string name="app_mode_e_scooter_descr">Elektrische step begrensd op 25 km/u. Volgt de regels voor fietsers; vermijdt onverharde wegen, kasseien en stoepranden. Een step die sneller rijdt of een zadel heeft, is een bromfiets: gebruik daarvoor OsmAnd.</string>
+	<string name="app_mode_e_scooter_descr">Elektrische step begrensd op 25 km/u. Volgt de regels voor fietsers; vermijdt onverharde wegen, kasseien en stoepranden. Een step die sneller rijdt of een zadel heeft, is een bromfiets: gebruik daarvoor OsmAnd. In Brussel rekent de aankomsttijd met 20 km/u, de limiet daar vanaf 2028.</string>
 	<string name="routing_attr_electric_assist_name">Elektrische ondersteuning</string>
 	<string name="routing_attr_electric_assist_description">De fiets heeft trapondersteuning: hellingen wegen minder door.</string>
 	<string name="app_mode_bicycle_descr">Fiets zonder trapondersteuning: stadsfiets, racefiets of mountainbike. Volgt de regels voor fietsers.</string>

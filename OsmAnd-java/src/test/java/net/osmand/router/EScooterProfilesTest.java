@@ -1,10 +1,12 @@
 package net.osmand.router;
 
+import net.osmand.binary.BinaryMapIndexReader;
 import net.osmand.binary.BinaryMapRouteReaderAdapter.RouteRegion;
 import net.osmand.binary.RouteDataObject;
 import net.osmand.router.GeneralRouter.RouteDataObjectAttribute;
 import net.osmand.router.RoutingConfiguration.RoutingMemoryLimits;
 import net.osmand.shared.routing.GeneralRouterProfile;
+import net.osmand.util.MapUtils;
 
 import org.junit.Assert;
 import org.junit.BeforeClass;
@@ -179,6 +181,44 @@ public class EScooterProfilesTest {
 					< cost(profile, tags("highway", "residential", "surface", "sett")));
 			Assert.assertEquals(profile, 30, kerb(profile), 0.001);
 		}
+	}
+
+	@Test
+	public void testBrusselsSpeedLimit() throws Exception {
+		double[][] brussels = {{50.8467, 4.3525}, {50.8950, 4.3415}, {50.7990, 4.3580}, {50.8330, 4.3000}}; // Grand Place, Heysel, Uccle, Anderlecht
+		double[][] elsewhere = {{50.8798, 4.7005}, {50.9281, 4.4250}, {50.8830, 4.4700}, {50.7340, 4.2350}, {50.6680, 4.6150}, {51.2194, 4.4025},
+				{52.3731, 4.8926}}; // Leuven, Vilvoorde, Zaventem, Halle, Louvain-la-Neuve, Antwerp, Amsterdam
+		for (String style : STYLES) {
+			for (double[] place : brussels) {
+				Assert.assertEquals(20, timedSpeed("e_scooter", style, place), 0.05);
+				Assert.assertEquals(20, timedSpeed("e_scooter_20", style, place), 0.05);
+			}
+			for (double[] place : elsewhere) {
+				Assert.assertEquals(25, timedSpeed("e_scooter", style, place), 0.05);
+				Assert.assertEquals(20, timedSpeed("e_scooter_20", style, place), 0.05);
+			}
+		}
+		for (String profile : new String[] {"bicycle", "e_bike", "speed_pedelec"}) {
+			Assert.assertEquals(profile, timedSpeed(profile, "driving_style_balance", elsewhere[0]),
+					timedSpeed(profile, "driving_style_balance", brussels[0]), 0.01);
+		}
+	}
+
+	// km/h the arrival time counts on, for a cycle path of about 100 m at the place
+	private static double timedSpeed(String profile, String style, double[] place) throws Exception {
+		Map<String, String> values = new LinkedHashMap<>();
+		values.put(style, "true");
+		RoutingConfiguration config = builder.build(profile, new RoutingMemoryLimits(30, 256), values);
+		RoutingContext ctx = new RoutePlannerFrontEnd().buildRoutingContext(config, null, new BinaryMapIndexReader[0],
+				RoutePlannerFrontEnd.RouteCalculationMode.NORMAL);
+		RouteDataObject way = way(tags("highway", "cycleway"));
+		int x = MapUtils.get31TileNumberX(place[1]);
+		int y = MapUtils.get31TileNumberY(place[0]);
+		way.pointsX = new int[] {x, x + 4000, x + 8000};
+		way.pointsY = new int[] {y, y, y};
+		RouteSegmentResult segment = new RouteSegmentResult(way, 0, 2);
+		RouteResultPreparation.calculateTimeSpeed(ctx, segment);
+		return segment.getDistance() / segment.getSegmentTime() * 3.6;
 	}
 
 	private static double topSpeed(String profile) {

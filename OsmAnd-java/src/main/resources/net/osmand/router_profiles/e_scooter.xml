@@ -3,8 +3,13 @@
 	Built-in routing profile for electric kick scooters (e-step) up to 25 km/h, and the base of e_scooter_20. In
 	Belgium the riders follow the rules for cyclists (motorised personal mobility device, without a saddle), so the
 	profile extends the e-bike profile: bicycle access rules, walking where riding is not allowed, climbs that count
-	for less. Scooters that are faster or have a saddle are mopeds (class A or B) and not covered here. The new
-	Belgian highway code (1 June 2027) may change these rules.
+	for less. Scooters that are faster or have a saddle are mopeds (class A or B) and not covered here.
+	The new Belgian highway code (royal decree of 3 June 2024, in force from 1 January 2028 after the postponement
+	announced in December 2026) keeps all this. What it changes for scooters:
+	  * Brussels limits them to 20 km/h (decree of 29 August 2024, art. 8, 4°): brusselsMaxSpeed, already applied.
+	    It only counts for the arrival time, not for the choice of the route; Flanders stays at 25;
+	  * cyclists, so scooters too, may ride in every pedestrian zone, no longer only where a sign says so (art. 29).
+	    Not applied yet, it is still forbidden: until then the route walks there.
 	What is different from the e-bike:
 	  * maxSpeed is the speed the scooter is limited to, and it rides at that speed nearly everywhere;
 	  * unpaved ways are close to unridable, sett and cobblestones and ways mapped with a bad smoothness=* are
@@ -23,6 +28,9 @@
 <osmand_routing_config>
 
 	<routingProfile name="e_scooter" extends="e_bike" defaultSpeed="18" maxSpeed="25" hhRouting="false">
+
+		<!-- km/h, see RouteResultPreparation.calculateTimeSpeed -->
+		<attribute name="brusselsMaxSpeed" value="20"/>
 
 		<way attribute="speed" type="speed">
 			<!-- Walking with the scooter (same rule set as in bicycle.xml; WalkingWithBikeTest keeps the copies in sync) -->

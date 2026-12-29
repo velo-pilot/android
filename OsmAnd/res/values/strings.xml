@@ -147,7 +147,7 @@
 	<string name="app_mode_trike">Trike or handbike</string>
 	<string name="app_mode_trike_descr">Trike, recumbent or adapted bike. Avoids steps, kerbs, narrow barriers and rough surfaces.</string>
 	<string name="app_mode_e_scooter">E-scooter 25 km/h</string>
-	<string name="app_mode_e_scooter_descr">Electric kick scooter limited to 25 km/h. Follows bicycle rules; avoids unpaved roads, cobblestones and kerbs. A scooter that is faster or has a saddle is a moped: use OsmAnd for that.</string>
+	<string name="app_mode_e_scooter_descr">Electric kick scooter limited to 25 km/h. Follows bicycle rules; avoids unpaved roads, cobblestones and kerbs. A scooter that is faster or has a saddle is a moped: use OsmAnd for that. Arrival times count on 20 km/h in Brussels, the limit there from 2028.</string>
 	<string name="routing_attr_electric_assist_name">Electric assistance</string>
 	<string name="routing_attr_electric_assist_description">The bike has pedal assistance: climbs count for less.</string>
 	<string name="app_mode_bicycle_descr">Bicycle without pedal assistance: city, road or mountain bike. Follows bicycle rules.</string>

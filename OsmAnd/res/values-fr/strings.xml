@@ -109,7 +109,7 @@
 	<string name="app_mode_trike">Tricycle ou handbike</string>
 	<string name="app_mode_trike_descr">Tricycle, vélo couché ou vélo adapté. Évite les escaliers, les bordures, les barrières étroites et les revêtements irréguliers.</string>
 	<string name="app_mode_e_scooter">Trottinette électrique 25 km/h</string>
-	<string name="app_mode_e_scooter_descr">Trottinette électrique limitée à 25 km/h. Suit les règles des cyclistes ; évite les chemins non revêtus, les pavés et les bordures. Une trottinette plus rapide ou avec une selle est un cyclomoteur : utilisez OsmAnd.</string>
+	<string name="app_mode_e_scooter_descr">Trottinette électrique limitée à 25 km/h. Suit les règles des cyclistes ; évite les chemins non revêtus, les pavés et les bordures. Une trottinette plus rapide ou avec une selle est un cyclomoteur : utilisez OsmAnd. À Bruxelles, l’heure d’arrivée est calculée à 20 km/h, la limite prévue là-bas à partir de 2028.</string>
 	<string name="routing_attr_electric_assist_name">Assistance électrique</string>
 	<string name="routing_attr_electric_assist_description">Le vélo a une assistance au pédalage : les montées comptent moins.</string>
 	<string name="app_mode_bicycle_descr">Vélo sans assistance au pédalage : vélo de ville, de route ou VTT. Suit les règles des cyclistes.</string>
