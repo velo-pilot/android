@@ -122,7 +122,9 @@ public class WidgetsAvailabilityHelper {
 			regWidgetVisibility(TIME_TO_DESTINATION, all);
 		}
 
-		regWidgetVisibility(CURRENT_SPEED, BICYCLE, BOAT, SKI, PUBLIC_TRANSPORT, AIRCRAFT, HORSE, TRAIN);
+		// not next to the speedometer, which shows the speed too
+		regWidgetVisibility(CURRENT_SPEED, BICYCLE, BOAT, SKI, PUBLIC_TRANSPORT, AIRCRAFT, HORSE, TRAIN)
+				.removeIf(mode -> app.getSettings().SHOW_SPEEDOMETER.getProfileDefaultValue(mode));
 		regWidgetVisibility(MAX_SPEED, none);
 		regWidgetVisibility(ALTITUDE_MAP_CENTER, PEDESTRIAN, BICYCLE);
 		regWidgetVisibility(ALTITUDE_MY_LOCATION, PEDESTRIAN, BICYCLE);
