@@ -41,7 +41,7 @@ import java.io.IOException
 import kotlin.math.roundToInt
 
 /**
- * Draws the logo of the railway operator over railway stations, plus the logo of its S lines (see [StationBrands]).
+ * Draws the logo of the railway operator, of its S lines, or both over railway stations (see [StationBrands]).
  *
  * This can't be a map style: maps keep `operator` as a text that style rules can't test, and only from zoom 15. The
  * routes in the transport section of the maps know the operator and the line of every stop, so that gives the logo,
@@ -51,9 +51,10 @@ class StationLogosLayer(context: Context) : OsmandMapLayer(context) {
 
 	private class Station(val x31: Int, val y31: Int, val logos: StationLogos)
 
+	/** The smallest badges that still hide the icon of the map style: 12 dp, and a shield of 20 dp from zoom 15. */
 	private enum class Size(val minZoom: Int, val heightDp: Int) {
-		SMALL(MIN_ZOOM, 18),
-		LARGE(15, 26);
+		SMALL(MIN_ZOOM, 14),
+		LARGE(15, 20);
 
 		companion object {
 			fun of(zoom: Int): Size = if (zoom >= LARGE.minZoom) LARGE else SMALL
@@ -250,13 +251,14 @@ class StationLogosLayer(context: Context) : OsmandMapLayer(context) {
 
 	@DrawableRes
 	private fun logoIds(logos: StationLogos): List<Int> = when (logos.brand) {
-		RailBrand.SNCB -> listOf(R.drawable.station_logo_sncb) + suburban(logos, R.drawable.station_logo_sncb_s_train)
+		RailBrand.SNCB -> logoIds(logos, R.drawable.station_logo_sncb, R.drawable.station_logo_sncb_s_train)
 		RailBrand.NS -> listOf(R.drawable.station_logo_ns)
 		RailBrand.SNCF -> listOf(R.drawable.station_logo_sncf)
-		RailBrand.DB -> listOf(R.drawable.station_logo_db) + suburban(logos, R.drawable.station_logo_db_s_bahn)
+		RailBrand.DB -> logoIds(logos, R.drawable.station_logo_db, R.drawable.station_logo_db_s_bahn)
 	}
 
-	private fun suburban(logos: StationLogos, @DrawableRes id: Int): List<Int> = if (logos.suburban) listOf(id) else emptyList()
+	private fun logoIds(logos: StationLogos, @DrawableRes main: Int, @DrawableRes suburban: Int): List<Int> =
+		listOfNotNull(main.takeIf { logos.main }, suburban.takeIf { logos.suburban })
 
 	override fun onDraw(canvas: Canvas, tileBox: RotatedTileBox, settings: DrawSettings) {
 	}
