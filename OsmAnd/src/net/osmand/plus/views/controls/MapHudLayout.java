@@ -69,6 +69,7 @@ public class MapHudLayout extends FrameLayout {
 
 	private View alarmWidget;
 	private View speedometerWidget;
+	private View cyclePathSignWidget;
 	private TopToolbarView topToolbarView;
 	private SideWidgetsPanel leftWidgetsPanel;
 	private SideWidgetsPanel rightWidgetsPanel;
@@ -151,6 +152,7 @@ public class MapHudLayout extends FrameLayout {
 		topToolbarView = findViewById(R.id.widget_top_bar);
 		alarmWidget = findViewById(R.id.map_alarm_warning);
 		speedometerWidget = findViewById(R.id.speedometer_widget);
+		cyclePathSignWidget = findViewById(R.id.cycle_path_sign_widget);
 		leftWidgetsPanel = findViewById(R.id.map_left_widgets_panel);
 		rightWidgetsPanel = findViewById(R.id.map_right_widgets_panel);
 		topWidgetsPanel = findViewById(R.id.top_widgets_panel);
@@ -231,6 +233,9 @@ public class MapHudLayout extends FrameLayout {
 
 		if (speedometerWidget != null) {
 			addWidget(speedometerWidget);
+		}
+		if (cyclePathSignWidget != null) {
+			addWidget(cyclePathSignWidget);
 		}
 		if (alarmWidget != null) {
 			addWidget(alarmWidget);
@@ -410,16 +415,18 @@ public class MapHudLayout extends FrameLayout {
 		int id = view.getId();
 		if (R.id.speedometer_widget == id) {
 			return 0;
-		} else if (R.id.map_alarm_warning == id) {
+		} else if (R.id.cycle_path_sign_widget == id) {
 			return 1;
-		} else if (R.id.measurement_buttons == id) {
+		} else if (R.id.map_alarm_warning == id) {
 			return 2;
-		} else if (R.id.map_ruler_layout == id) {
+		} else if (R.id.measurement_buttons == id) {
 			return 3;
-		} else if (R.id.layer_param_layout == id) {
+		} else if (R.id.map_ruler_layout == id) {
 			return 4;
-		} else if (R.id.map_transparency_layout == id) {
+		} else if (R.id.layer_param_layout == id) {
 			return 5;
+		} else if (R.id.map_transparency_layout == id) {
+			return 6;
 		}
 		return 100;
 	}
@@ -462,7 +469,8 @@ public class MapHudLayout extends FrameLayout {
 			position.setMoveHorizontal();
 			position.setPositionVertical(POS_BOTTOM);
 			position.setPositionHorizontal(POS_LEFT);
-		} else if (id == R.id.map_alarm_warning || id == R.id.speedometer_widget) {
+		} else if (id == R.id.map_alarm_warning || id == R.id.speedometer_widget
+				|| id == R.id.cycle_path_sign_widget) {
 			position.setMoveVertical();
 			position.setPositionVertical(POS_BOTTOM);
 			position.setPositionHorizontal(POS_LEFT);
@@ -509,7 +517,8 @@ public class MapHudLayout extends FrameLayout {
 			} else {
 				position.setMoveDescendantsVertical();
 			}
-		} else if (id == R.id.speedometer_widget || id == R.id.map_alarm_warning) {
+		} else if (id == R.id.speedometer_widget || id == R.id.map_alarm_warning
+				|| id == R.id.cycle_path_sign_widget) {
 			int margin = getResources().getDimensionPixelSize(R.dimen.map_alarm_bottom_margin);
 			position.setMarginX(0);
 			position.setMarginY((int) AndroidUtils.pxToDpF(getContext(), margin) / 8);

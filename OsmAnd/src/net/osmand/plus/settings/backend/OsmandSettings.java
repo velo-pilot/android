@@ -973,6 +973,10 @@ public class OsmandSettings {
 
 	public final CommonPreference<SpeedLimitWarningState> SHOW_SPEED_LIMIT_WARNING = new EnumStringPreference<>(this, "show_speed_limit_warning", WHEN_EXCEEDED, SpeedLimitWarningState.values()).makeProfile();
 
+	{
+		SHOW_SPEED_LIMIT_WARNING.setModeDefaultValue(ApplicationMode.SPEED_PEDELEC, SpeedLimitWarningState.ALWAYS);
+	}
+
 	public final CommonPreference<Boolean> SHOW_LINES_TO_FIRST_MARKERS = new BooleanPreference(this, "show_lines_to_first_markers", false).makeProfile();
 	public final CommonPreference<Boolean> SHOW_ARROWS_TO_FIRST_MARKERS = new BooleanPreference(this, "show_arrows_to_first_markers", false).makeProfile();
 
@@ -1302,6 +1306,12 @@ public class OsmandSettings {
 			"station_access_checked_time", 0).makeGlobal();
 	public final OsmandPreference<String> STATION_ACCESS_CHECKED_REGIONS = new StringPreference(this,
 			"station_access_checked_regions", "").makeGlobal();
+
+	// the same for the ways with something about speed pedelecs, see SpeedPedelecWaysHelper
+	public final OsmandPreference<Long> SPEED_PEDELEC_WAYS_CHECKED_TIME = new LongPreference(this,
+			"speed_pedelec_ways_checked_time", 0).makeGlobal();
+	public final OsmandPreference<String> SPEED_PEDELEC_WAYS_CHECKED_REGIONS = new StringPreference(this,
+			"speed_pedelec_ways_checked_regions", "").makeGlobal();
 
 	// id of the bike chosen with the bike button on the map; per device, so it is not shared
 	public final OsmandPreference<String> SELECTED_BIKE = new StringPreference(this,
@@ -1791,6 +1801,9 @@ public class OsmandSettings {
 		SHOW_SPEEDOMETER.setModeDefaultValue(ApplicationMode.MOPED, true);
 		SHOW_SPEEDOMETER.setModeDefaultValue(ApplicationMode.SPEED_PEDELEC, true);
 	}
+
+	// only speed pedelec profiles have these signs, see CyclePathSignWidget
+	public final CommonPreference<Boolean> SHOW_CYCLE_PATH_SIGNS = new BooleanPreference(this, "show_cycle_path_signs", true).makeProfile().cache();
 
 	public final CommonPreference<WidgetSize> SPEEDOMETER_SIZE = new EnumStringPreference<>(this, "speedometer_size", MEDIUM, WidgetSize.values()).makeProfile();
 

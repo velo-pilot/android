@@ -56,6 +56,9 @@ adb reverse tcp:8000 tcp:8000
 build-container/build-apk.sh assembleVelopilotDevOpenglArm64Debug -PstationAccessUrl=http://localhost:8000/
 ```
 
+It does the same with the ways where OpenStreetMap says whether speed pedelecs may, must or may not use them
+(`SpeedPedelecWaysHelper`): cdn.velopilot.be/speed-pedelec, `../hugo/data/speed-pedelec` and `-PspeedPedelecWaysUrl`.
+
 | Variable | Default | |
 |---|---|---|
 | `RESOURCES_DIR` | `../resources` | OsmAnd-resources checkout, cloned if missing |

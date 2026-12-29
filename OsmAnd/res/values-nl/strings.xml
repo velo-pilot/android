@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="cycle_path_signs">Fietspadborden</string>
+	<string name="cycle_path_signs_descr">Toont met verkeersborden of je met een speedpedelec op het fietspad mag, moet of niet mag rijden. In België, Nederland, Duitsland, Oostenrijk, Zwitserland, Denemarken, Frankrijk, Noorwegen en Zweden, waar de kaart er duidelijk over is. De borden langs de weg gaan altijd voor.</string>
+	<string name="cycle_path_sign_cycle_street">Fietsstraat</string>
+	<string name="cycle_path_sign_optional">Fietspad: je kiest zelf tussen het fietspad en de rijbaan</string>
+	<string name="cycle_path_sign_compulsory">Fietspad: verplicht voor speedpedelecs</string>
+	<string name="cycle_path_sign_forbidden">Fietspad: verboden voor speedpedelecs</string>
+	<string name="cycle_path_sign_panel_compulsory">Verplicht</string>
+	<string name="cycle_path_sign_panel_forbidden">Verboden</string>
+	<string name="speed_pedelec_full_speed">Je mag hier 45 km/u rijden</string>
 	<string name="app_mode_e_scooter_20">Elektrische step 20 km/u</string>
 	<string name="app_mode_e_scooter_20_descr">Elektrische step begrensd op 20 km/u. Volgt de regels voor fietsers; vermijdt onverharde wegen, kasseien en stoepranden.</string>
 	<string name="walk_with_scooter_stairs">Opgelet, trap: stap af en draag je step</string>

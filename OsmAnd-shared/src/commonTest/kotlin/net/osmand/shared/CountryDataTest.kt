@@ -1,0 +1,53 @@
+package net.osmand.shared
+
+import net.osmand.shared.data.CountryDataFile
+import net.osmand.shared.data.CountryDataIndex
+import net.osmand.shared.routing.SpeedPedelecData
+import net.osmand.shared.routing.SpeedPedelecWays
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class CountryDataTest {
+
+	@Test
+	fun filesOfInstalledCountries() {
+		val index = assertNotNull(CountryDataIndex.decode("""{"format":1,"countries":{
+			"be":{"file":"be.json","region":"europe_belgium","date":"2026-12-15","size":96410,"sha256":"aa"},
+			"nl":{"file":"nl.json","region":"europe_netherlands","sha256":"bb"},
+			"xx":{"file":"../xx.json","region":"europe_belgium","sha256":"cc"}}}"""))
+		assertEquals(listOf(CountryDataFile("be.json", "europe_belgium", "aa")), index.filesFor(setOf("europe_belgium", "europe_spain")))
+	}
+
+	@Test
+	fun countriesWithoutData() {
+		val index = assertNotNull(CountryDataIndex.decode("""{"format":1,"countries":{
+			"be":{"file":"be.json","region":"europe_belgium","sha256":"aa"},
+			"xx":{"file":"../xx.json","region":"europe_spain","sha256":"cc"}}}"""))
+		assertTrue(index.covers(setOf("europe_belgium")))
+		assertTrue(index.covers(emptySet()))
+		assertFalse(index.covers(setOf("europe_belgium", "europe_germany")))
+		assertFalse(index.covers(setOf("europe_spain")))
+	}
+
+	@Test
+	fun brokenIndex() {
+		assertNull(CountryDataIndex.decode("<html>Not found</html>"))
+		assertNull(CountryDataIndex.decode("""{"format":2,"countries":{}}"""))
+	}
+
+	@Test
+	fun speedPedelecWays() {
+		val text = """{"format":1,"country":"be","date":"2026-12-15","credits":[{"name":"OpenStreetMap"}],
+			"ways":{"yes":[1,2],"no":[870500889],"track_no":[12345678901],"later":[5]}}"""
+		assertEquals(
+			SpeedPedelecWays(yes = listOf(1, 2), no = listOf(870500889), trackNo = listOf(12345678901)),
+			SpeedPedelecData.decode(text)?.ways
+		)
+		assertNull(SpeedPedelecData.decode(text.dropLast(5)))
+		assertNull(SpeedPedelecData.decode(text.replace("\"format\":1", "\"format\":2")))
+	}
+}

@@ -53,6 +53,7 @@ import net.osmand.plus.views.mapwidgets.WidgetsPanel;
 import net.osmand.plus.views.mapwidgets.appearance.ResolvedPanelAppearance;
 import net.osmand.plus.views.mapwidgets.configure.appearance.PanelAppearanceSettingsManager;
 import net.osmand.plus.views.mapwidgets.widgets.AlarmWidget;
+import net.osmand.plus.views.mapwidgets.widgets.CyclePathSignWidget;
 import net.osmand.plus.views.mapwidgets.widgets.MapWidget;
 import net.osmand.plus.views.mapwidgets.widgets.RulerWidget;
 import net.osmand.plus.views.mapwidgets.widgets.SpeedometerWidget;
@@ -84,6 +85,7 @@ public class MapInfoLayer extends OsmandMapLayer implements ICoveredScreenRectPr
 	private RulerWidget rulerWidget;
 	private AlarmWidget alarmWidget;
 	private SpeedometerWidget speedometerWidget;
+	private CyclePathSignWidget cyclePathSignWidget;
 	private List<RulerWidget> rulerWidgets;
 	private List<SideWidgetsPanel> sideWidgetsPanels;
 	private List<WidgetsContainer> additionalWidgets;
@@ -223,6 +225,7 @@ public class MapInfoLayer extends OsmandMapLayer implements ICoveredScreenRectPr
 			drawSettings = null;
 			alarmWidget = null;
 			speedometerWidget = null;
+			cyclePathSignWidget = null;
 			rulerWidgets = null;
 			sideWidgetsPanels = null;
 			additionalWidgets = null;
@@ -404,6 +407,8 @@ public class MapInfoLayer extends OsmandMapLayer implements ICoveredScreenRectPr
 		View speedometerView = mapActivity.findViewById(R.id.speedometer_widget);
 		speedometerWidget = new SpeedometerWidget(app, mapActivity, speedometerView, ThemeUsageContext.MAP);
 		speedometerWidget.setVisibility(false);
+
+		cyclePathSignWidget = new CyclePathSignWidget(app, mapActivity);
 
 		setupRulerWidget(rulerWidget);
 		widgetRegistry.registerAllControls(mapActivity);
@@ -697,6 +702,7 @@ public class MapInfoLayer extends OsmandMapLayer implements ICoveredScreenRectPr
 		topToolbarView.updateInfo();
 		alarmWidget.updateInfo(drawSettings, false);
 		speedometerWidget.updateInfo(drawSettings);
+		cyclePathSignWidget.updateInfo(app.getResources().getDisplayMetrics().density);
 
 		for (RulerWidget widget : rulerWidgets) {
 			widget.updateInfo(tileBox);

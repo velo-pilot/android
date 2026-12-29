@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="cycle_path_signs">Panneaux de piste cyclable</string>
+	<string name="cycle_path_signs_descr">Indique avec des panneaux si un speed pedelec peut, doit ou ne peut pas emprunter la piste cyclable. En Belgique, aux Pays-Bas, en Allemagne, en Autriche, en Suisse, au Danemark, en France, en Norvège et en Suède, là où la carte est claire à ce sujet. La signalisation sur place prime toujours.</string>
+	<string name="cycle_path_sign_cycle_street">Rue cyclable</string>
+	<string name="cycle_path_sign_optional">Piste cyclable : vous choisissez entre la piste et la chaussée</string>
+	<string name="cycle_path_sign_compulsory">Piste cyclable : obligatoire pour les speed pedelecs</string>
+	<string name="cycle_path_sign_forbidden">Piste cyclable : interdite aux speed pedelecs</string>
+	<string name="cycle_path_sign_panel_compulsory">Obligatoire</string>
+	<string name="cycle_path_sign_panel_forbidden">Interdit</string>
+	<string name="speed_pedelec_full_speed">Vous pouvez rouler à 45 km/h ici</string>
 	<string name="app_mode_e_scooter_20">Trottinette électrique 20 km/h</string>
 	<string name="app_mode_e_scooter_20_descr">Trottinette électrique limitée à 20 km/h. Suit les règles des cyclistes ; évite les chemins non revêtus, les pavés et les bordures.</string>
 	<string name="walk_with_scooter_stairs">Attention, escalier : descendez et portez votre trottinette</string>

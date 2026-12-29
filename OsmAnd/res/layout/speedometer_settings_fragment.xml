@@ -140,6 +140,25 @@
 
 				</LinearLayout>
 
+				<LinearLayout
+					android:id="@+id/cycle_path_signs_card"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="@dimen/content_padding_small"
+					android:background="?attr/list_background_color"
+					android:orientation="vertical"
+					android:visibility="gone">
+
+					<include layout="@layout/card_top_divider" />
+
+					<include
+						android:id="@+id/cycle_path_signs"
+						layout="@layout/configure_screen_list_item" />
+
+					<include layout="@layout/card_bottom_divider" />
+
+				</LinearLayout>
+
 			</LinearLayout>
 
 		</LinearLayout>

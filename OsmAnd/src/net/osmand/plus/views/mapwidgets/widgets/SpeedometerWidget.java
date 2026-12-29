@@ -20,6 +20,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.ShapeDrawable;
 import android.graphics.drawable.shapes.OvalShape;
+import android.graphics.drawable.shapes.RectShape;
 import android.os.SystemClock;
 import android.text.TextPaint;
 import android.util.TypedValue;
@@ -49,9 +50,11 @@ import net.osmand.plus.settings.backend.ApplicationMode;
 import net.osmand.plus.settings.backend.OsmandSettings;
 import net.osmand.plus.settings.enums.DrivingRegion;
 import net.osmand.plus.settings.enums.ThemeUsageContext;
+import net.osmand.plus.speedpedelec.SpeedPedelecSignsHelper;
 import net.osmand.plus.views.mapwidgets.widgets.speedometer.SpeedState;
 import net.osmand.plus.views.mapwidgets.widgets.speedometer.SpeedometerAnimationDrawable;
 import net.osmand.router.RouteSegmentResult;
+import net.osmand.router.SpeedPedelecSigns;
 import net.osmand.shared.settings.enums.SpeedConstants;
 import net.osmand.plus.settings.enums.WidgetSize;
 import net.osmand.plus.utils.AndroidUtils;
@@ -145,6 +148,8 @@ public class SpeedometerWidget {
 
 	private float cachedSpeed = UNDEFINED_SPEED;
 	private String cachedSpeedLimitText;
+	// a speed pedelec may go as fast as it can: a blue sign with 45 instead of a limit
+	private boolean fullSpeedSign;
 	private boolean lastNightMode;
 	private Integer cachedMetricSystem;
 	private DrivingRegion cachedRegion;
@@ -345,6 +350,7 @@ public class SpeedometerWidget {
 
 	public void updateInfo(@Nullable DrawSettings drawSettings, boolean nightMode) {
 		setupWidget();
+		updateFullSpeedSign();
 		if (view != null) {
 			updateColor(nightMode);
 		}
@@ -383,7 +389,10 @@ public class SpeedometerWidget {
 				int cachedWarningSpeedLimit = 0;
 				if (alarm != null) {
 					cachedSpeedLimit = alarm.getIntValue();
-					FormattedValue formattedSpeedLimit = OsmAndFormatter.getFormattedSpeedValue(alarm.getFloatValue(), app);
+					float shownLimit = fullSpeedSign ? SpeedPedelecSigns.MAX_SPEED_KMH / 3.6f : alarm.getFloatValue();
+					// Always a whole number, also below 20 km/h where the speed itself has a decimal
+					FormattedValue formattedSpeedLimit = OsmAndFormatter.getFormattedSpeedValue(shownLimit, app, true,
+							settings.SPEED_SYSTEM.getModeValue(app.getSettings().getApplicationMode()));
 					speedLimitText = formattedSpeedLimit.value;
 					if (!Algorithms.stringsEqual(speedLimitText, cachedSpeedLimitText)) {
 						cachedSpeedLimitText = speedLimitText;
@@ -711,7 +720,7 @@ public class SpeedometerWidget {
 				speedLimitLeft + speedLimitBitmap.getWidth(), speedLimitTop + speedLimitBitmap.getHeight());
 		if (!isUsaOrCanadaRegion()) {
 			ShapeDrawable sd = new ShapeDrawable();
-			OvalShape os = new OvalShape();
+			RectShape os = fullSpeedSign ? new RectShape() : new OvalShape();
 			sd.getPaint().setColor(shadowColor);
 			sd.getPaint().setAlpha((int) (255 * speedLimitAlpha));
 			sd.getPaint().setStyle(Paint.Style.FILL);
@@ -741,7 +750,7 @@ public class SpeedometerWidget {
 		textPaint.setAlpha((int) (255 * speedLimitAlpha));
 		textPaint.setTypeface(FontCache.getMediumFont());
 
-		if (isUsaOrCanadaRegion()) {
+		if (isUsaOrCanadaRegion() && !fullSpeedSign) {
 			drawSpeedLimitDescription(canvas, textPaint, alertRect, density, newWidgetSize);
 		}
 
@@ -750,7 +759,7 @@ public class SpeedometerWidget {
 		textPaint.getTextBounds(cachedSpeedLimitText, 0, cachedSpeedLimitText.length(), textBounds);
 		float x = alertRect.left + (float) alertRect.width() / 2 - textPaint.measureText(cachedSpeedLimitText) / 2;
 		float y;
-		if (isUsaOrCanadaRegion()) {
+		if (isUsaOrCanadaRegion() && !fullSpeedSign) {
 			Rect contentRect = getSpeedlimitContentRect(alertRect, newWidgetSize, density);
 			y = calculateYWeightPose(contentRect, SPEED_LIMIT_VALUE_WEIGHT, List.of(SPEED_LIMIT_DESCRIPTION_WEIGHT, SPEED_LIMIT_VALUE_WEIGHT), List.of(SPEED_LIMIT_DESCRIPTION_WEIGHT), textBounds);
 		} else {
@@ -864,6 +873,9 @@ public class SpeedometerWidget {
 	}
 
 	private int getSpeedLimitColor(boolean nightMode) {
+		if (fullSpeedSign) {
+			return Color.WHITE;
+		}
 		if (isUsaOrCanadaRegion() || isEuropeRegion()) {
 			return app.getColor(nightMode ? R.color.widgettext_night : R.color.widgettext_day);
 		} else {
@@ -899,6 +911,9 @@ public class SpeedometerWidget {
 
 	@Nullable
 	private AlarmInfo getSpeedLimitInfo(boolean whenExceeded) {
+		if (SpeedPedelecSignsHelper.isSpeedPedelec(mode)) {
+			return getSpeedPedelecLimitInfo(whenExceeded);
+		}
 		SpeedConstants speedFormat = settings.SPEED_SYSTEM.get();
 		AlarmInfo alarm = waypointHelper.getSpeedLimitAlarm(speedFormat, whenExceeded);
 		if (alarm == null) {
@@ -915,6 +930,36 @@ public class SpeedometerWidget {
 			}
 		}
 		return alarm;
+	}
+
+	/** The limit for a speed pedelec, which is lower than the road's on some cycle paths and in cycle streets. */
+	@Nullable
+	private AlarmInfo getSpeedPedelecLimitInfo(boolean whenExceeded) {
+		Location location = provider.getLastKnownLocation();
+		float limit = app.getSpeedPedelecSignsHelper().getSigns().speedLimit;
+		float delta = settings.SPEED_LIMIT_EXCEED_KMH.get() / 3.6f;
+		if (location == null || limit <= 0 || (whenExceeded && location.getSpeed() <= limit + delta)) {
+			return null;
+		}
+		int value = Math.round(OsmAndFormatter.getFormattedSpeedValue(limit, app).valueSrc);
+		return AlarmInfo.createSpeedLimit(value, location, limit);
+	}
+
+	private void updateFullSpeedSign() {
+		boolean speedPedelec = SpeedPedelecSignsHelper.isSpeedPedelec(mode);
+		SpeedPedelecSigns signs = speedPedelec ? app.getSpeedPedelecSignsHelper().getSigns() : SpeedPedelecSigns.NONE;
+		// Without a limit the last sign fades out
+		if (!speedPedelec || signs.speedLimit > 0) {
+			fullSpeedSign = signs.country != null
+					&& Math.round(signs.speedLimit * 3.6f) >= SpeedPedelecSigns.MAX_SPEED_KMH;
+		}
+		if (speedLimitContainer != null) {
+			CharSequence description = fullSpeedSign ? app.getString(R.string.speed_pedelec_full_speed) : null;
+			if (!Algorithms.objectEquals(description, speedLimitContainer.getContentDescription())) {
+				speedLimitContainer.setContentDescription(description);
+			}
+			AndroidUiHelper.updateVisibility(speedLimitDescription, isUsaOrCanadaRegion() && !fullSpeedSign);
+		}
 	}
 
 	private void updateColor(boolean nightMode) {
@@ -936,7 +981,9 @@ public class SpeedometerWidget {
 	@Nullable
 	private Drawable getSpeedLimitDrawable(boolean nightMode, float density) {
 		Drawable drawable;
-		if (isUsaOrCanadaRegion()) {
+		if (fullSpeedSign) {
+			drawable = AppCompatResources.getDrawable(app, R.drawable.ic_sign_be_speed_45);
+		} else if (isUsaOrCanadaRegion()) {
 			drawable = AppCompatResources.getDrawable(app, nightMode ? R.drawable.ic_warning_speedlimit_us_dark : R.drawable.ic_warning_speedlimit_us_light);
 		} else if (isEuropeRegion()) {
 			drawable = AppCompatResources.getDrawable(app, nightMode ? R.drawable.ic_warning_speedlimit_eu_dark : R.drawable.ic_warning_speedlimit_eu_light);

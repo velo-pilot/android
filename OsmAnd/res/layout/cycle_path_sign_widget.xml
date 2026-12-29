@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<net.osmand.plus.widgets.LinearLayoutEx xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:id="@+id/cycle_path_sign_widget"
+	android:layout_width="wrap_content"
+	android:layout_height="wrap_content"
+	android:paddingHorizontal="@dimen/measurement_tool_menu_title_padding_bottom"
+	android:paddingVertical="@dimen/content_padding_half"
+	android:visibility="gone">
+
+	<androidx.appcompat.widget.AppCompatImageView
+		android:id="@+id/cycle_path_sign"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		tools:srcCompat="@drawable/ic_sign_be_d7" />
+
+</net.osmand.plus.widgets.LinearLayoutEx>

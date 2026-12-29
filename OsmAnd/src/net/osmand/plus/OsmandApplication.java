@@ -115,6 +115,7 @@ import net.osmand.plus.track.clickable.ClickableWayHelper;
 import net.osmand.plus.track.helpers.GpsFilterHelper;
 import net.osmand.plus.track.helpers.GpxDisplayHelper;
 import net.osmand.plus.track.helpers.GpxSelectionHelper;
+import net.osmand.plus.speedpedelec.SpeedPedelecSignsHelper;
 import net.osmand.plus.stations.StationAccessHelper;
 import net.osmand.plus.utils.AndroidUtils;
 import net.osmand.plus.utils.FileUtils;
@@ -201,6 +202,7 @@ public class OsmandApplication extends MultiDexApplication {
 	DownloadIndexesThread downloadIndexesThread;
 	AvoidRoadsHelper avoidRoadsHelper;
 	StationAccessHelper stationAccessHelper;
+	SpeedPedelecSignsHelper speedPedelecSignsHelper;
 	BRouterServiceConnection bRouterServiceConnection;
 	OsmandRegions regions = new OsmandRegions(false);
 	GeocodingLookupService geocodingLookupService;
@@ -1160,6 +1162,11 @@ public class OsmandApplication extends MultiDexApplication {
 	@NonNull
 	public StationAccessHelper getStationAccessHelper() {
 		return stationAccessHelper;
+	}
+
+	@NonNull
+	public SpeedPedelecSignsHelper getSpeedPedelecSignsHelper() {
+		return speedPedelecSignsHelper;
 	}
 
 	public OsmandRegions getRegions() {

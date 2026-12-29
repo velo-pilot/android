@@ -4,15 +4,11 @@ import net.osmand.shared.transport.BikeBoarding
 import net.osmand.shared.transport.BoardingStep
 import net.osmand.shared.transport.PlatformAccess
 import net.osmand.shared.transport.StationAccessData
-import net.osmand.shared.transport.StationAccessFile
-import net.osmand.shared.transport.StationAccessIndex
 import net.osmand.shared.transport.StationPlatforms
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class StationAccessTest {
 
@@ -51,7 +47,6 @@ class StationAccessTest {
 		assertNull(StationAccessData.decode(""))
 		assertNull(StationAccessData.decode(text.dropLast(5)))
 		assertNull(StationAccessData.decode(text.replace("\"format\":1", "\"format\":2")))
-		assertNull(StationAccessIndex.decode("<html>Not found</html>"))
 	}
 
 	@Test
@@ -59,26 +54,6 @@ class StationAccessTest {
 		val data = assertNotNull(StationAccessData.decode(text))
 		assertEquals("Leuven", data.findStation(50.8822, 4.7155)?.name)
 		assertNull(data.findStation(50.8790, 4.7010)) // the centre of Leuven
-	}
-
-	@Test
-	fun filesOfInstalledCountries() {
-		val index = assertNotNull(StationAccessIndex.decode("""{"format":1,"countries":{
-			"be":{"file":"be.json","region":"europe_belgium","date":"2026-12-15","size":96410,"sha256":"aa"},
-			"nl":{"file":"nl.json","region":"europe_netherlands","sha256":"bb"},
-			"xx":{"file":"../xx.json","region":"europe_belgium","sha256":"cc"}}}"""))
-		assertEquals(listOf(StationAccessFile("be.json", "europe_belgium", "aa")), index.filesFor(setOf("europe_belgium", "europe_spain")))
-	}
-
-	@Test
-	fun countriesWithoutData() {
-		val index = assertNotNull(StationAccessIndex.decode("""{"format":1,"countries":{
-			"be":{"file":"be.json","region":"europe_belgium","sha256":"aa"},
-			"xx":{"file":"../xx.json","region":"europe_spain","sha256":"cc"}}}"""))
-		assertTrue(index.covers(setOf("europe_belgium")))
-		assertTrue(index.covers(emptySet()))
-		assertFalse(index.covers(setOf("europe_belgium", "europe_germany")))
-		assertFalse(index.covers(setOf("europe_spain")))
 	}
 
 	@Test

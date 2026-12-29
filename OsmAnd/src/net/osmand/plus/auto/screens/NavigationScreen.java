@@ -45,6 +45,7 @@ import net.osmand.plus.views.OsmandMapTileView;
 import net.osmand.plus.views.OsmandMapTileView.ElevationListener;
 import net.osmand.plus.views.layers.base.OsmandMapLayer.DrawSettings;
 import net.osmand.plus.views.mapwidgets.widgets.AlarmWidget;
+import net.osmand.plus.views.mapwidgets.widgets.CyclePathSignWidget;
 import net.osmand.plus.views.mapwidgets.widgets.SpeedometerWidget;
 import net.osmand.util.Algorithms;
 
@@ -78,6 +79,7 @@ public final class NavigationScreen extends BaseAndroidAutoScreen implements Sur
 
 	private final AlarmWidget alarmWidget;
 	private final SpeedometerWidget speedometerWidget;
+	private final CyclePathSignWidget cyclePathSignWidget;
 	@DrawableRes
 	private int compassResId = R.drawable.ic_compass_niu;
 
@@ -94,6 +96,7 @@ public final class NavigationScreen extends BaseAndroidAutoScreen implements Sur
 		OsmandApplication app = getApp();
 		alarmWidget = new AlarmWidget(app, null);
 		speedometerWidget = new SpeedometerWidget(app, ThemeUsageContext.MAP);
+		cyclePathSignWidget = new CyclePathSignWidget(app, null);
 		updateUse3DButton();
 		getLifecycle().addObserver(this);
 	}
@@ -143,9 +146,12 @@ public final class NavigationScreen extends BaseAndroidAutoScreen implements Sur
 
 			alarmWidget.updateInfo(drawSettings, true);
 			speedometerWidget.updateInfo(drawSettings, drawSettings.isNightMode());
+			// The speedometer is drawn at this scale too
+			cyclePathSignWidget.updateInfo(drawSettings.getDensity() == 0 ? 1 : drawSettings.getDensity() * 0.77f);
 
 			Bitmap alarmBitmap = alarmWidget.getWidgetBitmap();
 			Bitmap speedometerBitmap = speedometerWidget.getWidgetBitmap();
+			Bitmap cyclePathSignBitmap = cyclePathSignWidget.getWidgetBitmap();
 
 			if (speedometerBitmap != null) {
 				canvas.drawBitmap(speedometerBitmap, visibleArea.right - speedometerBitmap.getWidth() - 10, visibleArea.top + 10, new Paint());
@@ -153,6 +159,10 @@ public final class NavigationScreen extends BaseAndroidAutoScreen implements Sur
 			if (alarmBitmap != null) {
 				int offset = speedometerBitmap != null ? speedometerBitmap.getWidth() : 0;
 				canvas.drawBitmap(alarmBitmap, visibleArea.right - alarmBitmap.getWidth() - 10 - offset, visibleArea.top + 10, new Paint());
+			}
+			if (cyclePathSignBitmap != null) {
+				int offset = speedometerBitmap != null ? speedometerBitmap.getHeight() + 10 : 0;
+				canvas.drawBitmap(cyclePathSignBitmap, visibleArea.right - cyclePathSignBitmap.getWidth() - 10, visibleArea.top + 10 + offset, new Paint());
 			}
 		}
 	}

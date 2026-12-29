@@ -12,12 +12,11 @@ import net.osmand.plus.R
 import net.osmand.plus.activities.MapActivity
 import net.osmand.plus.plugins.PluginsHelper
 import net.osmand.plus.routing.IRouteInformationListener
-import net.osmand.plus.routing.RouteProvider
+import net.osmand.plus.routing.ProfileRouterCache
 import net.osmand.plus.settings.backend.ApplicationMode
 import net.osmand.plus.settings.enums.ThemeUsageContext
 import net.osmand.plus.utils.AndroidUtils
 import net.osmand.plus.utils.UiUtilities
-import net.osmand.router.GeneralRouter
 import net.osmand.util.Algorithms
 import net.osmand.util.MapUtils
 import net.osmand.util.MapUtils.alignAngleDifference
@@ -49,9 +48,7 @@ class MapMistakeDetector(private val app: OsmandApplication) : OsmAndLocationLis
 	private val settings = app.settings
 	private val findings = LinkedHashMap<Long, Finding>()
 
-	private var router: GeneralRouter? = null
-	private var routerMode: ApplicationMode? = null
-	private var routerParams: Map<String, String>? = null
+	private val routers = ProfileRouterCache(app)
 
 	private var roadId = 0L
 	private var roadReason: Reason? = null
@@ -116,7 +113,7 @@ class MapMistakeDetector(private val app: OsmandApplication) : OsmAndLocationLis
 			return null
 		}
 		val road = app.locationProvider.lastKnownRouteSegment ?: return null
-		val router = getRouter(mode) ?: return null
+		val router = routers.getRouter(mode) ?: return null
 		if (!router.acceptLine(road)) {
 			return Reason.NO_ACCESS
 		}
@@ -157,20 +154,6 @@ class MapMistakeDetector(private val app: OsmandApplication) : OsmAndLocationLis
 			diff > Math.PI * 2 / 3 -> false
 			else -> null
 		}
-	}
-
-	private fun getRouter(mode: ApplicationMode): GeneralRouter? {
-		val builder = app.getRoutingConfigForMode(mode)
-		val derived = mode.derivedProfile
-		val profile = if (derived == null || derived == "default") mode.routingProfile else derived
-		val base = builder.getRouter(profile) ?: app.getRouter(builder, mode) ?: return null
-		val params = RouteProvider.getRoutingParameterValues(settings, mode, base)
-		if (router == null || mode != routerMode || params != routerParams) {
-			router = base.build(params)
-			routerMode = mode
-			routerParams = params
-		}
-		return router
 	}
 
 	override fun newRouteIsCalculated(newRoute: Boolean, showToast: ValueHolder<Boolean>?) {

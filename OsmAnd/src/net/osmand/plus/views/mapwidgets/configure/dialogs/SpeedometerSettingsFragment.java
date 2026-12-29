@@ -29,6 +29,7 @@ import net.osmand.plus.settings.backend.ApplicationMode;
 import net.osmand.plus.settings.enums.SpeedLimitWarningState;
 import net.osmand.plus.settings.enums.ThemeUsageContext;
 import net.osmand.plus.settings.enums.WidgetSize;
+import net.osmand.plus.speedpedelec.SpeedPedelecSignsHelper;
 import net.osmand.plus.utils.AndroidUtils;
 import net.osmand.plus.utils.ColorUtilities;
 import net.osmand.plus.utils.UiUtilities;
@@ -76,6 +77,7 @@ public class SpeedometerSettingsFragment extends BaseFullScreenFragment {
 		setupToolbar(view);
 		setupToggleButtons(view);
 		setupSettingsCard(view);
+		setupCyclePathSignsPref(view);
 
 		return view;
 	}
@@ -177,6 +179,44 @@ public class SpeedometerSettingsFragment extends BaseFullScreenFragment {
 		UiUtilities.setupListItemBackground(itemView.getContext(), button, color);
 
 		AndroidUiHelper.updateVisibility(description, true);
+		AndroidUiHelper.updateVisibility(itemView.findViewById(R.id.icon), false);
+		AndroidUiHelper.updateVisibility(itemView.findViewById(R.id.short_divider), false);
+	}
+
+	private void setupCyclePathSignsPref(@NonNull View view) {
+		View container = view.findViewById(R.id.cycle_path_signs_card);
+		boolean visible = SpeedPedelecSignsHelper.isSpeedPedelec(appMode);
+		AndroidUiHelper.updateVisibility(container, visible);
+		if (!visible) {
+			return;
+		}
+		View itemView = container.findViewById(R.id.cycle_path_signs);
+
+		TextView title = itemView.findViewById(R.id.title);
+		title.setText(R.string.cycle_path_signs);
+
+		TextView description = itemView.findViewById(R.id.description);
+		description.setText(R.string.cycle_path_signs_descr);
+		description.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimensionPixelSize(R.dimen.default_sub_text_size));
+
+		int color = appMode.getProfileColor(nightMode);
+		CompoundButton compoundButton = itemView.findViewById(R.id.compound_button);
+		compoundButton.setChecked(settings.SHOW_CYCLE_PATH_SIGNS.getModeValue(appMode));
+		compoundButton.setClickable(false);
+		compoundButton.setFocusable(false);
+		UiUtilities.setupCompoundButton(nightMode, color, compoundButton);
+
+		View button = itemView.findViewById(R.id.button_container);
+		button.setOnClickListener(v -> {
+			boolean checked = !compoundButton.isChecked();
+			compoundButton.setChecked(checked);
+			settings.SHOW_CYCLE_PATH_SIGNS.setModeValue(appMode, checked);
+			app.getSpeedPedelecSignsHelper().getWays().onSettingChanged();
+		});
+		UiUtilities.setupListItemBackground(itemView.getContext(), button, color);
+
+		AndroidUiHelper.updateVisibility(description, true);
+		AndroidUiHelper.updateVisibility(compoundButton, true);
 		AndroidUiHelper.updateVisibility(itemView.findViewById(R.id.icon), false);
 		AndroidUiHelper.updateVisibility(itemView.findViewById(R.id.short_divider), false);
 	}

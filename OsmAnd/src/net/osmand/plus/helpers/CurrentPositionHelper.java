@@ -4,14 +4,18 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.collection.LongSparseArray;
 
+import net.osmand.CallbackWithObject;
 import net.osmand.Location;
 import net.osmand.PlatformUtil;
 import net.osmand.ResultMatcher;
 import net.osmand.binary.BinaryMapIndexReader;
 import net.osmand.binary.BinaryMapRouteReaderAdapter.RouteRegion;
+import net.osmand.binary.BinaryMapRouteReaderAdapter.RouteSubregion;
 import net.osmand.binary.GeocodingUtilities;
 import net.osmand.binary.GeocodingUtilities.GeocodingResult;
+import net.osmand.binary.ObfConstants;
 import net.osmand.binary.RouteDataObject;
+import net.osmand.data.QuadRect;
 import net.osmand.plus.OsmandApplication;
 import net.osmand.plus.resources.BinaryMapReaderResource;
 import net.osmand.plus.resources.ResourceManager.BinaryMapReaderResourceType;
@@ -28,7 +32,9 @@ import org.apache.commons.logging.Log;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -85,7 +91,71 @@ public class CurrentPositionHelper {
 		return null;
 	}
 
+	/**
+	 * Finds all roads and paths around a location, in any order.
+	 *
+	 * @param callback runs in the background
+	 */
+	public void findNearbyRoads(@NonNull Location loc, @NonNull ApplicationMode appMode, int radiusMeters,
+	                            @NonNull CallbackWithObject<List<RouteDataObject>> callback) {
+		singleThreadExecutor.submit(() -> {
+			List<RouteDataObject> roads = new ArrayList<>();
+			try {
+				collectNearbyRoads(loc.getLatitude(), loc.getLongitude(), appMode, radiusMeters, roads);
+			} catch (Exception e) {
+				log.error("Failed to find nearby roads", e);
+			}
+			callback.processResult(roads);
+		});
+	}
+
+	/**
+	 * Names of all maps that have a road, e.g. "Belgium_flanders_europe". The other methods return a road that is in
+	 * several maps only once, from one of them. Reads the maps, so call it in the background.
+	 */
+	@NonNull
+	public synchronized Set<String> getMapNames(@NonNull RouteDataObject road) {
+		Set<String> names = new HashSet<>();
+		names.add(road.region.getName());
+		if (ctx != null) {
+			long osmId = ObfConstants.getOsmObjectId(road);
+			QuadRect box = getBox31(road);
+			for (BinaryMapIndexReader reader : ctx.map.keySet()) {
+				for (RouteRegion region : reader.getRoutingIndexes()) {
+					if (!names.contains(region.getName()) && containsRoad(reader, region, osmId, box)) {
+						names.add(region.getName());
+					}
+				}
+			}
+		}
+		return names;
+	}
+
 	///////////////////////// PRIVATE IMPLEMENTATION //////////////////////////
+
+	private static boolean containsRoad(@NonNull BinaryMapIndexReader reader, @NonNull RouteRegion region, long osmId,
+	                                    @NonNull QuadRect box31) {
+		boolean[] found = {false};
+		try {
+			List<RouteSubregion> parts = reader.searchRouteIndexTree(BinaryMapIndexReader.buildSearchRouteRequest(
+					(int) box31.left, (int) box31.right, (int) box31.top, (int) box31.bottom, null), region.getSubregions());
+			reader.loadRouteIndexData(parts, new ResultMatcher<RouteDataObject>() {
+				@Override
+				public boolean publish(RouteDataObject object) {
+					found[0] |= ObfConstants.getOsmObjectId(object) == osmId;
+					return false;
+				}
+
+				@Override
+				public boolean isCancelled() {
+					return found[0];
+				}
+			});
+		} catch (IOException e) {
+			log.error("Failed to look for a road in " + region.getName(), e);
+		}
+		return found[0];
+	}
 
 	private long getRequestNumberKey(boolean storeFound, boolean allowEmptyNames) {
 		return (storeFound ? 0x2 : 0x0) | (allowEmptyNames ? 0x1 : 0x0);
@@ -119,7 +189,7 @@ public class CurrentPositionHelper {
 						 @NonNull ApplicationMode appMode) {
 		am = appMode;
 		String p ;
-		if (am.isDerivedRoutingFrom(ApplicationMode.BICYCLE)) {
+		if (am.isDerivedRoutingFrom(ApplicationMode.BICYCLE) || am.getParent() == ApplicationMode.SPEED_PEDELEC) {
 			p = GeneralRouterProfile.BICYCLE.name().toLowerCase();
 		} else if (am.isDerivedRoutingFrom(ApplicationMode.PEDESTRIAN)) {
 			p = GeneralRouterProfile.PEDESTRIAN.name().toLowerCase();
@@ -192,15 +262,8 @@ public class CurrentPositionHelper {
 													boolean allowEmptyNames,
 													@Nullable ApplicationMode appMode) {
 
-		List<BinaryMapReaderResource> checkReaders = checkReaders(lat, lon, usedReaders, geocoding);
-		if (appMode == null) {
-			appMode = app.getSettings().getApplicationMode();
-		}
-		if (ctx == null || am != appMode || checkReaders != usedReaders) {
-			initCtx(app, checkReaders, appMode);
-			if (ctx == null) {
-				return null;
-			}
+		if (!updateCtx(lat, lon, geocoding, appMode)) {
+			return null;
 		}
 		try {
 			return new GeocodingUtilities().reverseGeocodingSearch(geocoding ? defCtx : ctx, lat, lon, allowEmptyNames);
@@ -209,7 +272,63 @@ public class CurrentPositionHelper {
 			return null;
 		}
 	}
-	
+
+	/** Makes the contexts fit the place and the profile. Returns whether there is a map. */
+	private boolean updateCtx(double lat, double lon, boolean geocoding, @Nullable ApplicationMode appMode) {
+		List<BinaryMapReaderResource> checkReaders = checkReaders(lat, lon, usedReaders, geocoding);
+		if (appMode == null) {
+			appMode = app.getSettings().getApplicationMode();
+		}
+		if (ctx == null || am != appMode || checkReaders != usedReaders) {
+			initCtx(app, checkReaders, appMode);
+		}
+		return ctx != null;
+	}
+
+	private synchronized void collectNearbyRoads(double lat, double lon, @NonNull ApplicationMode appMode,
+	                                             int radiusMeters, @NonNull List<RouteDataObject> roads) {
+		if (!updateCtx(lat, lon, false, appMode)) {
+			return;
+		}
+		int x31 = MapUtils.get31TileNumberX(lon);
+		int y31 = MapUtils.get31TileNumberY(lat);
+		int radius31 = (int) (radiusMeters / MapUtils.getTileDistanceWidth(lat, 31));
+		Set<Long> ids = new HashSet<>();
+		// A bicycle profile leaves out roads that are closed to bikes because they have a cycle path (use_sidepath),
+		// the default one leaves out the cycle paths
+		for (RoutingContext context : new RoutingContext[] {ctx, defCtx}) {
+			List<RouteDataObject> loaded = new ArrayList<>();
+			context.loadTileData(x31, y31, 17, loaded, true);
+			for (RouteDataObject road : loaded) {
+				if (isInReach(road, x31, y31, radius31) && ids.add(road.getId())) {
+					roads.add(road);
+				}
+			}
+		}
+	}
+
+	/** Whether the rectangle around a road comes this near. */
+	private static boolean isInReach(@NonNull RouteDataObject road, int x31, int y31, int radius31) {
+		QuadRect box = getBox31(road);
+		return box.left - radius31 <= x31 && box.right + radius31 >= x31
+				&& box.top - radius31 <= y31 && box.bottom + radius31 >= y31;
+	}
+
+	/** The rectangle around a road, in tile numbers of zoom 31. */
+	@NonNull
+	private static QuadRect getBox31(@NonNull RouteDataObject road) {
+		int x31 = road.getPoint31XTile(0);
+		int y31 = road.getPoint31YTile(0);
+		QuadRect box = new QuadRect(x31, y31, x31, y31);
+		for (int i = 1; i < road.getPointsLength(); i++) {
+			box.left = Math.min(box.left, road.getPoint31XTile(i));
+			box.right = Math.max(box.right, road.getPoint31XTile(i));
+			box.top = Math.min(box.top, road.getPoint31YTile(i));
+			box.bottom = Math.max(box.bottom, road.getPoint31YTile(i));
+		}
+		return box;
+	}
+
 	private List<BinaryMapReaderResource> checkReaders(double lat, double lon,
 			List<BinaryMapReaderResource> ur, boolean requireAddressData) {
 		List<BinaryMapReaderResource> res = ur;

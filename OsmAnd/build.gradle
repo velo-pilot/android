@@ -80,6 +80,9 @@ android {
 		// Folder with the data of stations where a bike can be rolled onto the train; empty leaves that out, see
 		// StationAccessHelper
 		buildConfigField "String", "STATION_ACCESS_URL", "\"\""
+
+		// The same for the ways where OpenStreetMap says something about speed pedelecs, see SpeedPedelecWaysHelper
+		buildConfigField "String", "SPEED_PEDELEC_WAYS_URL", "\"\""
 	}
 
 	lintOptions {
@@ -188,6 +191,7 @@ android {
 			buildConfigField "boolean", "STATION_LOGOS", "true"
 			// -PstationAccessUrl=http://.../ tests with another server, see build-container/README.md
 			buildConfigField "String", "STATION_ACCESS_URL", "\"${project.findProperty("stationAccessUrl") ?: "https://cdn.velopilot.be/stations/v1/"}\""
+			buildConfigField "String", "SPEED_PEDELEC_WAYS_URL", "\"${project.findProperty("speedPedelecWaysUrl") ?: "https://cdn.velopilot.be/speed-pedelec/v1/"}\""
 			manifestPlaceholders = [velopilotIcon: "@mipmap/icon_velopilot"]
 		}
 		// VeloPilot dev (builds of main) and beta (pre-releases) builds: install next to the release app, with

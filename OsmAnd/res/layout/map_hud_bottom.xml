@@ -16,6 +16,8 @@
 
 		<include layout="@layout/speedometer_widget" />
 
+		<include layout="@layout/cycle_path_sign_widget" />
+
 		<LinearLayout
 			android:id="@+id/map_transparency_layout"
 			android:layout_width="wrap_content"

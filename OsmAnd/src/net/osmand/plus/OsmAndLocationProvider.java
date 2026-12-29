@@ -34,6 +34,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.app.ActivityCompat;
 
+import net.osmand.CallbackWithObject;
 import net.osmand.GeoidAltitudeCorrection;
 import net.osmand.PlatformUtil;
 import net.osmand.ResultMatcher;
@@ -63,6 +64,7 @@ import net.osmand.util.MapUtils;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -824,6 +826,18 @@ public class OsmAndLocationProvider implements SensorEventListener {
 	                               boolean cancelPreviousSearch,
 	                               ResultMatcher<RouteDataObject> result) {
 		return currentPositionHelper.getRouteSegment(loc, appMode, cancelPreviousSearch, result);
+	}
+
+	/** The callback runs in the background. */
+	public void findNearbyRoads(@NonNull net.osmand.Location loc, @NonNull ApplicationMode appMode, int radiusMeters,
+	                            @NonNull CallbackWithObject<List<RouteDataObject>> callback) {
+		currentPositionHelper.findNearbyRoads(loc, appMode, radiusMeters, callback);
+	}
+
+	/** Names of the maps that have a road from {@link #findNearbyRoads}. Reads them, so call it in the background. */
+	@NonNull
+	public Set<String> getMapNames(@NonNull RouteDataObject road) {
+		return currentPositionHelper.getMapNames(road);
 	}
 
 	public boolean getGeocodingResult(net.osmand.Location loc, ResultMatcher<GeocodingResult> result) {
