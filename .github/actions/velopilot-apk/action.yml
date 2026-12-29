@@ -20,8 +20,10 @@ runs:
         distribution: temurin
         java-version: 17
 
-    # v5, not v6: from v6 on the caching is a closed-source component under Gradle's Terms of Use
-    - uses: gradle/actions/setup-gradle@v5
+    # basic: the open-source cache; the default one is a closed-source component under Gradle's Terms of Use
+    - uses: gradle/actions/setup-gradle@v6
+      with:
+        cache-provider: basic
 
     # Kotlin/Native toolchain of the multiplatform OsmAnd-shared module
     - uses: actions/cache@v6
