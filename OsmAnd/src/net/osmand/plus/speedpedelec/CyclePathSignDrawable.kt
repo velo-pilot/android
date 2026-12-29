@@ -30,6 +30,7 @@ class CyclePathSignDrawable(context: Context, signs: SpeedPedelecSigns, private 
 
 	private val icon = getIconId(signs)?.let { AppCompatResources.getDrawable(context, it)?.mutate() }
 	private val symbol = AppCompatResources.getDrawable(context, R.drawable.ic_sign_be_speed_pedelec)?.mutate()
+	private val font = FontCache.getRoadSignFont(context)
 	private val panelText = getPanelTextId(signs.pathSign)?.let { context.getString(it) }
 
 	/** Class of moped that speed pedelecs are, only on Belgian panels */
@@ -76,7 +77,7 @@ class CyclePathSignDrawable(context: Context, signs: SpeedPedelecSigns, private 
 		val rowHeight = size * 0.27f
 		val symbolWidth = rowHeight * SYMBOL_RATIO
 		paint.color = Color.BLACK
-		paint.typeface = FontCache.getMediumFont()
+		paint.typeface = font
 		paint.textSize = rowHeight * 0.95f
 		val gap = if (vehicleClass.isEmpty()) 0f else size * 0.07f
 		val letterWidth = paint.measureText(vehicleClass)
@@ -108,7 +109,7 @@ class CyclePathSignDrawable(context: Context, signs: SpeedPedelecSigns, private 
 
 	companion object {
 		private const val SYMBOL_RATIO = 60 / 37f
-		private const val CAPITALS_HEIGHT = 0.71f
+		private const val CAPITALS_HEIGHT = 0.69f
 
 		@DrawableRes
 		private fun getIconId(signs: SpeedPedelecSigns): Int? {

@@ -131,18 +131,21 @@ android {
 			manifest.srcFile "AndroidManifest-velopilot.xml"
 			// Branding, see branding/generate.py; generateVelopilotStrings adds the strings that call the app VeloPilot
 			res.srcDirs = ["res-velopilot"]
+			assets.srcDirs = ["assets-velopilot"]
 		}
 		velopilotDev {
 			java.srcDirs = ["src-google", "src-osmand"]
 			manifest.srcFile "AndroidManifest-velopilot.xml"
 			// The VeloPilot branding, plus the launcher icon of the dev builds
 			res.srcDirs = ["res-velopilot", "res-velopilot-dev"]
+			assets.srcDirs = ["assets-velopilot"]
 		}
 		velopilotBeta {
 			java.srcDirs = ["src-google", "src-osmand"]
 			manifest.srcFile "AndroidManifest-velopilot.xml"
 			// The VeloPilot branding, plus the launcher icon of the beta builds
 			res.srcDirs = ["res-velopilot", "res-velopilot-beta"]
+			assets.srcDirs = ["assets-velopilot"]
 		}
 		huawei {
 			java.srcDirs = ["src-huawei"]

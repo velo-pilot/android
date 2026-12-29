@@ -217,6 +217,10 @@ public class SpeedometerWidget {
 		speedLimitValueView = hasView ? view.findViewById(R.id.speed_limit_value) : null;
 		speedometerUnitsView = hasView ? view.findViewById(R.id.speedometer_units) : null;
 		speedLimitDescription = hasView ? view.findViewById(R.id.limit_description) : null;
+		if (hasView) {
+			FontCache.setRoadSignFont(speedLimitValueView);
+			speedLimitDescription.setTypeface(FontCache.getRoadSignFont(app));
+		}
 
 		widgetNightModeUsageContext = usageContext;
 		lastNightMode = app.getDaynightHelper().isNightMode(settings.getApplicationMode(), widgetNightModeUsageContext);
@@ -748,7 +752,7 @@ public class SpeedometerWidget {
 		int limitColor = getSpeedLimitColor(nightMode);
 		textPaint.setColor(limitColor);
 		textPaint.setAlpha((int) (255 * speedLimitAlpha));
-		textPaint.setTypeface(FontCache.getMediumFont());
+		textPaint.setTypeface(FontCache.getRoadSignFont(app));
 
 		if (isUsaOrCanadaRegion() && !fullSpeedSign) {
 			drawSpeedLimitDescription(canvas, textPaint, alertRect, density, newWidgetSize);
@@ -1014,6 +1018,8 @@ public class SpeedometerWidget {
 	private void setSpeedLimitText(String value) {
 		if (speedLimitValueView != null) {
 			speedLimitValueView.setText(value);
+			// the size of the text can change without a new layout
+			FontCache.centerDigits(speedLimitValueView);
 		}
 	}
 

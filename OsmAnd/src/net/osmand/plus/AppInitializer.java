@@ -535,6 +535,7 @@ public class AppInitializer implements IProgress {
 			}
 			app.getRendererRegistry().initRenderers(warnings);
 			notifyEvent(INIT_RENDERERS);
+			app.resourceManager.installMapFont();
 			// native depends on renderers
 			initOpenGl();
 			// init poi types before indexes and before POI

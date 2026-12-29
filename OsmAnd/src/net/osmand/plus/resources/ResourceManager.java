@@ -1100,6 +1100,26 @@ public class ResourceManager {
 		return new AssetsCollection(app, Arrays.asList(lst.assets));
 	}
 
+	/**
+	 * Installs the map font of VeloPilot: the official files of https://github.com/lamzhonghang/xmind, version 1.001.
+	 * The map falls back to Noto Sans for letters that it doesn't have. It isn't one of the bundled assets, because
+	 * the map engine reads the fonts when it starts and that's before those are installed.
+	 */
+	public void installMapFont() {
+		AssetManager assetManager = app.getAssets();
+		try {
+			String[] fonts = assetManager.list("fonts");
+			for (String font : fonts != null ? fonts : new String[0]) {
+				File file = new File(app.getAppPath(FONT_INDEX_DIR), font);
+				if (font.startsWith("Xmind-") && (!file.exists() || app.getAppInitializer().isAppVersionChanged())) {
+					copyAssets(assetManager, FONT_INDEX_DIR + font, file, null);
+				}
+			}
+		} catch (IOException e) {
+			log.error("Map font not installed", e);
+		}
+	}
+
 	public static boolean copyAssets(@NonNull AssetManager manager, @NonNull String name,
 			@NonNull File file, @Nullable Long modifiedTime) throws IOException {
 		if (file.exists()) {

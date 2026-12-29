@@ -8,6 +8,7 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.text.TextPaint;
 import android.view.View;
@@ -90,6 +91,10 @@ public class AlarmWidget {
 			icon = null;
 			widgetText = null;
 			widgetBottomText = null;
+		}
+		if (widgetText != null && widgetBottomText != null) {
+			FontCache.setRoadSignFont(widgetText);
+			widgetBottomText.setTypeface(FontCache.getRoadSignFont(app));
 		}
 		this.app = app;
 		routingHelper = app.getRoutingHelper();
@@ -226,10 +231,12 @@ public class AlarmWidget {
 			textPaint.setColor(Color.BLACK);
 			textPaint.setTextSize(WIDGET_BITMAP_TEXT_SIZE * density);
 			textPaint.setTextAlign(Paint.Align.CENTER);
-			textPaint.setTypeface(FontCache.getMediumFont());
+			textPaint.setTypeface(FontCache.getRoadSignFont(app));
 			textPaint.setTextAlign(Paint.Align.CENTER);
 			float x = canvas.getWidth() / 2f;
-			float y = canvas.getHeight() / 2f - ((textPaint.descent() + textPaint.ascent()) / 2);
+			Rect textBounds = new Rect();
+			textPaint.getTextBounds(info.text, 0, info.text.length(), textBounds);
+			float y = canvas.getHeight() / 2f - textBounds.exactCenterY();
 			if (info.alarm.getType() == SPEED_LIMIT && info.americanType && !info.isCanadianRegion) {
 				y += WIDGET_BITMAP_TEXT_AMERICAN_SPEED_LIMIT_SHIFT_DP * density;
 			}
@@ -243,7 +250,7 @@ public class AlarmWidget {
 			textPaint.setColor(ContextCompat.getColor(app, info.americanType ? R.color.activity_background_color_dark : R.color.card_and_list_background_light));
 			textPaint.setTextSize(WIDGET_BITMAP_BOTTOM_TEXT_SIZE * density);
 			textPaint.setTextAlign(Paint.Align.CENTER);
-			textPaint.setTypeface(FontCache.getMediumFont());
+			textPaint.setTypeface(FontCache.getRoadSignFont(app));
 			textPaint.setTextAlign(Paint.Align.CENTER);
 			float x = canvas.getWidth() / 2f;
 			float y = canvas.getHeight() - (textPaint.descent() - textPaint.ascent());
