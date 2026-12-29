@@ -5,9 +5,11 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.util.Pair
+import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
@@ -34,14 +36,14 @@ import net.osmand.plus.views.OsmandMapTileView
 import net.osmand.plus.views.layers.base.OsmandMapLayer
 import net.osmand.shared.transport.RailBrand
 import net.osmand.shared.transport.StationBrands
-import net.osmand.shared.transport.StationLogos
+import net.osmand.shared.transport.StationLogo
 import net.osmand.shared.transport.StationRoute
 import net.osmand.util.MapUtils
 import java.io.IOException
 import kotlin.math.roundToInt
 
 /**
- * Draws the logo of the railway operator, of its S lines, or both over railway stations (see [StationBrands]).
+ * Draws the logos of the railway operator and its suburban network over railway stations (see [StationBrands]).
  *
  * This can't be a map style: maps keep `operator` as a text that style rules can't test, and only from zoom 15. The
  * routes in the transport section of the maps know the operator and the line of every stop, so that gives the logo,
@@ -49,7 +51,7 @@ import kotlin.math.roundToInt
  */
 class StationLogosLayer(context: Context) : OsmandMapLayer(context) {
 
-	private class Station(val x31: Int, val y31: Int, val logos: StationLogos)
+	private class Station(val x31: Int, val y31: Int, val logos: List<StationLogo>)
 
 	/** The smallest badges that still hide the icon of the map style: 12 dp, and a shield of 20 dp from zoom 15. */
 	private enum class Size(val minZoom: Int, val heightDp: Int) {
@@ -61,7 +63,7 @@ class StationLogosLayer(context: Context) : OsmandMapLayer(context) {
 		}
 	}
 
-	private data class BadgeKey(val logos: StationLogos, val size: Size, val textScale: Float)
+	private data class BadgeKey(val logos: List<StationLogo>, val size: Size, val textScale: Float)
 
 	private val badges = mutableMapOf<BadgeKey, Bitmap>()
 	private lateinit var data: MapLayerData<List<Station>>
@@ -112,8 +114,8 @@ class StationLogosLayer(context: Context) : OsmandMapLayer(context) {
 				.filter { MapUtils.getDistance(it.location, lat, lon) <= STOPS_RADIUS_METERS }
 				.flatMap { it.routes }
 				.filter { it.type in TRAIN_ROUTE_TYPES }
-				.map { StationRoute(it.ref, it.operator) }
-			StationBrands.resolve(routes)?.let { Station(x31, y31, it) }
+				.map { StationRoute(it.ref, it.operator, it.name) }
+			StationBrands.resolve(routes).takeIf { it.isNotEmpty() }?.let { Station(x31, y31, it) }
 		}
 	}
 
@@ -215,50 +217,66 @@ class StationLogosLayer(context: Context) : OsmandMapLayer(context) {
 		drawnStations = null
 	}
 
-	/** The logos on a white badge: they are made for a white background, and the badge hides the icon of the map style. */
-	private fun getBadge(logos: StationLogos, size: Size, textScale: Float): Bitmap =
+	/**
+	 * The logos on a white badge: they are made for a white background, and the badge hides the icon of the map style.
+	 * Each logo fits in a square, so that a wide one doesn't cover more of the map. That of NS is yellow, like its trains.
+	 */
+	private fun getBadge(logos: List<StationLogo>, size: Size, textScale: Float): Bitmap =
 		badges.getOrPut(BadgeKey(logos, size, textScale)) {
 			val density = view.density * textScale
-			val padding = 2 * density
+			val padding = 1.5f * density
 			val spacing = 2 * density
-			val logoHeight = size.heightDp * density - 2 * padding
-			val images = logoIds(logos).map { requireNotNull(ContextCompat.getDrawable(context, it)).toBitmap() }
-			val widths = images.map { it.width * logoHeight / it.height }
+			val radius = 4 * density
+			val height = size.heightDp * density
+			val images = logos.map { requireNotNull(ContextCompat.getDrawable(context, logoId(it))).toBitmap() }
+			val logoSize = height - 2 * padding
+			val scales = images.map { logoSize / maxOf(it.width, it.height) }
+			val widths = images.mapIndexed { i, image -> image.width * scales[i] }
 			val width = widths.sum() + spacing * (images.size - 1) + 2 * padding
-			val height = logoHeight + 2 * padding
 
 			val badge = createBitmap(width.roundToInt(), height.roundToInt())
 			val canvas = Canvas(badge)
 			val outline = RectF(0f, 0f, badge.width.toFloat(), badge.height.toFloat())
+			val badgePath = Path().apply { addRoundRect(outline, radius, radius, Path.Direction.CW) }
 			val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-			paint.color = Color.WHITE
-			canvas.drawRoundRect(outline, 2 * padding, 2 * padding, paint)
+			val logoPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+			var left = padding
+			var backgroundLeft = 0f
+			images.forEachIndexed { i, image ->
+				val right = left + widths[i]
+				val backgroundRight = if (i == images.lastIndex) outline.right else (right + spacing / 2).roundToInt().toFloat()
+				val background = Path().apply {
+					addRect(backgroundLeft, 0f, backgroundRight, outline.bottom, Path.Direction.CW)
+					op(badgePath, Path.Op.INTERSECT)
+				}
+				paint.color = backgroundColor(logos[i])
+				canvas.drawPath(background, paint)
+				val logoHeight = image.height * scales[i]
+				val top = (height - logoHeight) / 2
+				canvas.drawBitmap(image, Rect(0, 0, image.width, image.height), RectF(left, top, right, top + logoHeight), logoPaint)
+				left = right + spacing
+				backgroundLeft = backgroundRight
+			}
+
 			paint.style = Paint.Style.STROKE
 			paint.strokeWidth = density * BORDER_WIDTH_DP
 			paint.color = ContextCompat.getColor(context, R.color.station_logo_border)
 			outline.inset(paint.strokeWidth / 2, paint.strokeWidth / 2)
-			canvas.drawRoundRect(outline, 2 * padding, 2 * padding, paint)
-
-			val logoPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-			var left = padding
-			images.forEachIndexed { i, image ->
-				val target = RectF(left, padding, left + widths[i], padding + logoHeight)
-				canvas.drawBitmap(image, Rect(0, 0, image.width, image.height), target, logoPaint)
-				left += widths[i] + spacing
-			}
+			canvas.drawRoundRect(outline, radius, radius, paint)
 			badge
 		}
 
-	@DrawableRes
-	private fun logoIds(logos: StationLogos): List<Int> = when (logos.brand) {
-		RailBrand.SNCB -> logoIds(logos, R.drawable.station_logo_sncb, R.drawable.station_logo_sncb_s_train)
-		RailBrand.NS -> listOf(R.drawable.station_logo_ns)
-		RailBrand.SNCF -> listOf(R.drawable.station_logo_sncf)
-		RailBrand.DB -> logoIds(logos, R.drawable.station_logo_db, R.drawable.station_logo_db_s_bahn)
-	}
+	@ColorInt
+	private fun backgroundColor(logo: StationLogo): Int =
+		if (logo.brand == RailBrand.NS) ContextCompat.getColor(context, R.color.station_logo_ns) else Color.WHITE
 
-	private fun logoIds(logos: StationLogos, @DrawableRes main: Int, @DrawableRes suburban: Int): List<Int> =
-		listOfNotNull(main.takeIf { logos.main }, suburban.takeIf { logos.suburban })
+	@DrawableRes
+	private fun logoId(logo: StationLogo): Int = when (logo.brand) {
+		RailBrand.SNCB -> if (logo.suburban) R.drawable.station_logo_sncb_s_train else R.drawable.station_logo_sncb
+		RailBrand.NS -> R.drawable.station_logo_ns
+		RailBrand.SNCF -> if (logo.suburban) R.drawable.station_logo_sncf_rer else R.drawable.station_logo_sncf
+		RailBrand.DB -> if (logo.suburban) R.drawable.station_logo_db_s_bahn else R.drawable.station_logo_db
+	}
 
 	override fun onDraw(canvas: Canvas, tileBox: RotatedTileBox, settings: DrawSettings) {
 	}

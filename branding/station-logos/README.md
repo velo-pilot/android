@@ -9,5 +9,6 @@ They come from Wikimedia and are trademarks of their owners.
 | sncb_s_train.svg | https://commons.wikimedia.org/wiki/File:NMBS_S-Trein_logo.svg |
 | ns.svg | https://commons.wikimedia.org/wiki/File:Nederlandse_Spoorwegen_logo.svg |
 | sncf.svg | https://en.wikipedia.org/wiki/File:Sncf-logo.svg |
+| sncf_rer.svg | https://commons.wikimedia.org/wiki/File:RER.svg |
 | db.svg | https://commons.wikimedia.org/wiki/File:Deutsche_Bahn_AG-Logo.svg |
 | db_s_bahn.svg | https://commons.wikimedia.org/wiki/File:S-Bahn-Logo.svg |

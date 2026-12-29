@@ -2,7 +2,7 @@ package net.osmand.shared
 
 import net.osmand.shared.transport.RailBrand
 import net.osmand.shared.transport.StationBrands
-import net.osmand.shared.transport.StationLogos
+import net.osmand.shared.transport.StationLogo
 import net.osmand.shared.transport.StationRoute
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -10,9 +10,9 @@ import kotlin.test.assertNull
 
 class StationBrandsTest {
 
-	private val sncbOnly = StationLogos(RailBrand.SNCB, main = true, suburban = false)
-	private val sOnly = StationLogos(RailBrand.SNCB, main = false, suburban = true)
-	private val sncbAndS = StationLogos(RailBrand.SNCB, main = true, suburban = true)
+	private val sncbOnly = listOf(StationLogo(RailBrand.SNCB))
+	private val sOnly = listOf(StationLogo(RailBrand.SNCB, suburban = true))
+	private val sncbAndS = listOf(StationLogo(RailBrand.SNCB), StationLogo(RailBrand.SNCB, suburban = true))
 
 	private fun routes(operator: String, vararg refs: String) = refs.map { StationRoute(it, operator) }
 
@@ -70,59 +70,99 @@ class StationBrandsTest {
 	@Test
 	fun foreignTrainsDoNotChangeTheBrand() {
 		val mechelen = routes("NMBS/SNCB", "IC-05", "IC-07", "S1") + routes("NS International", "9200")
-		assertEquals(RailBrand.SNCB, StationBrands.resolve(mechelen)?.brand)
+		assertEquals(sncbAndS, StationBrands.resolve(mechelen))
 	}
 
 	@Test
 	fun sncbTrainsAbroadDoNotChangeTheBrand() {
 		val roosendaal = routes("Nederlandse Spoorwegen", "IC-A", "IC-B", "SPR-C") + routes("NMBS/SNCB", "S1")
-		assertEquals(StationLogos(RailBrand.NS, main = true, suburban = false), StationBrands.resolve(roosendaal))
+		assertEquals(listOf(StationLogo(RailBrand.NS)), StationBrands.resolve(roosendaal))
 	}
 
 	@Test
 	fun dutchAndFrenchSLinesHaveNoLogo() {
-		assertEquals(StationLogos(RailBrand.NS, main = true, suburban = false),
+		assertEquals(listOf(StationLogo(RailBrand.NS)),
 			StationBrands.resolve(routes("Nederlandse Spoorwegen", "S1")))
-		assertEquals(StationLogos(RailBrand.SNCF, main = true, suburban = false),
+		assertEquals(listOf(StationLogo(RailBrand.SNCF)),
 			StationBrands.resolve(routes("SNCF Voyageurs", "S1")))
+	}
+
+	@Test
+	fun sharedStationHasTheLogosOfBothOperators() {
+		// The 9200 is in the map twice, with another name of NS
+		val noorderkempen = routes("NMBS/SNCB", "S35") + routes("NS International", "9200") + routes("Nederlandse Spoorwegen", "9200")
+		assertEquals(listOf(StationLogo(RailBrand.SNCB), StationLogo(RailBrand.NS)), StationBrands.resolve(noorderkempen))
+	}
+
+	@Test
+	fun rerStations() {
+		val rer = listOf(StationLogo(RailBrand.SNCF, suburban = true))
+		val sncfAndRer = listOf(StationLogo(RailBrand.SNCF), StationLogo(RailBrand.SNCF, suburban = true))
+		// RATP runs the RER A to Saint-Germain-en-Laye alone, and shares other parts with SNCF
+		val rerA1 = StationRoute("A", "RATP", "RER A1 : Marne-la-Vallée - Chessy → Saint-Germain-en-Laye")
+		val rerA3 = StationRoute("A", "RATP/SNCF", "RER A3 : Boissy-Saint-Léger → Cergy-le-Haut")
+		val rerC = StationRoute("C", "SNCF Voyageurs", "RER C Tronçon C6 - Choisy-le-Roi → Saint-Martin-d'Étampes")
+		val transilien = StationRoute("L", "SNCF Voyageurs", "Transilien L : Paris Saint-Lazare → Cergy-le-Haut")
+		assertEquals(rer, StationBrands.resolve(listOf(rerA1)))
+		assertEquals(rer, StationBrands.resolve(listOf(rerA1, rerA3)))
+		assertEquals(rer, StationBrands.resolve(listOf(rerC)))
+		assertEquals(sncfAndRer, StationBrands.resolve(listOf(rerA3, transilien)))
+		val juvisy = routes("OSLO", "4071", "4076", "4080") + rerC
+		assertEquals(sncfAndRer, StationBrands.resolve(juvisy))
+	}
+
+	@Test
+	fun frenchTrainsOutsideTheRer() {
+		val sncf = listOf(StationLogo(RailBrand.SNCF))
+		val normandy = StationRoute("C", "SNCF Voyageurs", "TER Citi : Granville - Coutances - Saint-Lô")
+		assertEquals(sncf, StationBrands.resolve(listOf(normandy)))
+		assertEquals(emptyList(), StationBrands.resolve(listOf(StationRoute("Funiculaire", "RATP", "Funiculaire de Montmartre"))))
+	}
+
+	@Test
+	fun variantsOfALineCountOnce() {
+		val station = listOf(
+			StationRoute("S1", "NMBS/SNCB", "S1 Antwerpen → Nivelles"), StationRoute("S1", "NMBS/SNCB", "S1 Nivelles → Antwerpen"),
+			StationRoute("SPR 1", "Nederlandse Spoorwegen", "Sprinter 1"), StationRoute("SPR 2", "Nederlandse Spoorwegen", "Sprinter 2"))
+		assertEquals(listOf(StationLogo(RailBrand.NS)), StationBrands.resolve(station))
 	}
 
 	@Test
 	fun germanOperators() {
 		val koeln = routes("DB Fernverkehr", "ICE 10", "IC 55") + routes("DB Regio NRW", "RE 1", "S 12")
-		assertEquals(StationLogos(RailBrand.DB, main = true, suburban = true), StationBrands.resolve(koeln))
-		assertEquals(StationLogos(RailBrand.DB, main = true, suburban = true),
+		assertEquals(listOf(StationLogo(RailBrand.DB), StationLogo(RailBrand.DB, suburban = true)), StationBrands.resolve(koeln))
+		assertEquals(listOf(StationLogo(RailBrand.DB), StationLogo(RailBrand.DB, suburban = true)),
 			StationBrands.resolve(routes("DB Regio AG", "S 1", "RB 40")))
-		assertEquals(StationLogos(RailBrand.DB, main = false, suburban = true),
+		assertEquals(listOf(StationLogo(RailBrand.DB, suburban = true)),
 			StationBrands.resolve(routes("S-Bahn Berlin GmbH", "S1")))
-		assertEquals(StationLogos(RailBrand.DB, main = true, suburban = false),
+		assertEquals(listOf(StationLogo(RailBrand.DB)),
 			StationBrands.resolve(routes("DB Regio AG", "ICE 1", "SWEG")))
 	}
 
 	@Test
 	fun sharedRouteCountsForBothOperators() {
 		val ice = StationRoute("ICE 121", "DB Fernverkehr;NS International")
-		assertEquals(RailBrand.NS, StationBrands.resolve(listOf(ice))?.brand)
+		assertEquals(listOf(StationLogo(RailBrand.NS), StationLogo(RailBrand.DB)), StationBrands.resolve(listOf(ice)))
 	}
 
 	@Test
 	fun sBahnOfAnotherOperatorIsNotDb() {
 		val station = routes("DB Regio AG", "RE 1", "RB 2") + routes("Nordwestbahn", "S1")
-		assertEquals(StationLogos(RailBrand.DB, main = true, suburban = false), StationBrands.resolve(station))
+		assertEquals(listOf(StationLogo(RailBrand.DB)), StationBrands.resolve(station))
 	}
 
 	@Test
 	fun stationOfAnotherOperatorHasNoLogo() {
 		val luxembourg = routes("CFL", "RE 1", "RB 10", "IC 2", "RE 11") +
 				routes("NMBS/SNCB", "IC-16") + routes("SNCF Voyageurs", "TER 88") + routes("DB Regio AG", "RE 11b")
-		assertNull(StationBrands.resolve(luxembourg))
-		assertNull(StationBrands.resolve(routes("Le Petit Train à Vapeur de Forest", "1")))
+		assertEquals(emptyList(), StationBrands.resolve(luxembourg))
+		assertEquals(emptyList(), StationBrands.resolve(routes("Le Petit Train à Vapeur de Forest", "1")))
 	}
 
 	@Test
 	fun routesWithoutOperator() {
-		assertNull(StationBrands.resolve(emptyList()))
-		assertNull(StationBrands.resolve(listOf(StationRoute("S1", null), StationRoute("S2", " "))))
+		assertEquals(emptyList(), StationBrands.resolve(emptyList()))
+		assertEquals(emptyList(), StationBrands.resolve(listOf(StationRoute("S1", null), StationRoute("S2", " "))))
 	}
 
 	@Test
