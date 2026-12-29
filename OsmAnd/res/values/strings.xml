@@ -34,7 +34,7 @@
 	<string name="webdav_sync">Cloud sync</string>
 	<string name="webdav_sync_descr">Keep your bikes, favorites, tracks, profiles and settings in a folder on your own Nextcloud or another WebDAV server, and use them on all your devices.</string>
 	<string name="webdav_nextcloud">Nextcloud</string>
-	<string name="webdav_other_server">Other WebDAV server</string>
+	<string name="webdav_other_server">Other WebDAV</string>
 	<string name="webdav_nextcloud_address">Nextcloud address</string>
 	<string name="webdav_nextcloud_login">Log in with Nextcloud</string>
 	<string name="webdav_nextcloud_login_descr">Nextcloud opens in your browser. Log in, grant access and come back here. The app gets a password of its own, which you can revoke in Nextcloud\'s security settings.</string>
