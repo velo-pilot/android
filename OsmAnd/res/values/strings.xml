@@ -11,6 +11,8 @@
 	Strings for OsmAnd core
 	Thx - Hardy
 -->
+	<string name="simulate_belgian_code_2028">Simulate the Belgian highway code of 2028</string>
+	<string name="simulate_belgian_code_2028_descr">Calculates routes as if it is already 1 January 2028: in Belgium, bikes, e-scooters and speed pedelecs ride through every pedestrian zone at walking pace instead of walking. Riding there without a sign that allows it is still forbidden until that date.</string>
 	<string name="cycle_path_signs">Cycle path signs</string>
 	<string name="cycle_path_signs_descr">Shows whether a speed pedelec may, must or may not use the cycle path, as road signs. In Belgium, the Netherlands, Germany, Austria, Switzerland, Denmark, France, Norway and Sweden, where the map is clear about it. The signs on the road always take priority.</string>
 	<string name="cycle_path_sign_cycle_street">Cycle street</string>

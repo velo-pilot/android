@@ -17,7 +17,8 @@
 	      - roads closed to vehicles (F99a/b, towpaths, C3 + M2) only where the sign shows the P symbol,
 	        which the map cannot show: by default only where they are part of a signed cycle route;
 	      - cycle contraflow (M2/M4) only where the sub-sign shows the P symbol (option);
-	      - pedestrian zones forbidden unless M11/M12 (option).
+	      - pedestrian zones forbidden unless M11/M12 (option); from 1 January 2028 open to speed pedelecs at
+	        walking pace (parameter belgian_code_2028).
 	  * Moped rules (parameter moped_rules), e.g. Netherlands, Germany, France: cycle paths, paths and
 	    roads closed to motor vehicles only where mopeds are explicitly allowed.
 
@@ -63,6 +64,15 @@
 		<!-- On by default (the app passes it unless the rider switches it off); same id as in bicycle.xml -->
 		<parameter id="allow_walking_with_bike" name="Allow walking with the bike" description="Where you may not ride (pedestrian zones, footways, dismount signs), the route can have you walk beside the bike, and tells you when to step off and get back on" type="boolean" default="true"/>
 
+		<!-- New Belgian highway code (1 January 2028): speed pedelecs may ride in every pedestrian zone, at walking
+		     pace (6 km/h here), instead of only where the sign says so. Not an option for the rider (no profile is
+		     called "hidden"): the app passes it by date and place, see BelgianHighwayCode. A zone keeps the rules
+		     below when the map says anything about mopeds, or closes it to bicycles, or to vehicles without an
+		     exception for bicycles, and when it is one-way: walking against the traffic stays possible.
+		     City centres are often a mix of pedestrian and living streets closed to vehicles except bicycles. The map
+		     does not say that speed pedelecs may ride in the latter, so the route walks there. -->
+		<parameter id="belgian_code_2028" name="Belgian highway code of 2028" description="Ride through pedestrian zones in Belgium at walking pace" type="boolean" profiles="hidden" hhRouting="false"/>
+
 		<parameter id="avoid_unpaved" name="Avoid unpaved roads" description="Avoid unpaved roads" type="boolean"/>
 		<parameter id="avoid_sett" name="Avoid sett" description="Avoid streets paved with sett" type="boolean"/>
 		<parameter id="avoid_cobblestone" name="Avoid cobblestone" description="Avoid streets paved with cobblestone" type="boolean"/>
@@ -106,6 +116,24 @@
 			<select value="-1" t="highway" v="trunk"/>
 			<select value="-1" t="highway" v="trunk_link"/>
 			<select value="-1" t="highway" v="busway"/>
+
+			<!-- Pedestrian zones under the new Belgian highway code (same conditions in every section) -->
+			<if param="belgian_code_2028"><ifnot param="moped_rules"><ifnot t="moped"><ifnot t="osmand_change" v="delete">
+				<ifnot t="oneway" v="yes"><ifnot t="oneway" v="-1">
+					<!-- Also when closed to vehicles except bicycles (vehicle=no or private, bicycle=yes) -->
+					<select value="1" t="highway" v="pedestrian"><if t="bicycle" v="yes"/></select>
+					<select value="1" t="highway" v="pedestrian"><if t="bicycle" v="designated"/></select>
+					<select value="1" t="highway" v="pedestrian"><if t="bicycle" v="permissive"/></select>
+					<ifnot t="bicycle"><ifnot t="vehicle" v="no"><ifnot t="vehicle" v="private"><ifnot t="access" v="no"><ifnot t="access" v="private">
+						<select value="1" t="highway" v="pedestrian"/>
+					</ifnot></ifnot></ifnot></ifnot></ifnot>
+				</ifnot></ifnot>
+				<!-- Streets between zones that are closed to vehicles except bicycles: on foot, or the zones have no way out -->
+				<if param="allow_walking_with_bike"><ifnot t="foot" v="no"><ifnot t="foot" v="use_sidepath">
+					<select value="1" t="highway" v="living_street"><if t="vehicle" v="private"/><if t="bicycle" v="yes"/></select>
+					<select value="1" t="highway" v="pedestrian"><if t="vehicle" v="private"/><if t="bicycle" v="yes"/></select>
+				</ifnot></ifnot></if>
+			</ifnot></ifnot></ifnot></if>
 
 			<!-- Private -->
 			<if param="allow_private">
@@ -313,6 +341,15 @@
 
 		<!-- ============================ Oneway ============================ -->
 		<way attribute="oneway">
+			<!-- Pedestrian zones under the new Belgian highway code (same conditions in every section) -->
+			<if param="belgian_code_2028"><ifnot param="moped_rules"><ifnot t="moped"><ifnot t="osmand_change" v="delete">
+				<!-- Streets between zones that are closed to vehicles except bicycles: on foot, or the zones have no way out -->
+				<if param="allow_walking_with_bike"><ifnot t="foot" v="no"><ifnot t="foot" v="use_sidepath">
+					<select value="0" t="highway" v="living_street"><if t="vehicle" v="private"/><if t="bicycle" v="yes"/></select>
+					<select value="0" t="highway" v="pedestrian"><if t="vehicle" v="private"/><if t="bicycle" v="yes"/></select>
+				</ifnot></ifnot></if>
+			</ifnot></ifnot></ifnot></if>
+
 			<!-- Walking with the bike (same rule set in access, oneway, speed, priority and
 			     penalty_transition; WalkingWithBikeTest keeps the copies in sync) -->
 			<if param="allow_walking_with_bike"><ifnot t="foot" v="no"><ifnot t="foot" v="use_sidepath">
@@ -400,6 +437,24 @@
 		<!-- Cruising speeds in km/h for the time estimate, capped at maxSpeed (45). Road types without a rule
 		     use the profile's default speed (35, Vehicle parameters > Default speed). -->
 		<way attribute="speed" type="speed">
+			<!-- Pedestrian zones under the new Belgian highway code (same conditions in every section) -->
+			<if param="belgian_code_2028"><ifnot param="moped_rules"><ifnot t="moped"><ifnot t="osmand_change" v="delete">
+				<ifnot t="oneway" v="yes"><ifnot t="oneway" v="-1">
+					<!-- Also when closed to vehicles except bicycles (vehicle=no or private, bicycle=yes) -->
+					<select value="6" t="highway" v="pedestrian"><if t="bicycle" v="yes"/></select>
+					<select value="6" t="highway" v="pedestrian"><if t="bicycle" v="designated"/></select>
+					<select value="6" t="highway" v="pedestrian"><if t="bicycle" v="permissive"/></select>
+					<ifnot t="bicycle"><ifnot t="vehicle" v="no"><ifnot t="vehicle" v="private"><ifnot t="access" v="no"><ifnot t="access" v="private">
+						<select value="6" t="highway" v="pedestrian"/>
+					</ifnot></ifnot></ifnot></ifnot></ifnot>
+				</ifnot></ifnot>
+				<!-- Streets between zones that are closed to vehicles except bicycles: on foot, or the zones have no way out -->
+				<if param="allow_walking_with_bike"><ifnot t="foot" v="no"><ifnot t="foot" v="use_sidepath">
+					<select value="5" t="highway" v="living_street"><if t="vehicle" v="private"/><if t="bicycle" v="yes"/></select>
+					<select value="5" t="highway" v="pedestrian"><if t="vehicle" v="private"/><if t="bicycle" v="yes"/></select>
+				</ifnot></ifnot></if>
+			</ifnot></ifnot></ifnot></if>
+
 			<!-- Walking with the bike (same rule set in access, oneway, speed, priority and
 			     penalty_transition; WalkingWithBikeTest keeps the copies in sync) -->
 			<if param="allow_walking_with_bike"><ifnot t="foot" v="no"><ifnot t="foot" v="use_sidepath">
@@ -502,6 +557,24 @@
 		<!-- ============================ Priority ============================ -->
 		<!-- First match wins: surface penalties come before the driving style. -->
 		<way attribute="priority">
+			<!-- Pedestrian zones under the new Belgian highway code (same conditions in every section) -->
+			<if param="belgian_code_2028"><ifnot param="moped_rules"><ifnot t="moped"><ifnot t="osmand_change" v="delete">
+				<ifnot t="oneway" v="yes"><ifnot t="oneway" v="-1">
+					<!-- Also when closed to vehicles except bicycles (vehicle=no or private, bicycle=yes) -->
+					<select value="1" t="highway" v="pedestrian"><if t="bicycle" v="yes"/></select>
+					<select value="1" t="highway" v="pedestrian"><if t="bicycle" v="designated"/></select>
+					<select value="1" t="highway" v="pedestrian"><if t="bicycle" v="permissive"/></select>
+					<ifnot t="bicycle"><ifnot t="vehicle" v="no"><ifnot t="vehicle" v="private"><ifnot t="access" v="no"><ifnot t="access" v="private">
+						<select value="1" t="highway" v="pedestrian"/>
+					</ifnot></ifnot></ifnot></ifnot></ifnot>
+				</ifnot></ifnot>
+				<!-- Streets between zones that are closed to vehicles except bicycles: on foot, or the zones have no way out -->
+				<if param="allow_walking_with_bike"><ifnot t="foot" v="no"><ifnot t="foot" v="use_sidepath">
+					<select value="1" t="highway" v="living_street"><if t="vehicle" v="private"/><if t="bicycle" v="yes"/></select>
+					<select value="1" t="highway" v="pedestrian"><if t="vehicle" v="private"/><if t="bicycle" v="yes"/></select>
+				</ifnot></ifnot></if>
+			</ifnot></ifnot></ifnot></if>
+
 			<!-- Walking with the bike (same rule set in access, oneway, speed, priority and
 			     penalty_transition; WalkingWithBikeTest keeps the copies in sync) -->
 			<if param="allow_walking_with_bike"><ifnot t="foot" v="no"><ifnot t="foot" v="use_sidepath">
@@ -866,6 +939,24 @@
 		<!-- Routing cost of |a - b| / 2 seconds between ways with different values: stepping off or back
 		     on the bike costs 5 s each -->
 		<way attribute="penalty_transition">
+			<!-- Pedestrian zones under the new Belgian highway code (same conditions in every section) -->
+			<if param="belgian_code_2028"><ifnot param="moped_rules"><ifnot t="moped"><ifnot t="osmand_change" v="delete">
+				<ifnot t="oneway" v="yes"><ifnot t="oneway" v="-1">
+					<!-- Also when closed to vehicles except bicycles (vehicle=no or private, bicycle=yes) -->
+					<select value="0" t="highway" v="pedestrian"><if t="bicycle" v="yes"/></select>
+					<select value="0" t="highway" v="pedestrian"><if t="bicycle" v="designated"/></select>
+					<select value="0" t="highway" v="pedestrian"><if t="bicycle" v="permissive"/></select>
+					<ifnot t="bicycle"><ifnot t="vehicle" v="no"><ifnot t="vehicle" v="private"><ifnot t="access" v="no"><ifnot t="access" v="private">
+						<select value="0" t="highway" v="pedestrian"/>
+					</ifnot></ifnot></ifnot></ifnot></ifnot>
+				</ifnot></ifnot>
+				<!-- Streets between zones that are closed to vehicles except bicycles: on foot, or the zones have no way out -->
+				<if param="allow_walking_with_bike"><ifnot t="foot" v="no"><ifnot t="foot" v="use_sidepath">
+					<select value="10" t="highway" v="living_street"><if t="vehicle" v="private"/><if t="bicycle" v="yes"/></select>
+					<select value="10" t="highway" v="pedestrian"><if t="vehicle" v="private"/><if t="bicycle" v="yes"/></select>
+				</ifnot></ifnot></if>
+			</ifnot></ifnot></ifnot></if>
+
 			<!-- Walking with the bike (same rule set in access, oneway, speed, priority and
 			     penalty_transition; WalkingWithBikeTest keeps the copies in sync) -->
 			<if param="allow_walking_with_bike"><ifnot t="foot" v="no"><ifnot t="foot" v="use_sidepath">

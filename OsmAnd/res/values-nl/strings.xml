@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="simulate_belgian_code_2028">Belgische wegcode van 2028 simuleren</string>
+	<string name="simulate_belgian_code_2028_descr">Berekent routes alsof het al 1 januari 2028 is: in België rijden fietsen, elektrische steps en speedpedelecs dan stapvoets door elke voetgangerszone, in plaats van te voet. Tot die datum blijft rijden zonder bord dat het toelaat verboden.</string>
 	<string name="cycle_path_signs">Fietspadborden</string>
 	<string name="cycle_path_signs_descr">Toont met verkeersborden of je met een speedpedelec op het fietspad mag, moet of niet mag rijden. In België, Nederland, Duitsland, Oostenrijk, Zwitserland, Denemarken, Frankrijk, Noorwegen en Zweden, waar de kaart er duidelijk over is. De borden langs de weg gaan altijd voor.</string>
 	<string name="cycle_path_sign_cycle_street">Fietsstraat</string>

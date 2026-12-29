@@ -113,7 +113,7 @@ class MapMistakeDetector(private val app: OsmandApplication) : OsmAndLocationLis
 			return null
 		}
 		val road = app.locationProvider.lastKnownRouteSegment ?: return null
-		val router = routers.getRouter(mode) ?: return null
+		val router = routers.getRouter(mode, location) ?: return null
 		if (!router.acceptLine(road)) {
 			return Reason.NO_ACCESS
 		}

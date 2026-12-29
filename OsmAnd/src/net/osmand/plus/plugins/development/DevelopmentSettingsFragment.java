@@ -83,6 +83,7 @@ public class DevelopmentSettingsFragment extends BaseSettingsFragment implements
 		routingCategory.setIconSpaceReserved(false);
 
 		setupSimulateYourLocationPref();
+		setupSimulateBelgianCodePref();
 
 		Preference debuggingAndDevelopment = findPreference("debugging_and_development");
 		debuggingAndDevelopment.setIconSpaceReserved(false);
@@ -142,6 +143,12 @@ public class DevelopmentSettingsFragment extends BaseSettingsFragment implements
 		simulateYourLocation.setIconSpaceReserved(false);
 		OsmAndLocationSimulation sim = app.getLocationProvider().getLocationSimulation();
 		simulateYourLocation.setSummary(sim.isRouteAnimating() ? R.string.shared_string_in_progress : R.string.simulate_your_location_descr);
+	}
+
+	private void setupSimulateBelgianCodePref() {
+		SwitchPreferenceEx simulateBelgianCode = findPreference(plugin.SIMULATE_BELGIAN_CODE_2028.getId());
+		simulateBelgianCode.setDescription(getString(R.string.simulate_belgian_code_2028_descr));
+		simulateBelgianCode.setIconSpaceReserved(false);
 	}
 
 	private void setupBatterySavingModePref() {

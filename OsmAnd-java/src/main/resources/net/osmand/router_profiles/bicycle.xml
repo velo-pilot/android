@@ -47,7 +47,21 @@
 		<attribute name="walkingSpeed" value="4"/>
 		<parameter id="allow_walking_with_bike" name="Allow walking with the bike" description="Where you may not ride (pedestrian zones, footways, dismount signs), the route can have you walk beside the bike, and tells you when to step off and get back on" type="boolean" default="true" hhRouting="false"/>
 
+		<!-- New Belgian highway code (1 January 2028): cyclists, and e-scooters with them, may ride in every pedestrian
+		     zone, at walking pace (6 km/h here), instead of only where the sign says so. Not an option for the rider
+		     (no profile is called "hidden"): the app passes it by date and place, see BelgianHighwayCode. A zone keeps
+		     the rules below when the map says anything about bicycles or closes it to vehicles, and when it is
+		     one-way: walking against the traffic stays possible. -->
+		<parameter id="belgian_code_2028" name="Belgian highway code of 2028" description="Ride through pedestrian zones in Belgium at walking pace" type="boolean" profiles="hidden" hhRouting="false"/>
+
 		<way attribute="access">
+			<!-- Pedestrian zones under the new Belgian highway code (same conditions in every section) -->
+			<if param="belgian_code_2028"><ifnot t="bicycle">
+			<ifnot t="vehicle" v="no"><ifnot t="vehicle" v="private"><ifnot t="access" v="no"><ifnot t="access" v="private"><ifnot t="oneway" v="yes"><ifnot t="oneway" v="-1"><ifnot t="osmand_change" v="delete">
+				<select value="1" t="highway" v="pedestrian"/>
+			</ifnot></ifnot></ifnot></ifnot></ifnot></ifnot></ifnot>
+			</ifnot></if>
+
 			<!-- Walking with the bike (same rule set in access, oneway, speed, priority and penalty_transition;
 			     WalkingWithBikeTest keeps the copies in sync) -->
 			<if param="allow_walking_with_bike"><ifnot t="foot" v="no"><ifnot t="foot" v="use_sidepath">
@@ -92,6 +106,13 @@
 		</way>
 
 		<way attribute="speed" type="speed">
+			<!-- Pedestrian zones under the new Belgian highway code (same conditions in every section) -->
+			<if param="belgian_code_2028"><ifnot t="bicycle">
+			<ifnot t="vehicle" v="no"><ifnot t="vehicle" v="private"><ifnot t="access" v="no"><ifnot t="access" v="private"><ifnot t="oneway" v="yes"><ifnot t="oneway" v="-1"><ifnot t="osmand_change" v="delete">
+				<select value="6" t="highway" v="pedestrian"/>
+			</ifnot></ifnot></ifnot></ifnot></ifnot></ifnot></ifnot>
+			</ifnot></if>
+
 			<!-- Walking with the bike (same rule set in access, oneway, speed, priority and penalty_transition;
 			     WalkingWithBikeTest keeps the copies in sync) -->
 			<if param="allow_walking_with_bike"><ifnot t="foot" v="no"><ifnot t="foot" v="use_sidepath">
@@ -116,6 +137,13 @@
 		<!-- Routing cost of |a - b| / 2 seconds between ways with different values: stepping off or back on
 		     the bike costs about 5 s each -->
 		<way attribute="penalty_transition">
+			<!-- Pedestrian zones under the new Belgian highway code (same conditions in every section) -->
+			<if param="belgian_code_2028"><ifnot t="bicycle">
+			<ifnot t="vehicle" v="no"><ifnot t="vehicle" v="private"><ifnot t="access" v="no"><ifnot t="access" v="private"><ifnot t="oneway" v="yes"><ifnot t="oneway" v="-1"><ifnot t="osmand_change" v="delete">
+				<select value="0" t="highway" v="pedestrian"/>
+			</ifnot></ifnot></ifnot></ifnot></ifnot></ifnot></ifnot>
+			</ifnot></if>
+
 			<!-- Walking with the bike (same rule set in access, oneway, speed, priority and penalty_transition;
 			     WalkingWithBikeTest keeps the copies in sync) -->
 			<if param="allow_walking_with_bike"><ifnot t="foot" v="no"><ifnot t="foot" v="use_sidepath">
@@ -240,6 +268,13 @@
 					<select value="0.28"/>
 				</ifnot>
 			</if>
+			<!-- Pedestrian zones under the new Belgian highway code (same conditions in every section) -->
+			<if param="belgian_code_2028"><ifnot t="bicycle">
+			<ifnot t="vehicle" v="no"><ifnot t="vehicle" v="private"><ifnot t="access" v="no"><ifnot t="access" v="private"><ifnot t="oneway" v="yes"><ifnot t="oneway" v="-1"><ifnot t="osmand_change" v="delete">
+				<select value="1" t="highway" v="pedestrian"/>
+			</ifnot></ifnot></ifnot></ifnot></ifnot></ifnot></ifnot>
+			</ifnot></if>
+
 			<!-- Walking with the bike (same rule set in access, oneway, speed, priority and penalty_transition;
 			     WalkingWithBikeTest keeps the copies in sync). After the node network, so "Stay on the network"
 			     still holds. Costed at the real walking time: routing raises walkingSpeed (4) to minSpeed (5),

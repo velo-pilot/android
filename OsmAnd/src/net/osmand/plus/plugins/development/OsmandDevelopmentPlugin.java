@@ -91,11 +91,13 @@ public class OsmandDevelopmentPlugin extends OsmandPlugin {
 	public final OsmandPreference<Boolean> SAVE_LOCATION_PROVIDER_TO_GPX;
 	public final OsmandPreference<Boolean> SHOW_PRIMITIVES_DEBUG_INFO;
 	public final OsmandPreference<Boolean> ALLOW_SYMBOLS_DISPLAY_ON_TOP;
+	public final OsmandPreference<Boolean> SIMULATE_BELGIAN_CODE_2028;
 	private final StateChangedListener<Boolean> useRasterSQLiteDbListener;
 	private final StateChangedListener<Boolean> symbolsDebugInfoListener;
 	private final StateChangedListener<Boolean> debugRenderingInfoListener;
 	private final StateChangedListener<Boolean> msaaListener;
 	private final StateChangedListener<Boolean> sphericalListener;
+	private final StateChangedListener<Boolean> belgianCodeListener;
 
 	private static final Log LOG_termal = PlatformUtil.getLog("ThermalState");
 
@@ -128,6 +130,9 @@ public class OsmandDevelopmentPlugin extends OsmandPlugin {
 		SAVE_LOCATION_PROVIDER_TO_GPX = registerBooleanPreference("save_location_provider_to_gpx", true).makeGlobal().makeShared().cache();
 		SHOW_PRIMITIVES_DEBUG_INFO = registerBooleanPreference("show_primitives_debug_info", false).makeGlobal().makeShared().cache();
 		ALLOW_SYMBOLS_DISPLAY_ON_TOP = registerBooleanPreference("allow_symbols_display_on_top", false).makeGlobal().makeShared().cache();
+
+		// Not shared: another device that syncs with this one keeps the real date
+		SIMULATE_BELGIAN_CODE_2028 = registerBooleanPreference("simulate_belgian_code_2028", false).makeGlobal().cache();
 
 		useRasterSQLiteDbListener = change -> {
 			SRTMPlugin plugin = getSrtmPlugin();
@@ -165,6 +170,9 @@ public class OsmandDevelopmentPlugin extends OsmandPlugin {
 			}
 		};
 		settings.SPHERICAL_MAP.addListener(sphericalListener);
+
+		belgianCodeListener = change -> app.runInUIThread(() -> app.getRoutingHelper().onSettingsChanged((ApplicationMode) null));
+		SIMULATE_BELGIAN_CODE_2028.addListener(belgianCodeListener);
 
 	}
 

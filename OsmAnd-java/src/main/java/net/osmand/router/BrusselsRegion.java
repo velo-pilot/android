@@ -1,6 +1,7 @@
 package net.osmand.router;
 
 import net.osmand.binary.RouteDataObject;
+import net.osmand.data.LatLon;
 import net.osmand.util.MapUtils;
 
 /**
@@ -51,16 +52,26 @@ class BrusselsRegion {
 
 	/** Whether the middle of the segment is in Brussels. */
 	static boolean contains(RouteSegmentResult segment) {
-		RouteDataObject road = segment.getObject();
-		int middle = (segment.getStartPointIndex() + segment.getEndPointIndex()) / 2;
-		return contains(MapUtils.get31LatitudeY(road.getPoint31YTile(middle)),
-				MapUtils.get31LongitudeX(road.getPoint31XTile(middle)));
+		LatLon middle = getMiddle(segment);
+		return contains(middle.getLatitude(), middle.getLongitude());
 	}
 
 	static boolean contains(double lat, double lon) {
+		return contains(OUTLINE, lat, lon);
+	}
+
+	static LatLon getMiddle(RouteSegmentResult segment) {
+		RouteDataObject road = segment.getObject();
+		int middle = (segment.getStartPointIndex() + segment.getEndPointIndex()) / 2;
+		return new LatLon(MapUtils.get31LatitudeY(road.getPoint31YTile(middle)),
+				MapUtils.get31LongitudeX(road.getPoint31XTile(middle)));
+	}
+
+	/** Whether the point is in the outline, given as latitude, longitude, latitude... */
+	static boolean contains(double[] outline, double lat, double lon) {
 		boolean inside = false;
-		for (int i = 0, j = OUTLINE.length - 2; i < OUTLINE.length; j = i, i += 2) {
-			double lat1 = OUTLINE[i], lon1 = OUTLINE[i + 1], lat2 = OUTLINE[j], lon2 = OUTLINE[j + 1];
+		for (int i = 0, j = outline.length - 2; i < outline.length; j = i, i += 2) {
+			double lat1 = outline[i], lon1 = outline[i + 1], lat2 = outline[j], lon2 = outline[j + 1];
 			if (lat1 > lat != lat2 > lat && lon < (lon2 - lon1) * (lat - lat1) / (lat2 - lat1) + lon1) {
 				inside = !inside;
 			}

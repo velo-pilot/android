@@ -296,12 +296,22 @@ public class RouteResultPreparation {
 		}
 		// Boolean parameters are passed only when on
 		boolean allowWalking = router.getParameterValues().containsKey(ALLOW_WALKING_WITH_BIKE);
+		// The new Belgian highway code opens pedestrian zones, but not those across the border
+		GeneralRouter rulesAbroad = null;
+		if (router.getParameterValues().containsKey(BelgianHighwayCode.PARAMETER)) {
+			Map<String, String> params = new LinkedHashMap<>(router.getParameterValues());
+			params.remove(BelgianHighwayCode.PARAMETER);
+			rulesAbroad = router.build(params);
+		}
 		int start = -1;
 		for (int i = 0; i <= result.size(); i++) {
 			boolean walking = false;
 			if (i < result.size()) {
 				RouteSegmentResult segment = result.get(i);
-				walking = (allowWalking || isStairs(segment)) && isWalkingWithBike(router, walkingSpeed, segment);
+				boolean abroad = rulesAbroad != null && "pedestrian".equals(segment.getObject().getHighway())
+						&& !BelgiumRegion.contains(segment);
+				walking = (allowWalking || isStairs(segment))
+						&& isWalkingWithBike(abroad ? rulesAbroad : router, walkingSpeed, segment);
 			}
 			if (walking && start == -1) {
 				start = i;

@@ -433,6 +433,13 @@ public class RouteProvider {
 	private RoutingConfiguration initOsmAndRoutingConfig(Builder builder, RouteCalculationParams params, OsmandSettings settings,
 	                                                     GeneralRouter generalRouter) {
 		Map<String, String> paramsR = getRoutingParameterValues(settings, params.mode, generalRouter);
+		List<LatLon> points = new ArrayList<>();
+		points.add(new LatLon(params.start.getLatitude(), params.start.getLongitude()));
+		if (params.intermediates != null) {
+			points.addAll(params.intermediates);
+		}
+		points.add(params.end);
+		BelgianHighwayCodeHelper.addParameter(generalRouter, paramsR, points);
 		Float defaultSpeed = params.mode.getDefaultSpeed();
 		if (defaultSpeed > 0) {
 			paramsR.put(GeneralRouter.DEFAULT_SPEED, String.valueOf(defaultSpeed));

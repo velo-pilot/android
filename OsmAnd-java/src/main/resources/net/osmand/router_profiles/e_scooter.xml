@@ -8,8 +8,9 @@
 	announced in December 2026) keeps all this. What it changes for scooters:
 	  * Brussels limits them to 20 km/h (decree of 29 August 2024, art. 8, 4°): brusselsMaxSpeed, already applied.
 	    It only counts for the arrival time, not for the choice of the route; Flanders stays at 25;
-	  * cyclists, so scooters too, may ride in every pedestrian zone, no longer only where a sign says so (art. 29).
-	    Not applied yet, it is still forbidden: until then the route walks there.
+	  * cyclists, so scooters too, may ride in every pedestrian zone, no longer only where a sign says so (art. 29):
+	    parameter belgian_code_2028 of the bicycle profile, which the app passes from that date on. Until then the
+	    route walks there.
 	What is different from the e-bike:
 	  * maxSpeed is the speed the scooter is limited to, and it rides at that speed nearly everywhere;
 	  * unpaved ways are close to unridable, sett and cobblestones and ways mapped with a bad smoothness=* are
@@ -33,6 +34,13 @@
 		<attribute name="brusselsMaxSpeed" value="20"/>
 
 		<way attribute="speed" type="speed">
+			<!-- Pedestrian zones under the new Belgian highway code (same conditions in every section) -->
+			<if param="belgian_code_2028"><ifnot t="bicycle">
+			<ifnot t="vehicle" v="no"><ifnot t="vehicle" v="private"><ifnot t="access" v="no"><ifnot t="access" v="private"><ifnot t="oneway" v="yes"><ifnot t="oneway" v="-1"><ifnot t="osmand_change" v="delete">
+				<select value="6" t="highway" v="pedestrian"/>
+			</ifnot></ifnot></ifnot></ifnot></ifnot></ifnot></ifnot>
+			</ifnot></if>
+
 			<!-- Walking with the scooter (same rule set as in bicycle.xml; WalkingWithBikeTest keeps the copies in sync) -->
 			<if param="allow_walking_with_bike"><ifnot t="foot" v="no"><ifnot t="foot" v="use_sidepath">
 			<ifnot t="bicycle" v="yes"><ifnot t="bicycle" v="designated"><ifnot t="bicycle" v="permissive"><ifnot t="bicycle" v="destination"><ifnot t="cycleway:bicycle" v="designated">
@@ -166,6 +174,13 @@
 					<select value="0.12"/>
 				</ifnot>
 			</if>
+
+			<!-- Pedestrian zones under the new Belgian highway code (same conditions in every section) -->
+			<if param="belgian_code_2028"><ifnot t="bicycle">
+			<ifnot t="vehicle" v="no"><ifnot t="vehicle" v="private"><ifnot t="access" v="no"><ifnot t="access" v="private"><ifnot t="oneway" v="yes"><ifnot t="oneway" v="-1"><ifnot t="osmand_change" v="delete">
+				<select value="1" t="highway" v="pedestrian"/>
+			</ifnot></ifnot></ifnot></ifnot></ifnot></ifnot></ifnot>
+			</ifnot></if>
 
 			<!-- Walking with the scooter (same rule set as in bicycle.xml; WalkingWithBikeTest keeps the copies in sync) -->
 			<if param="allow_walking_with_bike"><ifnot t="foot" v="no"><ifnot t="foot" v="use_sidepath">

@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="simulate_belgian_code_2028">Simuler le Code de la voie publique belge de 2028</string>
+	<string name="simulate_belgian_code_2028_descr">Calcule les itinéraires comme si on était déjà le 1er janvier 2028 : en Belgique, vélos, trottinettes électriques et speed pedelecs traversent toutes les zones piétonnes au pas, au lieu d’aller à pied. Jusqu’à cette date, y rouler sans panneau qui l’autorise reste interdit.</string>
 	<string name="cycle_path_signs">Panneaux de piste cyclable</string>
 	<string name="cycle_path_signs_descr">Indique avec des panneaux si un speed pedelec peut, doit ou ne peut pas emprunter la piste cyclable. En Belgique, aux Pays-Bas, en Allemagne, en Autriche, en Suisse, au Danemark, en France, en Norvège et en Suède, là où la carte est claire à ce sujet. La signalisation sur place prime toujours.</string>
 	<string name="cycle_path_sign_cycle_street">Rue cyclable</string>
