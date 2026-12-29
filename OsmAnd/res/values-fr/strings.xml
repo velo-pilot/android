@@ -23,7 +23,7 @@
 	<string name="webdav_sync">Synchronisation cloud</string>
 	<string name="webdav_sync_descr">Gardez vos vélos, favoris, traces, profils et paramètres dans un dossier de votre propre Nextcloud ou d’un autre serveur WebDAV, et utilisez-les sur tous vos appareils.</string>
 	<string name="webdav_nextcloud">Nextcloud</string>
-	<string name="webdav_other_server">Autre serveur WebDAV</string>
+	<string name="webdav_other_server">Autre WebDAV</string>
 	<string name="webdav_nextcloud_address">Adresse de Nextcloud</string>
 	<string name="webdav_nextcloud_login">Se connecter avec Nextcloud</string>
 	<string name="webdav_nextcloud_login_descr">Nextcloud s’ouvre dans votre navigateur. Connectez-vous, autorisez l’accès et revenez ici. L’appli reçoit son propre mot de passe, que vous pouvez révoquer dans les paramètres de sécurité de Nextcloud.</string>
@@ -31,7 +31,7 @@
 	<string name="webdav_url">Adresse WebDAV</string>
 	<string name="webdav_url_helper">Par exemple https://example.com/remote.php/dav/files/nom/</string>
 	<string name="webdav_user">Nom d’utilisateur</string>
-	<string name="webdav_password">Mot de passe ou mot de passe d’application</string>
+	<string name="webdav_password">Mot de passe (ou d’application)</string>
 	<string name="webdav_folder">Dossier</string>
 	<string name="webdav_folder_helper">Créé s’il n’existe pas. Utilisez le même dossier sur tous vos appareils.</string>
 	<string name="webdav_connect">Se connecter</string>

@@ -23,7 +23,7 @@
 	<string name="webdav_sync">Cloudsynchronisatie</string>
 	<string name="webdav_sync_descr">Bewaar je fietsen, favorieten, tracks, profielen en instellingen in een map op je eigen Nextcloud of een andere WebDAV-server, en gebruik ze op al je toestellen.</string>
 	<string name="webdav_nextcloud">Nextcloud</string>
-	<string name="webdav_other_server">Andere WebDAV-server</string>
+	<string name="webdav_other_server">Andere WebDAV</string>
 	<string name="webdav_nextcloud_address">Adres van Nextcloud</string>
 	<string name="webdav_nextcloud_login">Inloggen met Nextcloud</string>
 	<string name="webdav_nextcloud_login_descr">Nextcloud opent in je browser. Log in, geef toegang en kom terug naar hier. De app krijgt een eigen wachtwoord, dat je kunt intrekken in de beveiligingsinstellingen van Nextcloud.</string>
