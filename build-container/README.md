@@ -35,7 +35,8 @@ of the logo) and the Xmind UI font. The dev and beta builds use them too, with t
 makes the images and the font files from `branding/velopilot*.svg` and `branding/fonts/` (needs Inkscape,
 ImageMagick, fontTools and the Xmind font installed); run it after changing those. The build writes the strings that mention OsmAnd, in all languages,
 with VeloPilot instead (`generateVelopilotStrings` in `OsmAnd/build.gradle`); OsmAnd's services (OsmAnd Cloud,
-Live, Pro) and the OsmAnd app whose maps VeloPilot uses keep their name.
+Live, Pro) and the OsmAnd app whose maps VeloPilot uses keep their name. It turns the French "d'OsmAnd" into "de
+VeloPilot", and skips strings that `OsmAnd/res-velopilot` has in the same language.
 
 `assembleNightlyFreeOpenglArm64Debug` builds the same code as "OsmAnd Nightly" (`net.osmand.dev`), without
 access to the OsmAnd maps.

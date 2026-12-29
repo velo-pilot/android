@@ -413,6 +413,16 @@ abstract class GenerateVelopilotStrings extends DefaultTask {
 		return resDir.get().asFileTree.matching { include "values*/strings.xml" }
 	}
 
+	/** VeloPilot's own resources: strings in here replace the original, so they are not generated. */
+	@Internal
+	abstract DirectoryProperty getOwnResDir()
+
+	@InputFiles
+	@PathSensitive(PathSensitivity.RELATIVE)
+	FileTree getOwnStrings() {
+		return ownResDir.get().asFileTree.matching { include "values*/strings.xml" }
+	}
+
 	@OutputDirectory
 	abstract DirectoryProperty getOutputDir()
 
@@ -422,6 +432,8 @@ abstract class GenerateVelopilotStrings extends DefaultTask {
 		def element = ~/(?s)<(string-array|plurals|string)\b[^>]*\bname="([^"]+)"[^>]*>.*?<\/\1>/
 		def text = ~/>[^<]*</
 		def osmand = ~/(?<![A-Za-z])OsmAnd(?![A-Za-z0-9_+~]| (?:Cloud|Live|Pro|Maps|Plans|Start|Unlimited)\b| ?\(OSM)/
+		// French "d'OsmAnd", "qu'OsmAnd" and "lorsqu'OsmAnd" become "de", "que" and "lorsque VeloPilot"
+		def frenchElision = ~/(?i)(?<!\p{L})(d|qu|lorsqu|puisqu)\\?['’](?=VeloPilot)/
 		def root = outputDir.get().asFile
 		root.deleteDir()
 		resDir.get().asFile.eachDirMatch(~/values.*/) { dir ->
@@ -430,11 +442,17 @@ abstract class GenerateVelopilotStrings extends DefaultTask {
 				return
 			}
 			def xml = src.getText("UTF-8").replaceAll(/(?s)<!--.*?-->/, "")
+			def own = new File(ownResDir.get().asFile, "${dir.name}/strings.xml")
+			def ownNames = own.exists() ? (own.getText("UTF-8") =~ /\bname="([^"]+)"/).collect { it[1] } as Set : [] as Set
+			def french = dir.name.startsWith("values-fr")
 			def changed = []
 			(xml =~ element).each { match ->
 				String original = match[0]
-				if (!(match[2] ==~ keepNames)) {
-					def renamed = original.replaceAll(text) { String segment -> segment.replaceAll(osmand, "VeloPilot") }
+				if (!(match[2] ==~ keepNames) && !ownNames.contains(match[2])) {
+					def renamed = original.replaceAll(text) { String segment ->
+						def result = segment.replaceAll(osmand, "VeloPilot")
+						return french ? result.replaceAll(frenchElision, '$1e ') : result
+					}
 					if (renamed != original) {
 						changed << "\t" + renamed
 					}
@@ -452,6 +470,7 @@ abstract class GenerateVelopilotStrings extends DefaultTask {
 
 def generateVelopilotStrings = tasks.register('generateVelopilotStrings', GenerateVelopilotStrings) {
 	resDir = layout.projectDirectory.dir("res")
+	ownResDir = layout.projectDirectory.dir("res-velopilot")
 }
 
 androidComponents {

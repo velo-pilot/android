@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
 	VeloPilot syncs to the user's own WebDAV folder (Nextcloud or another server) instead of OsmAnd Cloud,
-	so the sync screens must not mention OsmAnd Cloud. Only strings whose original names no other "OsmAnd"
-	belong here: generateVelopilotStrings rewrites those, and both would clash.
+	so the sync screens must not mention OsmAnd Cloud. A language that translates the original needs its own
+	version in values-<language>, or it keeps showing the original. generateVelopilotStrings skips these strings.
 -->
 <resources>
 	<string name="osmand_cloud">Cloud sync</string>
