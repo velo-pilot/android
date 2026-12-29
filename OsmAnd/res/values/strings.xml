@@ -16,9 +16,11 @@
 	<string name="cycle_path_signs">Cycle path signs</string>
 	<string name="cycle_path_signs_descr">Shows whether a speed pedelec may, must or may not use the cycle path, as road signs. In Belgium, the Netherlands, Germany, Austria, Switzerland, Denmark, France, Norway and Sweden, where the map is clear about it. The signs on the road always take priority.</string>
 	<string name="cycle_path_sign_cycle_street">Cycle street</string>
+	<string name="cycle_path_sign_open">Cycle path: open to speed pedelecs</string>
 	<string name="cycle_path_sign_optional">Cycle path: you may choose between the path and the road</string>
 	<string name="cycle_path_sign_compulsory">Cycle path: speed pedelecs must use it</string>
 	<string name="cycle_path_sign_forbidden">Cycle path: closed to speed pedelecs</string>
+	<string name="cycle_path_sign_panel_optional">Optional</string>
 	<string name="cycle_path_sign_panel_compulsory">Compulsory</string>
 	<string name="cycle_path_sign_panel_forbidden">Forbidden</string>
 	<string name="speed_pedelec_full_speed">You may ride at 45 km/h</string>

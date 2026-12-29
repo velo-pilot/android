@@ -130,7 +130,9 @@ public final class SpeedPedelecSigns {
 		/** No cycle path, or it isn't known what goes for it */
 		NONE,
 		CYCLE_STREET,
-		/** The cycle path or the road, as you like */
+		/** Open to speed pedelecs, but it isn't known whether they may use a road instead */
+		OPEN,
+		/** The cycle path or the road along it, as you like */
 		OPTIONAL,
 		COMPULSORY,
 		FORBIDDEN
@@ -226,7 +228,7 @@ public final class SpeedPedelecSigns {
 		} else if (country != null && (path != null || roadHasPath)) {
 			type = getPathType(country, path == null ? road : path);
 			sign = country == Country.BELGIUM ? getBelgianSign(road, roadSpeed, path, type, router, data)
-					: path == null ? getSignOfRoadsPath(country, road) : getSign(country, path, data.getAccess(path));
+					: path == null ? getSignOfRoadsPath(country, road) : getSign(country, road, path, data);
 			if (country == Country.BELGIUM && type == PathType.SHARED && sign != PathSign.FORBIDDEN) {
 				type = PathType.CYCLE; // the sign of a shared path alone means that it's closed
 			}
@@ -290,11 +292,20 @@ public final class SpeedPedelecSigns {
 		}
 		boolean compulsory = toKmh(roadSpeed) > COMPULSORY_ABOVE_KMH || roadAccess == Access.NO
 				|| pathAccess == Access.MUST;
-		return compulsory ? PathSign.COMPULSORY : PathSign.OPTIONAL;
+		if (compulsory) {
+			return PathSign.COMPULSORY;
+		}
+		return roadSpeed > 0 && isOpenRoad(Country.BELGIUM, road, data) ? PathSign.OPTIONAL : PathSign.OPEN;
 	}
 
-	/** For a cycle path that is a way of its own, outside Belgium. */
-	private static PathSign getSign(Country country, RouteDataObject path, Access access) {
+	/** @param road the one along the path, null if there is none */
+	private static PathSign getSign(Country country, RouteDataObject road, RouteDataObject path, WayData data) {
+		PathSign sign = getSignOutsideBelgium(country, path, data.getAccess(path));
+		return sign == PathSign.OPTIONAL && !isOpenRoad(country, road, data) ? PathSign.OPEN : sign;
+	}
+
+	/** For a cycle path that is a way of its own. OPTIONAL if there is a road that speed pedelecs may use. */
+	private static PathSign getSignOutsideBelgium(Country country, RouteDataObject path, Access access) {
 		if (access == Access.NO) {
 			return PathSign.FORBIDDEN;
 		}
@@ -318,8 +329,12 @@ public final class SpeedPedelecSigns {
 			default:
 				break;
 		}
+		if (access == Access.MUST) {
+			return PathSign.COMPULSORY;
+		}
 		if (access != null) {
-			return access == Access.MUST ? PathSign.COMPULSORY : PathSign.OPTIONAL;
+			// In the Netherlands this can be a path with G12a, which is compulsory, unless it's closed to other mopeds
+			return country == Country.NETHERLANDS && !"no".equals(moped) ? PathSign.OPEN : PathSign.OPTIONAL;
 		}
 		if (country == Country.SWEDEN) {
 			return PathSign.FORBIDDEN; // moped=* is about "klass II", which may use most cycle paths
@@ -363,6 +378,27 @@ public final class SpeedPedelecSigns {
 		}
 		// There is no drawing of the Swedish sign that we can use
 		return country.cycleStreetKmh > 0 && country != Country.SWEDEN;
+	}
+
+	/**
+	 * Whether speed pedelecs certainly may ride on this road. bicycle=no doesn't matter: maps also have that for
+	 * bicycle=use_sidepath, and where paths can be optional a speed pedelec is a moped, so C11 and the like aren't
+	 * about it.
+	 */
+	private static boolean isOpenRoad(Country country, RouteDataObject road, WayData data) {
+		if (road == null || data.getAccess(road) == Access.NO || "yes".equals(road.getValue("motorroad"))) {
+			return false;
+		}
+		// In Belgium moped=* is about other vehicles
+		List<String> tags = country == Country.BELGIUM ? Arrays.asList("access", "vehicle", "motor_vehicle")
+				: Arrays.asList("access", "vehicle", "motor_vehicle", "moped");
+		for (String tag : tags) {
+			String value = road.getValue(tag);
+			if (value != null && !value.equals("yes") && !value.equals("designated") && !value.equals("permissive")) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	private static boolean isOpenToMopeds(RouteDataObject way) {

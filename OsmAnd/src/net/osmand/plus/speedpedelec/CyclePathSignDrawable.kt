@@ -19,8 +19,9 @@ import net.osmand.router.SpeedPedelecSigns.PathSign
 import net.osmand.router.SpeedPedelecSigns.PathType
 
 /**
- * The road sign for a cycle path in the country where the rider is, with a panel below it when they must or may not use
- * the path. The panel is there even where the real sign doesn't have one, so that it means the same in each country.
+ * The road sign for a cycle path in the country where the rider is, with a panel below it that tells whether they must
+ * use the path, may choose between it and the road, or may not use it. The panel is there even where the real sign
+ * doesn't have one, so that it means the same in each country.
  *
  * @param signs with a sign to show
  * @param size width in pixels
@@ -60,7 +61,7 @@ class CyclePathSignDrawable(context: Context, signs: SpeedPedelecSigns, private 
 		canvas.restore()
 	}
 
-	/** The symbol of speed pedelecs above "compulsory" or "forbidden", like the Belgian M55a and M55b. */
+	/** The symbol of speed pedelecs above a word, like "compulsory" and "forbidden" on the Belgian M55a and M55b. */
 	private fun drawPanel(canvas: Canvas, text: String) {
 		val border = size * 0.02f
 		val radius = size * 0.08f
@@ -155,6 +156,7 @@ class CyclePathSignDrawable(context: Context, signs: SpeedPedelecSigns, private 
 
 		@StringRes
 		private fun getPanelTextId(sign: PathSign): Int? = when (sign) {
+			PathSign.OPTIONAL -> R.string.cycle_path_sign_panel_optional
 			PathSign.COMPULSORY -> R.string.cycle_path_sign_panel_compulsory
 			PathSign.FORBIDDEN -> R.string.cycle_path_sign_panel_forbidden
 			else -> null
@@ -165,6 +167,7 @@ class CyclePathSignDrawable(context: Context, signs: SpeedPedelecSigns, private 
 		fun getDescriptionId(sign: PathSign): Int? = when (sign) {
 			PathSign.NONE -> null
 			PathSign.CYCLE_STREET -> R.string.cycle_path_sign_cycle_street
+			PathSign.OPEN -> R.string.cycle_path_sign_open
 			PathSign.OPTIONAL -> R.string.cycle_path_sign_optional
 			PathSign.COMPULSORY -> R.string.cycle_path_sign_compulsory
 			PathSign.FORBIDDEN -> R.string.cycle_path_sign_forbidden

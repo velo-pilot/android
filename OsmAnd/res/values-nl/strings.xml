@@ -5,9 +5,11 @@
 	<string name="cycle_path_signs">Fietspadborden</string>
 	<string name="cycle_path_signs_descr">Toont met verkeersborden of je met een speedpedelec op het fietspad mag, moet of niet mag rijden. In België, Nederland, Duitsland, Oostenrijk, Zwitserland, Denemarken, Frankrijk, Noorwegen en Zweden, waar de kaart er duidelijk over is. De borden langs de weg gaan altijd voor.</string>
 	<string name="cycle_path_sign_cycle_street">Fietsstraat</string>
+	<string name="cycle_path_sign_open">Fietspad: open voor speedpedelecs</string>
 	<string name="cycle_path_sign_optional">Fietspad: je kiest zelf tussen het fietspad en de rijbaan</string>
 	<string name="cycle_path_sign_compulsory">Fietspad: verplicht voor speedpedelecs</string>
 	<string name="cycle_path_sign_forbidden">Fietspad: verboden voor speedpedelecs</string>
+	<string name="cycle_path_sign_panel_optional">Optioneel</string>
 	<string name="cycle_path_sign_panel_compulsory">Verplicht</string>
 	<string name="cycle_path_sign_panel_forbidden">Verboden</string>
 	<string name="speed_pedelec_full_speed">Je mag hier 45 km/u rijden</string>

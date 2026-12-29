@@ -70,7 +70,7 @@ public class SpeedPedelecSignsTest {
 			assertSign(PathSign.OPTIONAL, road("maxspeed", "30", "cycleway", cycleway));
 			assertSign(PathSign.OPTIONAL, road("maxspeed", "50", "cycleway", cycleway));
 			assertSign(PathSign.COMPULSORY, road("maxspeed", "70", "cycleway", cycleway));
-			assertSign(PathSign.OPTIONAL, road("cycleway", cycleway));
+			assertSign(PathSign.OPEN, road("cycleway", cycleway));
 		}
 		assertSign(PathSign.OPTIONAL, PathType.SEGREGATED, road("maxspeed", "50", "cycleway", "track", "segregated", "yes"));
 		assertSign(PathSign.COMPULSORY, PathType.SEGREGATED, road("maxspeed", "70", "cycleway", "track", "segregated", "yes"));
@@ -180,10 +180,59 @@ public class SpeedPedelecSignsTest {
 		RouteDataObject path = path(6);
 		assertSign(PathSign.OPTIONAL, path, road("maxspeed", "50"));
 		assertSign(PathSign.COMPULSORY, path, road("maxspeed", "70"));
-		assertSign(PathSign.OPTIONAL, path);
+		assertSign(PathSign.OPEN, path);
 		assertSign(PathSign.CYCLE_STREET, path, road("cyclestreet", "yes"));
 		data.put(path, Access.NO);
 		assertSign(PathSign.FORBIDDEN, path, road("maxspeed", "70"));
+	}
+
+	@Test
+	public void testOptionalOnlyWhenTheRoadIsOpenToo() {
+		// Above 50 km/h the path would be compulsory, so an unknown limit isn't enough
+		assertSign(PathSign.OPEN, road(), path(6));
+		assertSign(PathSign.OPEN, path(6), road());
+		RouteDataObject open = path(6);
+		data.put(open, Access.YES);
+		assertSign(PathSign.OPEN, road(), open);
+		assertSign(PathSign.OPEN, open);
+
+		assertSign(PathSign.OPEN, road("maxspeed", "50", "motorroad", "yes"), path(6));
+		for (String tag : new String[] {"access", "vehicle", "motor_vehicle"}) {
+			for (String value : new String[] {"no", "destination", "private"}) {
+				assertSign(PathSign.OPEN, path(6), road("maxspeed", "50", tag, value));
+			}
+			assertSign(PathSign.OPTIONAL, path(6), road("maxspeed", "50", tag, "yes"));
+		}
+		// C11 is about bicycles, and it's what the maps have for bicycle=use_sidepath
+		assertSign(PathSign.OPTIONAL, road("maxspeed", "50", "bicycle", "no"), path(6));
+		assertSign(PathSign.OPTIONAL, path(6), road("maxspeed", "50", "bicycle", "no"));
+		assertSign(PathSign.COMPULSORY, road("maxspeed", "70", "motorroad", "yes"), path(6));
+	}
+
+	@Test
+	public void testOptionalAbroadOnlyWhenTheRoadIsOpenToo() {
+		for (Country c : new Country[] {Country.GERMANY, Country.AUSTRIA, Country.FRANCE, Country.NORWAY, Country.SWEDEN}) {
+			country = c;
+			RouteDataObject open = path(6);
+			data.put(open, Access.YES);
+			assertSign(PathSign.OPTIONAL, road(), open); // the limit doesn't matter there
+			assertSign(PathSign.OPEN, open);
+			assertSign(PathSign.OPEN, open, road("motorroad", "yes"));
+			assertSign(PathSign.OPEN, open, road("moped", "no"));
+			RouteDataObject closedRoad = road();
+			data.put(closedRoad, Access.NO);
+			assertSign(PathSign.OPEN, open, closedRoad);
+		}
+		country = Country.FRANCE;
+		assertSign(PathSign.OPEN, path(6, "moped", "yes"));
+		country = Country.NETHERLANDS;
+		RouteDataObject unknownSign = path(6);
+		data.put(unknownSign, Access.YES); // G12a, which is compulsory, or G11 with a panel
+		assertSign(PathSign.OPEN, road("maxspeed", "50"), unknownSign);
+		RouteDataObject exempted = path(6, "moped", "no");
+		data.put(exempted, Access.YES);
+		assertSign(PathSign.OPTIONAL, road("maxspeed", "50"), exempted);
+		assertSign(PathSign.OPEN, exempted);
 	}
 
 	@Test
