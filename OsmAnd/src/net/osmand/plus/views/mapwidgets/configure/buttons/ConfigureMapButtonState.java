@@ -8,6 +8,7 @@ import static net.osmand.shared.grid.ButtonPositionSize.POS_TOP;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import net.osmand.plus.BuildConfig;
 import net.osmand.plus.OsmandApplication;
 import net.osmand.plus.R;
 import net.osmand.plus.settings.backend.ApplicationMode;
@@ -59,6 +60,10 @@ public class ConfigureMapButtonState extends MapButtonState {
 	@NonNull
 	@Override
 	public String getDefaultIconName(@Nullable Boolean nightMode) {
+		if (BuildConfig.RIDING_QUESTIONS) {
+			// the bike button shows the bike, this one shows what it opens
+			return "ic_action_layers";
+		}
 		ApplicationMode appMode = settings.getApplicationMode();
 		return appMode.getIconName();
 	}

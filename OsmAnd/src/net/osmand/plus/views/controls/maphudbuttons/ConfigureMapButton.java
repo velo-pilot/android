@@ -8,6 +8,7 @@ import android.util.AttributeSet;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import net.osmand.plus.BuildConfig;
 import net.osmand.plus.activities.MapActivity;
 import net.osmand.plus.utils.AndroidUtils;
 import net.osmand.plus.utils.ColorUtilities;
@@ -46,7 +47,9 @@ public class ConfigureMapButton extends MapButton {
 
 	@Override
 	protected void updateColors(boolean nightMode) {
-		setIconColor(settings.getApplicationMode().getProfileColor(nightMode));
+		setIconColor(BuildConfig.RIDING_QUESTIONS
+				? ColorUtilities.getMapButtonIconColor(getContext(), nightMode)
+				: settings.getApplicationMode().getProfileColor(nightMode));
 		setBackgroundColors(ColorUtilities.getMapButtonBackgroundColor(getContext(), nightMode),
 				ColorUtilities.getMapButtonBackgroundPressedColor(getContext(), nightMode));
 	}

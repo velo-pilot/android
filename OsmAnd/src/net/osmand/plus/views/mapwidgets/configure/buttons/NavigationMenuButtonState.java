@@ -13,6 +13,7 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import net.osmand.plus.BuildConfig;
 import net.osmand.plus.OsmandApplication;
 import net.osmand.plus.R;
 import net.osmand.plus.settings.backend.preferences.CommonPreference;
@@ -61,7 +62,8 @@ public class NavigationMenuButtonState extends MapButtonState {
 	public String getDefaultIconName(@Nullable Boolean nightMode) {
 		int routePlanningBtnImage = app.getRoutingHelper().getAppMode().getIconRes();
 		boolean isFollowingMode = app.getRoutingHelper().isFollowingMode();
-		if (routePlanningBtnImage != 0 && app.getRoutingHelper().isRoutePlanningMode() && !isFollowingMode) {
+		// with a bike button, the navigation button keeps its own symbol while a route is planned
+		if (!BuildConfig.RIDING_QUESTIONS && routePlanningBtnImage != 0 && app.getRoutingHelper().isRoutePlanningMode() && !isFollowingMode) {
 			return app.getResources().getResourceEntryName(routePlanningBtnImage);
 		}
 
