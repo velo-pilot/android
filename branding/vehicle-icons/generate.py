@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Generates the app's icons for all kinds of bikes and for e-scooters from the drawings in this folder, see README.md.
+Needs fontTools. Run it again after changing a drawing:
+
+    branding/vehicle-icons/generate.py
+"""
+import math
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+from fontTools.misc.transform import Identity, Transform
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.svgLib.path import parse_path
+from fontTools.ttLib import TTFont
+
+FOLDER = Path(__file__).resolve().parent
+OSMAND = FOLDER.parent.parent / "OsmAnd"
+FONT = FOLDER.parent / "fonts" / "DINish-SemiBold.ttf"
+SVG = "{http://www.w3.org/2000/svg}"
+
+# res-velopilot has the icons that OsmAnd has as well: its own files stay as they are, which keeps merges easy.
+# Profiles change from ic_action_bicycle_dark and _mountain_bike to mx_activities_* (ProfileIcons.getMappedMxIconName).
+# The colors are those of the icons before, for places that don't tint them.
+ICONS = [
+	("mdi-bicycle", "res-velopilot/drawable/ic_action_bicycle_dark", "#727272"),
+	("mdi-bicycle", "res-velopilot/drawable/mx_activities_bicycle", "#ff8f00"),
+	("mdi-bicycle-electric", "res-velopilot/drawable/ic_action_electric_bike", "#727272"),
+	("speed_pedelec", "res/drawable/ic_action_speed_pedelec", "#ffffff"),
+	("mdi-bicycle-cargo", "res/drawable/ic_action_cargo_bike", "#ffffff"),
+	("road_bike", "res/drawable/ic_action_road_bike", "#ffffff"),
+	("mountain_bike", "res-velopilot/drawable/ic_action_mountain_bike", "#727272"),
+	("mountain_bike", "res-velopilot/drawable/mx_activities_mountain_bike", "#ff8f00"),
+	("velomobile", "res/drawable/ic_action_velomobile", "#ffffff"),
+	("mdi-hand-cycle", "res/drawable/ic_action_trike", "#ffffff"),
+	("mdi-scooter-electric", "res-velopilot/drawable/ic_action_scooter", "#727272"),
+]
+ICON_SIZE = (24, 24)
+# The symbol on the panels below cycle path signs (CyclePathSignDrawable)
+PANEL = ("P8", "res/drawable/ic_sign_be_speed_pedelec", "#000000")
+PANEL_SIZE = (60, 37)
+
+
+def parse_transform(value):
+	if not value:
+		return Identity
+	name, numbers = value.rstrip(")").split("(")
+	numbers = [float(n) for n in numbers.replace(",", " ").split()]
+	return Identity.translate(*numbers) if name == "translate" else Transform(*numbers)
+
+
+def style_of(element, inherited):
+	style = dict(inherited)
+	style.update({k: element.get(k) for k in ("fill", "stroke-width", "stroke-linecap", "stroke-linejoin") if element.get(k)})
+	style.update(part.strip().split(":", 1) for part in element.get("style", "").split(";") if ":" in part)
+	return style
+
+
+def letter(element):
+	"""A letter as a path, centered on its x."""
+	font = TTFont(FONT)
+	glyphs = font.getGlyphSet()
+	glyph = glyphs[font.getBestCmap()[ord(element.text)]]
+	scale = float(element.get("font-size")) / font["head"].unitsPerEm
+	place = Transform(scale, 0, 0, -scale, float(element.get("x")) - scale * glyph.width / 2, float(element.get("y")))
+	return lambda pen: glyph.draw(TransformPen(pen, place))
+
+
+def shapes(element, transform=Identity, style=None):
+	"""Yields (draw function, transform, style) for everything that is visible."""
+	transform = transform.transform(parse_transform(element.get("transform")))
+	style = style_of(element, style or {})
+	if element.tag == SVG + "path":
+		yield (lambda pen: parse_path(element.get("d"), pen)), transform, style
+	elif element.tag == SVG + "circle":
+		cx, cy, r = (float(element.get(k)) for k in ("cx", "cy", "r"))
+		d = f"M {cx - r},{cy} A {r},{r} 0 1 0 {cx + r},{cy} A {r},{r} 0 1 0 {cx - r},{cy} Z"
+		yield (lambda pen: parse_path(d, pen)), transform, style
+	elif element.tag == SVG + "text":
+		yield letter(element), transform, style
+	elif element.tag in (SVG + "svg", SVG + "g"):
+		for child in element:
+			yield from shapes(child, transform, style)
+
+
+def generate(source, target, color, size):
+	root = ET.parse(FOLDER / f"{source}.svg").getroot()
+	x, y, width, height = (float(n) for n in root.get("viewBox").split())
+	scale = min(size[0] / width, size[1] / height)
+	fit = Identity.translate((size[0] - width * scale) / 2, (size[1] - height * scale) / 2).scale(scale).translate(-x, -y)
+	paths = []
+	for draw, transform, style in shapes(root):
+		place = fit.transform(transform)
+		pen = SVGPathPen(None, ntos=lambda n: f"{n:.3f}".rstrip("0").rstrip("."))
+		draw(TransformPen(pen, place))
+		if style.get("fill") == "none":
+			line = float(style["stroke-width"]) * math.sqrt(abs(place[0] * place[3] - place[1] * place[2]))
+			paint = [f'strokeWidth="{line:.3g}"', f'strokeColor="{color}"']
+			paint += [f'strokeLine{k.title()}="{style[f"stroke-line{k}"]}"' for k in ("cap", "join") if f"stroke-line{k}" in style]
+		else:
+			paint = [f'fillColor="{color}"']
+		attributes = "".join(f"\n      android:{a}" for a in [f'pathData="{pen.getCommands()}"', *paint])
+		paths.append(f"  <path{attributes}/>\n")
+	(OSMAND / f"{target}.xml").write_text(f"""<!-- Generated by branding/vehicle-icons/generate.py from {source}.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="{size[0]}dp"
+    android:height="{size[1]}dp"
+    android:viewportWidth="{size[0]}"
+    android:viewportHeight="{size[1]}">
+{''.join(paths)}</vector>
+""")
+
+
+if __name__ == "__main__":
+	for icon in ICONS:
+		generate(*icon, ICON_SIZE)
+	generate(*PANEL, PANEL_SIZE)

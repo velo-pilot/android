@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- Seen from the side: the long pointed nose, the rider's head in the open cockpit, the headrest and the tail -->
+  <path d="M1.8 16.3C.8 15 .3 13.2.5 11.6C.7 10 1.8 8.4 3.1 7.7C4.3 7.1 5.3 7.3 5.6 8.3C5.8 9.2 5.8 9.9 6.3 10.5C7.6 11.9 10.8 11.9 12.2 10.7L13 10C17.4 9.9 21.6 11.4 23.3 13.4C23.9 14.2 23.7 14.9 23 15.4C22.1 16 20.8 16.3 18.64 16.3A3.05 3.05 0 0 0 12.56 16.3Z"/>
+  <circle cx="8.8" cy="7.6" r="1.8"/>
+  <g fill="none" stroke="#000" stroke-width="1.4">
+    <circle cx="15.6" cy="16.6" r="1.75"/>
+    <path d="M2.45 16.1A1.75 1.75 0 0 0 5.95 16.1"/>
+  </g>
+</svg>
