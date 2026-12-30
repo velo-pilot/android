@@ -47,6 +47,11 @@ class CountryDataTest {
 			SpeedPedelecWays(yes = listOf(1, 2), no = listOf(870500889), trackNo = listOf(12345678901)),
 			SpeedPedelecData.decode(text)?.ways
 		)
+		val withSigns = """{"format":1,"ways":{"must":[1],"cycle_street":[2,3],"d7":[4],"d9":[5],"d10":[6],"limit_unsure":[7]}}"""
+		assertEquals(
+			SpeedPedelecWays(must = listOf(1), cycleStreet = listOf(2, 3), d7 = listOf(4), d9 = listOf(5), d10 = listOf(6), limitUnsure = listOf(7)),
+			SpeedPedelecData.decode(withSigns)?.ways
+		)
 		assertNull(SpeedPedelecData.decode(text.dropLast(5)))
 		assertNull(SpeedPedelecData.decode(text.replace("\"format\":1", "\"format\":2")))
 	}

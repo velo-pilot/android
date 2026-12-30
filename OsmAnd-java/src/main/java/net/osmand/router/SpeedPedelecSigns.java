@@ -18,12 +18,12 @@ import java.util.Set;
  * <p>
  * Each {@link Country} has the rules of its own highway code. Elsewhere there is no sign for the cycle path, and only
  * the speed limit of the road itself: a wrong sign is worse than none. For the same reason there is no sign where the
- * map doesn't tell which rule goes. OsmAnd's maps don't store speed_pedelec=*, so that comes from separate data
- * ({@link WayData}).
+ * map doesn't tell which rule goes. OsmAnd's maps don't store speed_pedelec=* or traffic_sign=*, so that comes from
+ * separate data, with the official signs of Flanders ({@link WayData}).
  */
 public final class SpeedPedelecSigns {
 
-	/** What OpenStreetMap says about speed pedelecs on a way. */
+	/** What OpenStreetMap or a panel below the sign says about speed pedelecs on a way. */
 	public enum Access {
 		YES,
 		/** On a road in Belgium: ride on the cycle path instead */
@@ -35,8 +35,17 @@ public final class SpeedPedelecSigns {
 	}
 
 	public interface WayData {
-		/** Null when OpenStreetMap says nothing about speed pedelecs on this way, or when that isn't known. */
+		/** Null when nothing is said about speed pedelecs on this way, or when that isn't known. */
 		Access getAccess(RouteDataObject way);
+
+		/** The sign that a cycle path in Belgium has, null when that isn't known. */
+		PathType getPathType(RouteDataObject path);
+
+		/** Whether a road is a cycle street that the maps don't have as one. */
+		boolean isCycleStreet(RouteDataObject road);
+
+		/** Whether official data has a limit above 50 km/h for a road where the maps have 50 or less. */
+		boolean isLimitUnsure(RouteDataObject road);
 	}
 
 	/**
@@ -45,8 +54,8 @@ public final class SpeedPedelecSigns {
 	 */
 	public enum Country {
 		/**
-		 * Highway code art. 9.1.2 (D7 and D9: as you like up to 50 km/h, compulsory above), 11.1 (30 km/h on D9), 22bis
-		 * (20 km/h in living streets) and 22novies (cycle streets). moped=* is about other vehicles.
+		 * Highway code art. 9.1.2 (D7 and D9: as you like up to 50 km/h, compulsory above), 11.1 (30 km/h on D9 and
+		 * D10), 22bis (20 km/h in living streets) and 22novies (cycle streets). moped=* is about other vehicles.
 		 */
 		BELGIUM("belgium", 30, 20),
 		/**
@@ -223,18 +232,19 @@ public final class SpeedPedelecSigns {
 
 		PathSign sign = PathSign.NONE;
 		PathType type = PathType.CYCLE;
-		if (country != null && road != null && isCycleStreet(road)) {
+		if (country != null && road != null && isCycleStreet(road, data)) {
 			sign = isOpenCycleStreet(country, road) ? PathSign.CYCLE_STREET : PathSign.NONE;
 		} else if (country != null && (path != null || roadHasPath)) {
-			type = getPathType(country, path == null ? road : path);
+			type = country == Country.BELGIUM ? getBelgianPathType(path == null ? road : path, data)
+					: getPathType(country, path == null ? road : path);
 			sign = country == Country.BELGIUM ? getBelgianSign(road, roadSpeed, path, type, router, data)
 					: path == null ? getSignOfRoadsPath(country, road) : getSign(country, road, path, data);
-			if (country == Country.BELGIUM && type == PathType.SHARED && sign != PathSign.FORBIDDEN) {
-				type = PathType.CYCLE; // the sign of a shared path alone means that it's closed
-			}
 		}
 		boolean onThePath = onPath || (sign == PathSign.COMPULSORY && path != null);
-		float limit = getSpeedLimit(country, road, roadSpeed, onThePath ? path : null, onPath, forward, sign, type);
+		float limit = getSpeedLimit(country, road, roadSpeed, onThePath ? path : null, onPath, forward, sign, type, data);
+		if (type == null || (country == Country.BELGIUM && type == PathType.SHARED && sign != PathSign.FORBIDDEN)) {
+			type = PathType.CYCLE; // the sign of a shared path alone means that it's closed
+		}
 		return new SpeedPedelecSigns(country, sign, type, limit);
 	}
 
@@ -273,12 +283,30 @@ public final class SpeedPedelecSigns {
 		if (segregated != null) {
 			return segregated.equals("yes") ? PathType.SEGREGATED : PathType.SHARED;
 		}
-		// Belgium has different rules for the two, so it needs to be sure
-		boolean pedestrians = country != Country.BELGIUM && isCyclePath(way) && "designated".equals(way.getValue("foot"));
-		return pedestrians ? PathType.SHARED : PathType.CYCLE;
+		return isCyclePath(way) && "designated".equals(way.getValue("foot")) ? PathType.SHARED : PathType.CYCLE;
 	}
 
-	/** @param path a cycle path that is a way of its own, null for the one that is part of the road */
+	/**
+	 * Null when it isn't known. The tags don't tell D7, D9 and D10 apart: along paths with segregated=yes, or without
+	 * foot=designated, at least 90% of the official signs of Flanders are D7. The others have D7 about as often as D10,
+	 * which has the opposite rule. The data has the exceptions, so keep this the same as sign_by_tags() in
+	 * scripts/speed-pedelec of velo-pilot/site.
+	 */
+	private static PathType getBelgianPathType(RouteDataObject way, WayData data) {
+		PathType type = data.getPathType(way);
+		if (type != null) {
+			return type;
+		}
+		String segregated = way.getValue("segregated");
+		boolean unknown = isCyclePath(way) ? "designated".equals(way.getValue("foot")) && !"yes".equals(segregated)
+				: "no".equals(segregated);
+		return unknown ? null : PathType.CYCLE;
+	}
+
+	/**
+	 * @param path a cycle path that is a way of its own, null for the one that is part of the road
+	 * @param type null if it isn't known
+	 */
 	private static PathSign getBelgianSign(RouteDataObject road, float roadSpeed, RouteDataObject path, PathType type,
 			GeneralRouter router, WayData data) {
 		Access roadAccess = road == null ? null : data.getAccess(road);
@@ -287,15 +315,27 @@ public final class SpeedPedelecSigns {
 			return PathSign.FORBIDDEN;
 		}
 		boolean open = pathAccess == Access.YES || pathAccess == Access.MUST;
-		if (!open && (type == PathType.SHARED || (path != null && !router.acceptLine(path)))) {
+		if (!open && (type == PathType.SHARED || (path != null && isClosedByProfile(path, router)))) {
 			return PathSign.FORBIDDEN;
+		}
+		if (!open && type == null) {
+			return PathSign.NONE;
 		}
 		boolean compulsory = toKmh(roadSpeed) > COMPULSORY_ABOVE_KMH || roadAccess == Access.NO
 				|| pathAccess == Access.MUST;
 		if (compulsory) {
 			return PathSign.COMPULSORY;
 		}
-		return roadSpeed > 0 && isOpenRoad(Country.BELGIUM, road, data) ? PathSign.OPTIONAL : PathSign.OPEN;
+		boolean optional = roadSpeed > 0 && isOpenRoad(Country.BELGIUM, road, data) && !data.isLimitUnsure(road);
+		return optional ? PathSign.OPTIONAL : PathSign.OPEN;
+	}
+
+	private static boolean isClosedByProfile(RouteDataObject path, GeneralRouter router) {
+		if ("no".equals(path.getValue("segregated"))) {
+			// The profile closes all of these because they can have D10, so that says nothing about this one
+			return "no".equals(path.getValue("bicycle")) || "private".equals(path.getValue("access"));
+		}
+		return !router.acceptLine(path);
 	}
 
 	/** @param road the one along the path, null if there is none */
@@ -411,7 +451,7 @@ public final class SpeedPedelecSigns {
 	 * @param onPath whether they are on it, so that its direction is known
 	 */
 	private static float getSpeedLimit(Country country, RouteDataObject road, float roadSpeed, RouteDataObject path,
-			boolean onPath, boolean forward, PathSign sign, PathType type) {
+			boolean onPath, boolean forward, PathSign sign, PathType type, WayData data) {
 		float limit = roadSpeed;
 		if (path != null) {
 			float pathSpeed = onPath ? path.getMaximumSpeed(forward) : 0;
@@ -426,13 +466,12 @@ public final class SpeedPedelecSigns {
 			return limit;
 		}
 		if (country == Country.BELGIUM) {
-			boolean withPedestrians = path != null && onPath ? path.getValue("segregated") != null
-					: type == PathType.SEGREGATED && sign == PathSign.COMPULSORY;
-			if (withPedestrians) {
+			boolean withPedestrians = type == PathType.SEGREGATED || type == PathType.SHARED;
+			if (withPedestrians && (onPath || sign == PathSign.COMPULSORY)) {
 				limit = atMost(limit, PATH_WITH_PEDESTRIANS_KMH);
 			}
 		}
-		if (road != null && isCycleStreet(road) && country.cycleStreetKmh > 0) {
+		if (road != null && isCycleStreet(road, data) && country.cycleStreetKmh > 0) {
 			limit = atMost(limit, country.cycleStreetKmh);
 		}
 		if (road != null && "living_street".equals(road.getHighway()) && country.livingStreetKmh > 0) {
@@ -464,8 +503,9 @@ public final class SpeedPedelecSigns {
 		return Math.round(metersPerSecond * 3.6f);
 	}
 
-	private static boolean isCycleStreet(RouteDataObject road) {
-		return "yes".equals(road.getValue("cyclestreet")) || "yes".equals(road.getValue("bicycle_road"));
+	private static boolean isCycleStreet(RouteDataObject road, WayData data) {
+		return "yes".equals(road.getValue("cyclestreet")) || "yes".equals(road.getValue("bicycle_road"))
+				|| data.isCycleStreet(road);
 	}
 
 	/**

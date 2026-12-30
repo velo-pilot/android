@@ -22,13 +22,16 @@ import java.util.concurrent.TimeUnit
  *
  * @param url folder with the files on the CDN, empty if this app doesn't have the data
  * @param folder where the files go in the app's own storage
+ * @param contentVersion raise it when this version of the app uses something that was added to the files: then it
+ *                       checks for newer ones at once instead of at the next regular check
  */
 abstract class CountryDataHelper<T : Any>(
 	protected val app: OsmandApplication,
 	private val url: String,
 	folder: String,
 	private val checkedTime: OsmandPreference<Long>,
-	private val checkedRegions: OsmandPreference<String>
+	private val checkedRegions: OsmandPreference<String>,
+	private val contentVersion: Int = 1
 ) : ResourceManager.ResourceListener {
 
 	private val executor = Executors.newSingleThreadScheduledExecutor()
@@ -118,7 +121,10 @@ abstract class CountryDataHelper<T : Any>(
 		return checkedRegions.get() == key(regions) && age in 0..interval
 	}
 
-	private fun key(regions: Set<String>) = regions.sorted().joinToString(",")
+	private fun key(regions: Set<String>): String {
+		val version = if (contentVersion > 1) listOf("v$contentVersion") else emptyList()
+		return (regions.sorted() + version).joinToString(",")
+	}
 
 	/** Ids of the countries that have a map or a roads-only map installed, e.g. "europe_belgium". */
 	private fun getInstalledCountries(): Set<String> =

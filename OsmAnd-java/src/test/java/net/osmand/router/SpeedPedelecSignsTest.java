@@ -8,6 +8,7 @@ import net.osmand.router.SpeedPedelecSigns.Access;
 import net.osmand.router.SpeedPedelecSigns.Country;
 import net.osmand.router.SpeedPedelecSigns.PathSign;
 import net.osmand.router.SpeedPedelecSigns.PathType;
+import net.osmand.router.SpeedPedelecSigns.WayData;
 import net.osmand.util.MapUtils;
 
 import org.junit.Assert;
@@ -19,9 +20,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** A rider going north on a straight road, with ways alongside at some meters to the right (or left, if negative). */
 public class SpeedPedelecSignsTest {
@@ -34,6 +37,9 @@ public class SpeedPedelecSignsTest {
 	private static RoutingConfiguration.Builder builder;
 
 	private final Map<RouteDataObject, Access> data = new HashMap<>();
+	private final Map<RouteDataObject, PathType> pathTypes = new HashMap<>();
+	private final Set<RouteDataObject> cycleStreets = new HashSet<>();
+	private final Set<RouteDataObject> unsureLimits = new HashSet<>();
 	private Country country = Country.BELGIUM;
 
 	@BeforeClass
@@ -44,6 +50,9 @@ public class SpeedPedelecSignsTest {
 	@Before
 	public void clearData() {
 		data.clear();
+		pathTypes.clear();
+		cycleStreets.clear();
+		unsureLimits.clear();
 	}
 
 	// ---------------------------------------------------------------- cycle path sign
@@ -53,6 +62,16 @@ public class SpeedPedelecSignsTest {
 		assertSign(PathSign.CYCLE_STREET, road("cyclestreet", "yes", "maxspeed", "30"));
 		assertSign(PathSign.CYCLE_STREET, road("bicycle_road", "yes"));
 		assertSign(PathSign.CYCLE_STREET, road("cyclestreet", "yes", "cycleway", "lane"));
+	}
+
+	@Test
+	public void testCycleStreetThatOnlyTheDataHas() {
+		RouteDataObject street = road("maxspeed", "50", "cycleway", "lane");
+		cycleStreets.add(street);
+		assertSign(PathSign.CYCLE_STREET, street);
+		assertSign(PathSign.CYCLE_STREET, path(6), street);
+		assertSpeed(30, street);
+		assertSpeed(30, path(6), street);
 	}
 
 	@Test
@@ -72,9 +91,9 @@ public class SpeedPedelecSignsTest {
 			assertSign(PathSign.COMPULSORY, road("maxspeed", "70", "cycleway", cycleway));
 			assertSign(PathSign.OPEN, road("cycleway", cycleway));
 		}
-		assertSign(PathSign.OPTIONAL, PathType.SEGREGATED, road("maxspeed", "50", "cycleway", "track", "segregated", "yes"));
-		assertSign(PathSign.COMPULSORY, PathType.SEGREGATED, road("maxspeed", "70", "cycleway", "track", "segregated", "yes"));
-		assertSign(PathSign.FORBIDDEN, PathType.SHARED, road("maxspeed", "70", "cycleway", "track", "segregated", "no"));
+		assertSign(PathSign.OPTIONAL, PathType.CYCLE, road("maxspeed", "50", "cycleway", "track", "segregated", "yes"));
+		assertSign(PathSign.COMPULSORY, PathType.CYCLE, road("maxspeed", "70", "cycleway", "track", "segregated", "yes"));
+		assertSign(PathSign.NONE, road("maxspeed", "70", "cycleway", "track", "segregated", "no"));
 	}
 
 	@Test
@@ -92,20 +111,70 @@ public class SpeedPedelecSignsTest {
 	public void testSeparatePath() {
 		assertSign(PathSign.OPTIONAL, road("maxspeed", "50"), path(6));
 		assertSign(PathSign.COMPULSORY, road("maxspeed", "70"), path(6));
-		assertSign(PathSign.OPTIONAL, PathType.SEGREGATED, road("maxspeed", "50"), path(6, "foot", "designated", "segregated", "yes"));
-		assertSign(PathSign.COMPULSORY, PathType.SEGREGATED, road("maxspeed", "90"), path(6, "foot", "designated", "segregated", "yes"));
-		// D9 drawn as highway=path + foot=designated, which the maps have as a footway
-		assertSign(PathSign.OPTIONAL, PathType.SEGREGATED, road("maxspeed", "50"),
+	}
+
+	@Test
+	public void testPathsThatMostlyHaveD7() {
+		String[][] paths = {{"foot", "yes", "segregated", "no"}, {"segregated", "no"}, {"foot", "yes"}, {"segregated", "yes"},
+				{"foot", "designated", "segregated", "yes"}};
+		for (String[] tags : paths) {
+			assertSign(PathSign.OPTIONAL, PathType.CYCLE, road("maxspeed", "50"), path(6, tags));
+			assertSign(PathSign.COMPULSORY, PathType.CYCLE, road("maxspeed", "70"), path(6, tags));
+			assertSign(PathSign.COMPULSORY, PathType.CYCLE, path(6, tags), road("maxspeed", "70"));
+		}
+		// highway=path + foot=designated, which the maps have as a footway
+		assertSign(PathSign.OPTIONAL, PathType.CYCLE, road("maxspeed", "50"),
 				line(6, tags("highway", "footway", "bicycle", "designated", "foot", "designated", "segregated", "yes")));
 	}
 
 	@Test
-	public void testSharedPath() {
-		assertSign(PathSign.FORBIDDEN, PathType.SHARED, road("maxspeed", "50"), path(6, "foot", "designated", "segregated", "no"));
-		assertSign(PathSign.FORBIDDEN, PathType.SHARED, road("maxspeed", "70"), path(6, "foot", "designated", "segregated", "no"));
-		RouteDataObject open = path(6, "foot", "designated", "segregated", "no");
-		data.put(open, Access.YES);
-		assertSign(PathSign.OPTIONAL, road("maxspeed", "50"), open);
+	public void testPathsThatCanHaveD7OrD10() {
+		for (String[] tags : new String[][] {{"foot", "designated"}, {"foot", "designated", "segregated", "no"}}) {
+			assertSign(PathSign.NONE, road("maxspeed", "50"), path(6, tags));
+			assertSign(PathSign.NONE, path(6, tags), road("maxspeed", "70"));
+			assertSpeed(50, path(6, tags), road("maxspeed", "50"));
+
+			RouteDataObject cyclePath = path(6, tags);
+			pathTypes.put(cyclePath, PathType.CYCLE);
+			assertSign(PathSign.OPTIONAL, PathType.CYCLE, road("maxspeed", "50"), cyclePath);
+			assertSign(PathSign.COMPULSORY, PathType.CYCLE, road("maxspeed", "70"), cyclePath);
+			RouteDataObject open = path(6, tags);
+			data.put(open, Access.YES);
+			assertSign(PathSign.OPTIONAL, PathType.CYCLE, road("maxspeed", "50"), open);
+			RouteDataObject closed = path(6, tags);
+			data.put(closed, Access.NO);
+			assertSign(PathSign.FORBIDDEN, PathType.CYCLE, road("maxspeed", "50"), closed);
+		}
+	}
+
+	@Test
+	public void testPathWithASignInTheData() {
+		RouteDataObject path = path(6);
+		pathTypes.put(path, PathType.SHARED);
+		assertSign(PathSign.FORBIDDEN, PathType.SHARED, road("maxspeed", "50"), path);
+		assertSign(PathSign.FORBIDDEN, PathType.SHARED, path, road("maxspeed", "70"));
+		data.put(path, Access.MUST); // D10 with M14
+		assertSign(PathSign.COMPULSORY, PathType.CYCLE, road("maxspeed", "50"), path);
+		assertSpeed(30, road("maxspeed", "50"), path);
+		data.clear();
+		pathTypes.put(path, PathType.SEGREGATED);
+		assertSign(PathSign.OPTIONAL, PathType.SEGREGATED, road("maxspeed", "50"), path);
+		assertSign(PathSign.COMPULSORY, PathType.SEGREGATED, road("maxspeed", "90"), path);
+	}
+
+	@Test
+	public void testNotOptionalWhereTheLimitCanBeHigher() {
+		RouteDataObject road = road("maxspeed", "50");
+		unsureLimits.add(road);
+		assertSign(PathSign.OPEN, road, path(6));
+		assertSign(PathSign.OPEN, path(6), road);
+		assertSpeed(50, road, path(6));
+		RouteDataObject path = path(6);
+		data.put(path, Access.MUST);
+		assertSign(PathSign.COMPULSORY, road, path);
+		RouteDataObject withLane = road("maxspeed", "50", "cycleway", "lane");
+		unsureLimits.add(withLane);
+		assertSign(PathSign.OPEN, withLane);
 	}
 
 	@Test
@@ -130,6 +199,9 @@ public class SpeedPedelecSignsTest {
 		RouteDataObject open = path(6, "bicycle", "no");
 		data.put(open, Access.YES);
 		assertSign(PathSign.OPTIONAL, road("maxspeed", "50"), open);
+		// The profile closes everything with segregated=no, so there other tags have to tell
+		assertSign(PathSign.FORBIDDEN, road("maxspeed", "50"), path(6, "bicycle", "no", "segregated", "no"));
+		assertSign(PathSign.FORBIDDEN, road("maxspeed", "50"), path(6, "access", "private", "segregated", "no"));
 	}
 
 	@Test
@@ -138,7 +210,7 @@ public class SpeedPedelecSignsTest {
 			assertSign(PathSign.OPTIONAL, road("maxspeed", "50"), path(6, "moped", moped));
 			assertSign(PathSign.OPTIONAL, road("maxspeed", "50", "moped", moped), path(6));
 			assertSign(PathSign.COMPULSORY, road("maxspeed", "70"), path(6, "moped", moped));
-			assertSign(PathSign.FORBIDDEN, PathType.SHARED, road("maxspeed", "50"),
+			assertSign(PathSign.NONE, road("maxspeed", "50"),
 					path(6, "moped", moped, "foot", "designated", "segregated", "no"));
 		}
 	}
@@ -238,7 +310,7 @@ public class SpeedPedelecSignsTest {
 	@Test
 	public void testUnknownPlace() {
 		Assert.assertSame(SpeedPedelecSigns.NONE, SpeedPedelecSigns.get(country, null, Collections.emptyList(), LAT, LON,
-				NORTH, router(), data::get));
+				NORTH, router(), wayData()));
 		Assert.assertEquals(PathSign.COMPULSORY, signs(Float.NaN, road("maxspeed", "70"), path(-6, "oneway", "-1")).pathSign);
 	}
 
@@ -271,14 +343,19 @@ public class SpeedPedelecSignsTest {
 		assertSpeed(0, path(6), road());
 		assertSpeed(0, path(6));
 		assertSpeed(25, path(6, "maxspeed", "25"), road("maxspeed", "50"));
-		// D9
-		String[] segregated = {"foot", "designated", "segregated", "yes"};
-		assertSpeed(30, path(6, segregated), road("maxspeed", "70"));
-		assertSpeed(30, path(6, segregated));
-		assertSpeed(20, path(6, segregated), road("maxspeed", "20"));
-		// Next to D9: on the road as you like, or on the path because you have to
-		assertSpeed(50, road("maxspeed", "50"), path(6, segregated));
-		assertSpeed(30, road("maxspeed", "70"), path(6, segregated));
+		for (PathType type : new PathType[] {PathType.SEGREGATED, PathType.SHARED}) { // D9 and D10
+			RouteDataObject path = path(6);
+			pathTypes.put(path, type);
+			assertSpeed(30, path, road("maxspeed", "70"));
+			assertSpeed(30, path);
+			assertSpeed(20, path, road("maxspeed", "20"));
+			assertSpeed(50, road("maxspeed", "50"), path); // on the road, as you like or because the path is closed
+		}
+		RouteDataObject segregated = path(6);
+		pathTypes.put(segregated, PathType.SEGREGATED);
+		assertSpeed(30, road("maxspeed", "70"), segregated); // on the path, because you have to
+		// Without the sign it's probably D7
+		assertSpeed(70, path(6, "foot", "designated", "segregated", "yes"), road("maxspeed", "70"));
 	}
 
 	@Test
@@ -512,7 +589,31 @@ public class SpeedPedelecSignsTest {
 	private SpeedPedelecSigns signs(float bearing, RouteDataObject current, RouteDataObject... nearby) {
 		List<RouteDataObject> ways = new ArrayList<>(Arrays.asList(nearby));
 		ways.add(current);
-		return SpeedPedelecSigns.get(country, current, ways, LAT, LON, bearing, router(), data::get);
+		return SpeedPedelecSigns.get(country, current, ways, LAT, LON, bearing, router(), wayData());
+	}
+
+	private WayData wayData() {
+		return new WayData() {
+			@Override
+			public Access getAccess(RouteDataObject way) {
+				return data.get(way);
+			}
+
+			@Override
+			public PathType getPathType(RouteDataObject path) {
+				return pathTypes.get(path);
+			}
+
+			@Override
+			public boolean isCycleStreet(RouteDataObject road) {
+				return cycleStreets.contains(road);
+			}
+
+			@Override
+			public boolean isLimitUnsure(RouteDataObject road) {
+				return unsureLimits.contains(road);
+			}
+		};
 	}
 
 	private static Country countryOf(String... mapNames) {
