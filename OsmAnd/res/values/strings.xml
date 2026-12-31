@@ -11,6 +11,9 @@
 	Strings for OsmAnd core
 	Thx - Hardy
 -->
+	<string name="charging_points">Charging points</string>
+	<string name="charging_points_descr">Bike chargers, free ones in green</string>
+	<string name="car_charging_points">Charging points for cars</string>
 	<string name="simulate_belgian_code_2028">Simulate the Belgian highway code of 2028</string>
 	<string name="simulate_belgian_code_2028_descr">Calculates routes as if it is already 1 January 2028: in Belgium, bikes, e-scooters and speed pedelecs ride through every pedestrian zone at walking pace instead of walking. Riding there without a sign that allows it is still forbidden until that date.</string>
 	<string name="cycle_path_signs">Cycle path signs</string>

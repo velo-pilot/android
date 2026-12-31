@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="charging_points">Points de recharge</string>
+	<string name="charging_points_descr">Pour vélos, les gratuits en vert</string>
+	<string name="car_charging_points">Points de recharge pour voitures</string>
 	<string name="simulate_belgian_code_2028">Simuler le Code de la voie publique belge de 2028</string>
 	<string name="simulate_belgian_code_2028_descr">Calcule les itinéraires comme si on était déjà le 1er janvier 2028 : en Belgique, vélos, trottinettes électriques et speed pedelecs traversent toutes les zones piétonnes au pas, sans devoir mettre pied à terre. Jusqu’à cette date, il reste interdit d’y rouler sans panneau qui l’autorise.</string>
 	<string name="cycle_path_signs">Panneaux de piste cyclable</string>

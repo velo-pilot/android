@@ -41,6 +41,7 @@ import net.osmand.osm.RenderingPropertyAttr;
 import net.osmand.plus.OsmandApplication;
 import net.osmand.plus.R;
 import net.osmand.plus.activities.MapActivity;
+import net.osmand.plus.bikes.BikeHelper;
 import net.osmand.plus.configmap.routes.RouteLayersHelper;
 import net.osmand.plus.configmap.routes.RouteUtils;
 import net.osmand.plus.configmap.routes.MapRoutesFragment;
@@ -86,6 +87,9 @@ public class ConfigureMapMenu {
 	public static final String ALPINE_HIKING_SCALE_SCHEME_ATTR = "alpineHikingScaleScheme";
 	// routes.addon.render.xml
 	public static final String CYCLE_NETWORK_NODES_CLASS = ".route.bicycle.node_network_nodes";
+
+	private static final String CHARGING_POINTS_ID = SHOW_ITEMS_ID_SCHEME + "charging_points";
+	private static final String CAR_CHARGING_POINTS_ID = SHOW_ITEMS_ID_SCHEME + "car_charging_points";
 
 	public static final String CURRENT_TRACK_COLOR_ATTR = "currentTrackColor";
 	public static final String CURRENT_TRACK_WIDTH_ATTR = "currentTrackWidth";
@@ -167,6 +171,16 @@ public class ConfigureMapMenu {
 				.setItemDeleteAction(settings.SHOW_POI_LABEL)
 				.setListener(listener));
 
+		if (BikeHelper.isBatteryMode(settings.getApplicationMode())) {
+			adapter.addItem(createChargingPointsItem(activity, CHARGING_POINTS_ID, R.string.charging_points,
+					settings.SHOW_CHARGING_POINTS, nightMode)
+					.setDescription(app.getString(R.string.charging_points_descr)));
+			if (settings.SHOW_CHARGING_POINTS.get()) {
+				adapter.addItem(createChargingPointsItem(activity, CAR_CHARGING_POINTS_ID, R.string.car_charging_points,
+						settings.SHOW_CAR_CHARGING_POINTS, nightMode));
+			}
+		}
+
 		TransportLinesMenu transportLinesMenu = new TransportLinesMenu(app);
 		selected = transportLinesMenu.isShowAnyTransport();
 		adapter.addItem(new ContextMenuItem(TRANSPORT_ID)
@@ -231,6 +245,27 @@ public class ConfigureMapMenu {
 					.setItemDeleteAction(settings.SHOW_COORDINATES_GRID)
 					.setListener(listener));
 		}
+	}
+
+	/** A switch for the points of ChargingPointsLayer. That for cars is only listed while charging points are shown. */
+	@NonNull
+	private ContextMenuItem createChargingPointsItem(@NonNull MapActivity activity, @NonNull String id,
+			@StringRes int titleId, @NonNull CommonPreference<Boolean> pref, boolean nightMode) {
+		boolean selected = pref.get();
+		return new ContextMenuItem(id)
+				.setTitleId(titleId, activity)
+				.setIcon(R.drawable.mx_charging_station)
+				.setSelected(selected)
+				.setColor(selected ? settings.getApplicationMode().getProfileColor(nightMode) : null)
+				.setItemDeleteAction(pref)
+				.setListener((uiAdapter, view, item, isChecked) -> {
+					pref.set(isChecked);
+					if (uiAdapter != null) {
+						uiAdapter.onDataSetInvalidated();
+					}
+					activity.refreshMap();
+					return false;
+				});
 	}
 
 	private void createRouteAttributeItems(@NonNull List<RenderingRuleProperty> customRules,

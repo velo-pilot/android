@@ -151,6 +151,8 @@ public class MapLayers {
 		// 3. poi layer
 		poiMapLayer = new POIMapLayer(app);
 		mapView.addLayer(poiMapLayer, 3);
+		// 3.1 charging points for electric bikes and e-scooters
+		mapView.addLayer(new ChargingPointsLayer(app), 3.1f);
 		// 4. favorites layer
 		mFavouritesLayer = new FavouritesLayer(app);
 		mapView.addLayer(mFavouritesLayer, 4);

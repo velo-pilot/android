@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<color name="charging_point">#1565C0</color>
+	<color name="charging_point_free">#2E7D32</color>
 	<color name="station_logo_border">#66000000</color>
 	<color name="station_logo_ns">#FFC917</color>
 	<color name="lunar_eclipse_visibility">#7E57C2</color>
