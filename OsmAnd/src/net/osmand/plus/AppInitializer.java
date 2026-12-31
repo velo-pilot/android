@@ -57,6 +57,7 @@ import net.osmand.plus.notifications.NotificationHelper;
 import net.osmand.plus.onlinerouting.OnlineRoutingHelper;
 import net.osmand.plus.plugins.PluginsHelper;
 import net.osmand.plus.plugins.osmedit.MapMistakeDetector;
+import net.osmand.plus.sendto.SendToHelper;
 import net.osmand.plus.plugins.monitoring.live.LiveMonitoringHelper;
 import net.osmand.plus.plugins.monitoring.OsmandMonitoringPlugin;
 import net.osmand.plus.plugins.monitoring.SavingTrackHelper;
@@ -392,6 +393,7 @@ public class AppInitializer implements IProgress {
 		app.clickableWayHelper = startupInit(new ClickableWayHelper(app), ClickableWayHelper.class);
 		app.autoBackupHelper = startupInit(new AutoBackupHelper(app), AutoBackupHelper.class);
 		app.galleryHelper = startupInit(new GalleryHelper(app), GalleryHelper.class);
+		app.sendToHelper = startupInit(new SendToHelper(app), SendToHelper.class);
 		app.mapMistakeDetector.init();
 		initOpeningHoursParser();
 	}

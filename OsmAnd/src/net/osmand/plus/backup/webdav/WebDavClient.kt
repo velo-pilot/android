@@ -120,9 +120,11 @@ class WebDavClient(val root: HttpUrl, user: String, password: String) {
 		execute(request(path).put(body).build()) { }
 	}
 
-	fun putEmpty(path: List<String>) {
+	fun putEmpty(path: List<String>) = put(path, ByteArray(0))
+
+	fun put(path: List<String>, content: ByteArray) {
 		createFolders(path.dropLast(1))
-		execute(request(path).put(ByteArray(0).toRequestBody(OCTET_STREAM)).build()) { }
+		execute(request(path).put(content.toRequestBody(OCTET_STREAM)).build()) { }
 	}
 
 	/** Downloads a file; [read] gets its content. */
@@ -133,10 +135,14 @@ class WebDavClient(val root: HttpUrl, user: String, password: String) {
 		}
 	}
 
-	/** Deletes a file or folder; a missing one counts as deleted. */
-	fun delete(path: List<String>) {
+	/** Deletes a file or folder; a missing one counts as deleted. [forGood]: Nextcloud keeps no copy in its trash bin. */
+	fun delete(path: List<String>, forGood: Boolean = false) {
+		val request = request(path).delete()
+		if (forGood) {
+			request.header("X-NC-Skip-Trashbin", "true")
+		}
 		try {
-			execute(request(path).delete().build()) { }
+			execute(request.build()) { }
 		} catch (e: WebDavException) {
 			if (e.code != 404) {
 				throw e

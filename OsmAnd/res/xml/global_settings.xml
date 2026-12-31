@@ -134,6 +134,14 @@
 		tools:icon="@drawable/ic_action_device_location" />
 
 	<net.osmand.plus.settings.preferences.SwitchPreferenceEx
+		android:key="receive_sent_places"
+		android:layout="@layout/preference_with_descr_dialog_and_switch"
+		android:summaryOff="@string/shared_string_off"
+		android:summaryOn="@string/shared_string_on"
+		android:title="@string/receive_sent_places"
+		tools:icon="@drawable/ic_action_secondary_devices" />
+
+	<net.osmand.plus.settings.preferences.SwitchPreferenceEx
 		android:key="auto_backup_enabled"
 		android:layout="@layout/preference_with_descr_dialog_and_switch"
 		android:summaryOff="@string/shared_string_off"

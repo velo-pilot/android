@@ -95,6 +95,7 @@ public class MapActivityActions extends MapActions {
 	public static final int REQUEST_LOCATION_FOR_DIRECTIONS_NAVIGATION_PERMISSION = 203;
 
 	// Constants for determining the order of items in the additional actions context menu
+	public static final int SEND_TO_ITEM_ORDER = 500;
 	public static final int DIRECTIONS_FROM_ITEM_ORDER = 1000;
 	public static final int SEARCH_NEAR_ITEM_ORDER = 2000;
 	public static final int CHANGE_POSITION_ITEM_ORDER = 3000;
@@ -184,6 +185,10 @@ public class MapActivityActions extends MapActions {
 				.setIcon(R.drawable.ic_actions_menu)
 				.setOrder(40));
 
+		adapter.addItem(new ContextMenuItem(MAP_CONTEXT_MENU_SEND_TO)
+				.setTitleId(R.string.send_to, activity)
+				.setIcon(R.drawable.ic_action_secondary_devices)
+				.setOrder(SEND_TO_ITEM_ORDER));
 		adapter.addItem(new ContextMenuItem(MAP_CONTEXT_MENU_DIRECTIONS_FROM_ID)
 				.setTitleId(R.string.context_menu_item_directions_from, activity)
 				.setIcon(R.drawable.ic_action_route_direction_from_here)
@@ -272,6 +277,8 @@ public class MapActivityActions extends MapActions {
 			ItemClickListener click = item.getItemClickListener();
 			if (click != null) {
 				click.onContextMenuClick(listAdapter, view, item, false);
+			} else if (standardId == R.string.send_to) {
+				activity.getContextMenu().buttonSendToPressed();
 			} else if (standardId == R.string.context_menu_item_search) {
 				activity.getFragmentsHelper().showQuickSearch(latitude, longitude);
 			} else if (standardId == R.string.context_menu_item_directions_from) {

@@ -1,5 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="send_to">Stuur naar…</string>
+	<string name="send_to_sent_from">Verstuurd vanaf %1$s</string>
+	<string name="send_to_other_phone">een andere telefoon</string>
+	<string name="send_to_bluetooth_or_cloud">Bluetooth of cloudsynchronisatie</string>
+	<string name="send_to_sending">Versturen…</string>
+	<string name="send_to_arrived">Aangekomen</string>
+	<string name="send_to_waits_in_cloud">Geen antwoord via Bluetooth. Het wacht in de cloud tot OsmAnd open is op die telefoon.</string>
+	<string name="send_to_not_reached">Geen antwoord. Op die telefoon, dicht in de buurt, moet de kaart van OsmAnd open zijn en “Plaatsen van je andere telefoons ontvangen” aan staan in de algemene instellingen. Tik om opnieuw te proberen.</string>
+	<string name="send_to_cloud_failed">Niet verstuurd: de cloud is niet bereikbaar. Tik om opnieuw te proberen.</string>
+	<string name="send_to_looking_in_cloud">Telefoons zoeken in de cloud…</string>
+	<string name="send_to_no_phones">Nog geen andere telefoons. Koppel ze met Bluetooth, of verbind cloudsynchronisatie op beide telefoons met dezelfde map.</string>
+	<string name="send_to_pair">Telefoon koppelen</string>
+	<string name="send_to_pair_descr">In de Bluetooth-instellingen van Android. Dat hoeft maar één keer.</string>
+	<string name="send_to_turn_on_bluetooth">Bluetooth aanzetten</string>
+	<string name="send_to_allow_bluetooth">Bluetooth toestaan</string>
+	<string name="send_to_bluetooth_descr">Stuurt naar een telefoon in de buurt, zonder internet</string>
+	<string name="send_to_set_up_cloud">Cloudsynchronisatie instellen</string>
+	<string name="send_to_set_up_cloud_descr">Bereikt ook een telefoon die ver weg is, of waarop OsmAnd dicht is</string>
+	<string name="add_as_next_stop">Volgende tussenstop</string>
+	<string name="new_destination">Nieuwe bestemming</string>
+	<string name="receive_sent_places">Plaatsen van je andere telefoons ontvangen</string>
+	<string name="receive_sent_places_no_bluetooth">Aan, Bluetooth nog niet toegestaan</string>
+	<string name="receive_sent_places_descr">Toont hier een plaats als je op een andere telefoon “Stuur naar…” kiest. Die telefoon moet via Bluetooth met deze gekoppeld zijn, of dezelfde map gebruiken voor cloudsynchronisatie. OsmAnd kijkt alleen of er plaatsen zijn terwijl de kaart open is.</string>
 	<string name="delete_local_version">Lokale versie verwijderen</string>
 	<string name="webdav_nextcloud_address_helper">Bijvoorbeeld cloud.example.com</string>
 	<string name="webdav_error_no_https">Geen beveiligde verbinding mogelijk. Controleer het adres. Heeft je server geen https, typ er dan http:// voor.</string>

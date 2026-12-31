@@ -33,6 +33,7 @@ import net.osmand.plus.OsmandApplication;
 import net.osmand.plus.R;
 import net.osmand.plus.activities.MapActivity;
 import net.osmand.plus.mapcontextmenu.BaseMenuController;
+import net.osmand.plus.sendto.SendToBottomSheet;
 import net.osmand.plus.settings.coordinates.CoordinateFormatFormatter;
 import net.osmand.plus.utils.AndroidUtils;
 import net.osmand.util.Algorithms;
@@ -75,6 +76,7 @@ public class ShareMenu extends BaseMenuController {
 	@NonNull
 	public List<ShareItem> getItems() {
 		List<ShareItem> list = new LinkedList<>();
+		list.add(ShareItem.SEND_TO);
 		list.add(ShareItem.MESSAGE);
 		list.add(ShareItem.CLIPBOARD);
 		list.add(ShareItem.ADDRESS);
@@ -127,6 +129,14 @@ public class ShareMenu extends BaseMenuController {
 	}
 
 	public void share(@NonNull ShareItem item) {
+		if (item == ShareItem.SEND_TO) {
+			FragmentActivity activity = getActivity();
+			if (activity != null) {
+				SendToBottomSheet.showInstance(activity.getSupportFragmentManager(), app.getSendToHelper(),
+						latLon, title, address);
+			}
+			return;
+		}
 		MapActivity activity = getMapActivity();
 		setupSharingFields(app, activity);
 		startAction(app, item, sms, address, title, coordinates, geoUrl, urlLink);

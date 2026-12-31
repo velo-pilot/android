@@ -55,6 +55,7 @@ import net.osmand.plus.views.mapwidgets.TopToolbarController;
 import net.osmand.plus.views.mapwidgets.TopToolbarController.TopToolbarControllerType;
 import net.osmand.plus.widgets.ctxmenu.ContextMenuAdapter;
 import net.osmand.search.AmenitySearcher;
+import net.osmand.plus.sendto.SendToBottomSheet;
 import net.osmand.shared.gpx.GpxFile;
 import net.osmand.shared.gpx.primitives.WptPt;
 import net.osmand.util.Algorithms;
@@ -1037,6 +1038,20 @@ public class MapContextMenu extends MenuTitleController implements StateChangedL
 				ShareMenu.show(latLon, nameStr, address, null, mapActivity);
 			}
 		}
+	}
+
+	public void buttonSendToPressed() {
+		callMenuAction(true, new MenuAction() {
+			@Override
+			public void run() {
+				MapActivity mapActivity = getMapActivity();
+				if (mapActivity != null) {
+					String name = hasValidTitle() ? getTitleStr() : "";
+					SendToBottomSheet.showInstance(mapActivity.getSupportFragmentManager(),
+							mapActivity.getApp().getSendToHelper(), getLatLon(), name, getAddressToShare());
+				}
+			}
+		});
 	}
 
 	public ContextMenuAdapter getActionsContextMenuAdapter(boolean configure) {

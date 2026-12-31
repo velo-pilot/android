@@ -1,5 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="send_to">Envoyer vers…</string>
+	<string name="send_to_sent_from">Envoyé depuis %1$s</string>
+	<string name="send_to_other_phone">un autre téléphone</string>
+	<string name="send_to_bluetooth_or_cloud">Bluetooth ou synchronisation cloud</string>
+	<string name="send_to_sending">Envoi…</string>
+	<string name="send_to_arrived">Bien arrivé</string>
+	<string name="send_to_waits_in_cloud">Pas de réponse par Bluetooth. Le lieu attend dans le cloud jusqu’à ce qu’OsmAnd soit ouvert sur ce téléphone.</string>
+	<string name="send_to_not_reached">Pas de réponse. Sur ce téléphone, à proximité, la carte d’OsmAnd doit être ouverte et « Recevoir les lieux de vos autres téléphones » activé dans les paramètres généraux. Appuyez pour réessayer.</string>
+	<string name="send_to_cloud_failed">Non envoyé : le cloud est injoignable. Appuyez pour réessayer.</string>
+	<string name="send_to_looking_in_cloud">Recherche de téléphones dans le cloud…</string>
+	<string name="send_to_no_phones">Pas encore d’autres téléphones. Associez-les par Bluetooth, ou connectez la synchronisation cloud au même dossier sur les deux téléphones.</string>
+	<string name="send_to_pair">Associer un téléphone</string>
+	<string name="send_to_pair_descr">Dans les paramètres Bluetooth d’Android, une seule fois.</string>
+	<string name="send_to_turn_on_bluetooth">Activer le Bluetooth</string>
+	<string name="send_to_allow_bluetooth">Autoriser le Bluetooth</string>
+	<string name="send_to_bluetooth_descr">Envoie vers un téléphone proche, sans Internet</string>
+	<string name="send_to_set_up_cloud">Configurer la synchronisation cloud</string>
+	<string name="send_to_set_up_cloud_descr">Atteint aussi un téléphone éloigné, ou sur lequel OsmAnd est fermé</string>
+	<string name="add_as_next_stop">Prochaine étape</string>
+	<string name="new_destination">Nouvelle destination</string>
+	<string name="receive_sent_places">Recevoir les lieux de vos autres téléphones</string>
+	<string name="receive_sent_places_no_bluetooth">Activé, sans accès au Bluetooth</string>
+	<string name="receive_sent_places_descr">Affiche ici un lieu lorsque vous choisissez « Envoyer vers… » sur un autre téléphone. Ce téléphone doit être associé à celui-ci par Bluetooth, ou utiliser le même dossier pour la synchronisation cloud. OsmAnd ne cherche des lieux que lorsque sa carte est ouverte.</string>
 	<string name="delete_local_version">Supprimer la version locale</string>
 	<string name="webdav_nextcloud_address_helper">Par exemple cloud.example.com</string>
 	<string name="webdav_error_no_https">Connexion sécurisée impossible. Vérifiez l’adresse. Si votre serveur n’a pas de https, tapez http:// devant.</string>

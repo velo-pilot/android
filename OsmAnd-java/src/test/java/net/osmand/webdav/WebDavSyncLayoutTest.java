@@ -54,4 +54,15 @@ public class WebDavSyncLayoutTest {
 		assertNull(WebDavSyncLayout.parse(Collections.singletonList("readme.txt")));
 		assertNull(WebDavSyncLayout.parse(Arrays.asList(".trash", "x")));
 	}
+
+	@Test
+	public void sentPlacesAreNoSyncFiles() {
+		assertEquals(Arrays.asList(".devices", "poco-1.be.velopilot.app.json"),
+				WebDavSyncLayout.devicePath("poco-1.be.velopilot.app.json"));
+		assertEquals(Arrays.asList(".inbox", "poco-1"), WebDavSyncLayout.inboxPath("poco-1"));
+		assertEquals(Arrays.asList(".inbox", "poco-1", "abc.json"), WebDavSyncLayout.messagePath("poco-1", "abc"));
+
+		assertNull(WebDavSyncLayout.parse(WebDavSyncLayout.devicePath("poco-1.be.velopilot.app.json")));
+		assertNull(WebDavSyncLayout.parse(WebDavSyncLayout.messagePath("poco-1", "abc")));
+	}
 }

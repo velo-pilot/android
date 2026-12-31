@@ -1297,6 +1297,10 @@ public class OsmandSettings {
 	public final OsmandPreference<String> BIKE_GARAGE_SYNCED = new StringPreference(this,
 			"bike_garage_synced", "").makeGlobal();
 
+	// Not shared: every phone decides for itself, see SendToHelper
+	public final OsmandPreference<Boolean> RECEIVE_SENT_PLACES = new BooleanPreference(this,
+			"receive_sent_places", true).makeGlobal();
+
 	// download at which stations a bike can be rolled onto the train, see StationAccessHelper
 	public final OsmandPreference<Boolean> STATION_ACCESS_DOWNLOAD = new BooleanPreference(this,
 			"station_access_download", true).makeGlobal().makeShared();

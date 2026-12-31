@@ -3,12 +3,15 @@ package net.osmand.plus.settings.fragments;
 import static net.osmand.plus.profiles.SelectProfileBottomSheet.PROFILE_KEY_ARG;
 import static net.osmand.plus.profiles.SelectProfileBottomSheet.USE_LAST_PROFILE_ARG;
 
+import android.Manifest;
 import android.app.backup.BackupManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.FragmentManager;
 import androidx.preference.Preference;
@@ -28,6 +31,7 @@ import net.osmand.plus.profiles.SelectDefaultProfileBottomSheet;
 import net.osmand.plus.profiles.SelectProfileBottomSheet.OnSelectProfileCallback;
 import net.osmand.plus.resources.SharedMapsHelper;
 import net.osmand.plus.stations.StationAccessHelper;
+import net.osmand.plus.sendto.BluetoothPlaceChannel;
 import net.osmand.plus.settings.backend.ApplicationMode;
 import net.osmand.plus.settings.backend.OsmandSettings;
 import net.osmand.plus.settings.datastorage.DataStorageHelper;
@@ -56,6 +60,13 @@ public class GlobalSettingsFragment extends BaseSettingsFragment
 	private static final String MEDIA_STORAGE_PREF_ID = "media_storage";
 	private static final String SHARED_OSMAND_MAPS_PREF_ID = "shared_osmand_maps";
 
+	private final ActivityResultLauncher<String> bluetoothPermission = registerForActivityResult(
+			new ActivityResultContracts.RequestPermission(), granted -> {
+				app.getSendToHelper().onBluetoothPermissionChanged();
+				setupReceivePlacesPref();
+			});
+	private boolean bluetoothPermissionAsked;
+
 	private boolean sharedMapsAccessRequested;
 
 	@Override
@@ -74,6 +85,7 @@ public class GlobalSettingsFragment extends BaseSettingsFragment
 		setupHistoryPref();
 		setupEnableProxyPref();
 		setupLocationSourcePref();
+		setupReceivePlacesPref();
 		setupAutoBackupPref();
 		setupUninstallSpeedCamerasPref();
 	}
@@ -97,7 +109,8 @@ public class GlobalSettingsFragment extends BaseSettingsFragment
 			if (fragmentManager != null) {
 				SendAnalyticsBottomSheetDialogFragment.showInstance(app, fragmentManager, this);
 			}
-		} else {
+		} else if (!prefId.equals(settings.RECEIVE_SENT_PLACES.getId()) || !settings.RECEIVE_SENT_PLACES.get()
+				|| !askForBluetooth()) {
 			super.onDisplayPreferenceDialog(preference);
 		}
 	}
@@ -160,6 +173,9 @@ public class GlobalSettingsFragment extends BaseSettingsFragment
 			return false;
 		} else if (prefId.equals(settings.AUTO_BACKUP_ENABLED.getId())) {
 			BackupManager.dataChanged(app.getPackageName());
+		} else if (prefId.equals(settings.RECEIVE_SENT_PLACES.getId())
+				&& askForBluetooth() && Boolean.FALSE.equals(newValue)) {
+			return false;
 		}
 		return super.onPreferenceChange(preference, newValue);
 	}
@@ -186,6 +202,8 @@ public class GlobalSettingsFragment extends BaseSettingsFragment
 			setupLocationSourcePref();
 		} else if (prefId.equals(settings.AUTO_BACKUP_ENABLED.getId())) {
 			BackupManager.dataChanged(app.getPackageName());
+		} else if (prefId.equals(settings.RECEIVE_SENT_PLACES.getId()) && settings.RECEIVE_SENT_PLACES.get()) {
+			askForBluetooth();
 		}
 	}
 
@@ -369,6 +387,35 @@ public class GlobalSettingsFragment extends BaseSettingsFragment
 	private void setupHistoryPref() {
 		Preference enableProxy = findPreference(HISTORY_PREF_ID);
 		enableProxy.setIcon(getPersistentPrefIcon(R.drawable.ic_action_history));
+	}
+
+	private void setupReceivePlacesPref() {
+		SwitchPreferenceEx preference = findPreference(settings.RECEIVE_SENT_PLACES.getId());
+		preference.setIcon(getPersistentPrefIcon(R.drawable.ic_action_secondary_devices));
+		preference.setDescription(R.string.receive_sent_places_descr);
+		// Without the permission, places still come in through the sync folder
+		preference.setSummaryOn(isBluetoothPermissionMissing()
+				? R.string.receive_sent_places_no_bluetooth : R.string.shared_string_on);
+	}
+
+	/**
+	 * Receiving places is on by default, so the first tap on it is to make it work. Asks only once, after that the
+	 * switch does what it says.
+	 *
+	 * @return true if the user is asked now
+	 */
+	private boolean askForBluetooth() {
+		if (bluetoothPermissionAsked || !isBluetoothPermissionMissing() || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+			return false;
+		}
+		bluetoothPermissionAsked = true;
+		bluetoothPermission.launch(Manifest.permission.BLUETOOTH_CONNECT);
+		return true;
+	}
+
+	private boolean isBluetoothPermissionMissing() {
+		BluetoothPlaceChannel bluetooth = app.getSendToHelper().getBluetooth();
+		return bluetooth.isSupported() && !bluetooth.hasPermission();
 	}
 
 	private void setupAutoBackupPref() {

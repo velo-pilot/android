@@ -50,6 +50,9 @@ class WebDavStorage(private val app: OsmandApplication) {
 		}
 	}
 
+	/** The client, after creating the sync folder if it doesn't exist yet. */
+	fun connect(): WebDavClient = getClient().also { ensureFolder(it) }
+
 	fun getFolder(): String = app.settings.WEBDAV_FOLDER.get().ifEmpty { DEFAULT_FOLDER }
 
 	fun saveLogin(davUrl: String, user: String, password: String, folder: String, nextcloud: Boolean) {
@@ -78,12 +81,21 @@ class WebDavStorage(private val app: OsmandApplication) {
 	/** Forgets the login. A Nextcloud app password is deleted on the server too, so this device keeps no access. */
 	fun disconnect() {
 		val settings = app.settings
-		if (settings.WEBDAV_NEXTCLOUD.get()) {
-			val davUrl = settings.WEBDAV_URL.get()
-			val user = settings.WEBDAV_USER.get()
-			val password = settings.WEBDAV_PASSWORD.get()
-			Thread({ NextcloudLogin.revokeAppPassword(davUrl, user, password) }, "WebDavDisconnect").start()
-		}
+		val davUrl = settings.WEBDAV_URL.get()
+		val user = settings.WEBDAV_USER.get()
+		val password = settings.WEBDAV_PASSWORD.get()
+		val nextcloud = settings.WEBDAV_NEXTCLOUD.get()
+		val client = WebDavClient.folderUrl(davUrl, getFolder())?.let { WebDavClient(it, user, password) }
+		Thread({
+			try {
+				client?.let { app.sendToHelper.unregister(it) }
+			} catch (e: WebDavException) {
+				LOG.info("This phone stays in the sync folder: ${e.message}")
+			}
+			if (nextcloud) {
+				NextcloudLogin.revokeAppPassword(davUrl, user, password)
+			}
+		}, "WebDavDisconnect").start()
 		clearLogin()
 	}
 

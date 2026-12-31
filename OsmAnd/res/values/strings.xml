@@ -11,6 +11,29 @@
 	Strings for OsmAnd core
 	Thx - Hardy
 -->
+	<string name="send_to">Send to…</string>
+	<string name="send_to_sent_from">Sent from %1$s</string>
+	<string name="send_to_other_phone">another phone</string>
+	<string name="send_to_bluetooth_or_cloud">Bluetooth or cloud sync</string>
+	<string name="send_to_sending">Sending…</string>
+	<string name="send_to_arrived">Arrived</string>
+	<string name="send_to_waits_in_cloud">No answer over Bluetooth. It waits in the cloud until OsmAnd is open on that phone.</string>
+	<string name="send_to_not_reached">No answer. The map of OsmAnd has to be open on that phone, close by, with “Receive places from your other phones” on in the global settings. Tap to try again.</string>
+	<string name="send_to_cloud_failed">Not sent: the cloud can\'t be reached. Tap to try again.</string>
+	<string name="send_to_looking_in_cloud">Looking for phones in the cloud…</string>
+	<string name="send_to_no_phones">No other phones yet. Pair them with Bluetooth, or connect cloud sync to the same folder on both phones.</string>
+	<string name="send_to_pair">Pair a phone</string>
+	<string name="send_to_pair_descr">In the Bluetooth settings of Android. You do this once.</string>
+	<string name="send_to_turn_on_bluetooth">Turn on Bluetooth</string>
+	<string name="send_to_allow_bluetooth">Allow Bluetooth</string>
+	<string name="send_to_bluetooth_descr">Sends to a phone nearby, without internet</string>
+	<string name="send_to_set_up_cloud">Set up cloud sync</string>
+	<string name="send_to_set_up_cloud_descr">Also reaches a phone that is far away, or where OsmAnd is closed</string>
+	<string name="add_as_next_stop">Add as next stop</string>
+	<string name="new_destination">New destination</string>
+	<string name="receive_sent_places">Receive places from your other phones</string>
+	<string name="receive_sent_places_no_bluetooth">On, Bluetooth not allowed yet</string>
+	<string name="receive_sent_places_descr">Shows a place here when you choose “Send to…” on another phone. That phone has to be paired with this one over Bluetooth, or use the same folder for cloud sync. OsmAnd only looks for places while its map is open.</string>
 	<string name="delete_local_version">Delete local version</string>
 	<string name="webdav_nextcloud_address_helper">For example cloud.example.com</string>
 	<string name="webdav_error_no_https">Could not make a secure connection. Check the address. If your server has no https, type http:// in front of it.</string>

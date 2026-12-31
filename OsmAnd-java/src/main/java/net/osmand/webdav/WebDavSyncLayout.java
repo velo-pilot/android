@@ -3,6 +3,7 @@ package net.osmand.webdav;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -13,11 +14,18 @@ import java.util.List;
  *   &lt;type&gt;/&lt;name&gt;.info       its info file
  *   .deleted/&lt;type&gt;/&lt;name&gt;   an empty marker: the item was deleted on some device
  * </pre>
+ * and what "Send to…" keeps next to them, which is no part of the sync ({@link #parse} skips it):
+ * <pre>
+ *   .devices/&lt;phone&gt;.&lt;app&gt;.json      a phone that places can be sent to
+ *   .inbox/&lt;phone&gt;/&lt;message&gt;.json    a place that waits until that phone picks it up
+ * </pre>
  * Paths are lists of decoded segments; encoding them for a URL is left to the HTTP client.
  */
 public class WebDavSyncLayout {
 
 	public static final String DELETED_DIR = ".deleted";
+	public static final String DEVICES_DIR = ".devices";
+	public static final String INBOX_DIR = ".inbox";
 
 	/**
 	 * A sync file found in the folder.
@@ -51,6 +59,18 @@ public class WebDavSyncLayout {
 		path.add(DELETED_DIR);
 		path.addAll(itemPath(type, name));
 		return path;
+	}
+
+	public static List<String> devicePath(String fileName) {
+		return Arrays.asList(DEVICES_DIR, fileName);
+	}
+
+	public static List<String> inboxPath(String phoneId) {
+		return Arrays.asList(INBOX_DIR, phoneId);
+	}
+
+	public static List<String> messagePath(String phoneId, String messageId) {
+		return Arrays.asList(INBOX_DIR, phoneId, messageId + ".json");
 	}
 
 	/**

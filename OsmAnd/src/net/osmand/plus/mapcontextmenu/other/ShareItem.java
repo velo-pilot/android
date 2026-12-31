@@ -19,7 +19,8 @@ public enum ShareItem {
 	GEO(R.drawable.ic_world_globe_dark, R.string.share_geo),
 	SAVE_AS_FILE(R.drawable.ic_action_save_to_file_outlined, R.string.save_to_device),
 	COPY_LINK(R.drawable.ic_action_link, R.string.copy_link),
-	COPY_LIST(R.drawable.ic_action_copy, R.string.copy_list);
+	COPY_LIST(R.drawable.ic_action_copy, R.string.copy_list),
+	SEND_TO(R.drawable.ic_action_secondary_devices, R.string.send_to);
 
 	@DrawableRes
 	private final int iconId;

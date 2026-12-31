@@ -816,6 +816,7 @@ public class MapActivity extends OsmandActionBarActivity implements DownloadEven
 		if (mapMistakeDetector != null) {
 			app.runInUIThread(() -> mapMistakeDetector.askPendingQuestions(false), 1000);
 		}
+		app.getSendToHelper().onMapShown();
 	}
 
 	@Override
@@ -1032,6 +1033,7 @@ public class MapActivity extends OsmandActionBarActivity implements DownloadEven
 
 	@Override
 	protected void onStop() {
+		app.getSendToHelper().onMapHidden();
 		app.getNotificationHelper().removeNotifications(true);
 		if (pendingPause) {
 			onPauseActivity();

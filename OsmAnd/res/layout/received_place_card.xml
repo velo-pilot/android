@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:orientation="vertical"
+	android:padding="@dimen/content_padding">
+
+	<net.osmand.plus.widgets.TextViewEx
+		android:id="@+id/sender"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:ellipsize="end"
+		android:maxLines="2"
+		android:textColor="?android:textColorSecondary"
+		android:textSize="@dimen/default_desc_text_size"
+		tools:text="Sent from Nexus 5X • 2 min ago" />
+
+	<net.osmand.plus.widgets.TextViewEx
+		android:id="@+id/title"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="@dimen/content_padding_half"
+		android:ellipsize="end"
+		android:maxLines="3"
+		android:textColor="?android:textColorPrimary"
+		android:textSize="@dimen/dialog_header_text_size"
+		tools:text="Grand-Place" />
+
+	<net.osmand.plus.widgets.TextViewEx
+		android:id="@+id/description"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:ellipsize="end"
+		android:maxLines="3"
+		android:textColor="?android:textColorSecondary"
+		android:textSize="@dimen/default_list_text_size"
+		tools:text="1000 Brussels" />
+
+	<net.osmand.plus.widgets.dialogbutton.DialogButton
+		android:id="@+id/navigate_button"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		app:dialogButtonHeight="@dimen/received_place_button_height"
+		app:dialogButtonTitle="@string/quick_action_verb_navigate"
+		app:dialogButtonTopMargin="@dimen/content_padding"
+		app:dialogButtonType="primary" />
+
+	<net.osmand.plus.widgets.dialogbutton.DialogButton
+		android:id="@+id/new_destination_button"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		app:dialogButtonHeight="@dimen/received_place_button_height"
+		app:dialogButtonTitle="@string/new_destination"
+		app:dialogButtonTopMargin="@dimen/content_padding_half"
+		app:dialogButtonType="secondary" />
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:baselineAligned="false"
+		android:orientation="horizontal">
+
+		<net.osmand.plus.widgets.dialogbutton.DialogButton
+			android:id="@+id/show_on_map_button"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_marginEnd="@dimen/content_padding_half"
+			android:layout_weight="3"
+			app:dialogButtonHeight="@dimen/received_place_button_height"
+			app:dialogButtonTitle="@string/shared_string_show_on_map"
+			app:dialogButtonTopMargin="@dimen/content_padding_half"
+			app:dialogButtonType="secondary" />
+
+		<net.osmand.plus.widgets.dialogbutton.DialogButton
+			android:id="@+id/dismiss_button"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="2"
+			app:dialogButtonHeight="@dimen/received_place_button_height"
+			app:dialogButtonTitle="@string/shared_string_dismiss"
+			app:dialogButtonTopMargin="@dimen/content_padding_half"
+			app:dialogButtonType="secondary" />
+
+	</LinearLayout>
+
+</LinearLayout>

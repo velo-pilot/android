@@ -366,26 +366,41 @@ public class MapActions {
 
 			if (routingHelper.isFollowingMode() || routingHelper.isRoutePlanningMode()) {
 				DirectionsDialogs.addWaypointDialogAndLaunchMap(activity, latLon.getLatitude(), latLon.getLongitude(), pointDescription);
-			} else if (targetHelper.getIntermediatePoints().isEmpty()) {
-				startRoutePlanningWithDestination(latLon, pointDescription, targetHelper);
-				menu.close();
 			} else {
-				AlertDialog.Builder builder = new AlertDialog.Builder(activity);
-				builder.setTitle(R.string.new_directions_point_dialog);
-				int[] defaultVls = {0};
-				builder.setSingleChoiceItems(new String[] {activity.getString(R.string.clear_intermediate_points),
-						activity.getString(R.string.keep_intermediate_points)}, 0, (dialog, which) -> defaultVls[0] = which);
-				builder.setPositiveButton(R.string.shared_string_ok, (dialog, which) -> {
-					if (defaultVls[0] == 0) {
-						targetHelper.removeAllWayPoints(false, true);
-					}
-					targetHelper.navigateToPoint(latLon, true, -1, pointDescription);
-					activity.getMapActions().enterRoutePlanningModeGivenGpx(null, null, null, true, true, HEADER_ONLY);
-					menu.close();
-				});
-				builder.setNegativeButton(R.string.shared_string_cancel, null);
-				builder.show();
+				planRouteTo(latLon, pointDescription, menu::close);
 			}
+		}
+	}
+
+	/**
+	 * Opens the route screen with a new destination. Asks first what to do with stops that are left from an earlier route.
+	 *
+	 * @param onPlanned called when the destination is set, so not when the user cancels
+	 */
+	public void planRouteTo(@NonNull LatLon latLon, @Nullable PointDescription pointDescription, @NonNull Runnable onPlanned) {
+		MapActivity activity = getMapActivity();
+		if (activity == null) {
+			return;
+		}
+		if (targetHelper.getIntermediatePoints().isEmpty()) {
+			startRoutePlanningWithDestination(latLon, pointDescription, targetHelper);
+			onPlanned.run();
+		} else {
+			AlertDialog.Builder builder = new AlertDialog.Builder(activity);
+			builder.setTitle(R.string.new_directions_point_dialog);
+			int[] defaultVls = {0};
+			builder.setSingleChoiceItems(new String[] {activity.getString(R.string.clear_intermediate_points),
+					activity.getString(R.string.keep_intermediate_points)}, 0, (dialog, which) -> defaultVls[0] = which);
+			builder.setPositiveButton(R.string.shared_string_ok, (dialog, which) -> {
+				if (defaultVls[0] == 0) {
+					targetHelper.removeAllWayPoints(false, true);
+				}
+				targetHelper.navigateToPoint(latLon, true, -1, pointDescription);
+				activity.getMapActions().enterRoutePlanningModeGivenGpx(null, null, null, true, true, HEADER_ONLY);
+				onPlanned.run();
+			});
+			builder.setNegativeButton(R.string.shared_string_cancel, null);
+			builder.show();
 		}
 	}
 
@@ -444,20 +459,24 @@ public class MapActions {
 	}
 
 	public void addFirstIntermediate(@Nullable LatLon latLon) {
+		addFirstIntermediate(latLon, null);
+	}
+
+	public void addFirstIntermediate(@Nullable LatLon latLon, @Nullable PointDescription description) {
 		if (latLon != null) {
 			if (routingHelper.isFollowingMode() || routingHelper.isRoutePlanningMode()) {
 				MapActivity activity = getMapActivity();
 				if (activity != null) {
 					activity.getContextMenu().close();
 				}
-				PointDescription pointDescription = getPointDescriptionForTarget(latLon);
+				PointDescription pointDescription = description != null ? description : getPointDescriptionForTarget(latLon);
 				if (routingHelper.isFollowingMode() || routingHelper.isRoutePlanningMode()) {
 					targetHelper.navigateToPoint(latLon, true, 0, pointDescription);
 				} else if (targetHelper.getIntermediatePoints().isEmpty()) {
 					startRoutePlanningWithDestination(latLon, pointDescription, targetHelper);
 				}
 			} else {
-				addDestination(latLon);
+				addDestination(latLon, description);
 			}
 		}
 	}
