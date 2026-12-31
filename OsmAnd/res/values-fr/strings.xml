@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="delete_local_version">Supprimer la version locale</string>
+	<string name="webdav_nextcloud_address_helper">Par exemple cloud.example.com</string>
+	<string name="webdav_error_no_https">Connexion sécurisée impossible. Vérifiez l’adresse. Si votre serveur n’a pas de https, tapez http:// devant.</string>
 	<string name="charging_points">Points de recharge</string>
 	<string name="charging_points_descr">Pour vélos, les gratuits en vert</string>
 	<string name="car_charging_points">Points de recharge pour voitures</string>
@@ -32,7 +35,7 @@
 	<string name="webdav_nextcloud_login_descr">Nextcloud s’ouvre dans votre navigateur. Connectez-vous, autorisez l’accès et revenez ici. L’appli reçoit son propre mot de passe, que vous pouvez révoquer dans les paramètres de sécurité de Nextcloud.</string>
 	<string name="webdav_waiting_for_login">En attente de la connexion dans le navigateur…</string>
 	<string name="webdav_url">Adresse WebDAV</string>
-	<string name="webdav_url_helper">Par exemple https://example.com/remote.php/dav/files/nom/</string>
+	<string name="webdav_url_helper">Par exemple cloud.example.com/remote.php/dav/files/nom/</string>
 	<string name="webdav_user">Nom d’utilisateur</string>
 	<string name="webdav_password">Mot de passe (ou d’application)</string>
 	<string name="webdav_folder">Dossier</string>

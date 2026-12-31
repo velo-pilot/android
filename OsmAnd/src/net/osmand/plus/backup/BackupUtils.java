@@ -13,6 +13,7 @@ import androidx.annotation.Nullable;
 import net.osmand.OperationLog;
 import net.osmand.plus.AppInitializer;
 import net.osmand.plus.OsmandApplication;
+import net.osmand.plus.Version;
 import net.osmand.plus.mapmarkers.MapMarkersGroup;
 import net.osmand.plus.plugins.PluginsHelper;
 import net.osmand.plus.plugins.audionotes.AudioVideoNotesPlugin;
@@ -138,7 +139,10 @@ public class BackupUtils {
 
 	@NonNull
 	public static CommonPreference<Boolean> getBackupTypePref(@NonNull OsmandApplication app, @NonNull ExportType type) {
-		return app.getSettings().registerBooleanPreference(type.getBackupTypePrefId(), true).makeGlobal();
+		// OsmAnd Cloud only remembers which of its maps there are, a WebDAV folder has to store the whole files:
+		// gigabytes that can be downloaded again, so there the user has to ask for it
+		boolean enabledByDefault = !type.isMap() || Version.isOsmAndPurchasesEnabled();
+		return app.getSettings().registerBooleanPreference(type.getBackupTypePrefId(), enabledByDefault).makeGlobal();
 	}
 
 	@NonNull

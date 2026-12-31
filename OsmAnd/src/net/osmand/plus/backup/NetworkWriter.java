@@ -139,7 +139,8 @@ public class NetworkWriter extends AbstractWriter {
 
 	private boolean shouldUseEmptyStreamWriter(@NonNull SettingsItemWriter<? extends SettingsItem> itemWriter, @NonNull String fileName) {
 		SettingsItem item = itemWriter.getItem();
-		if (item instanceof FileSettingsItem) {
+		// only OsmAnd Cloud can give the map back for an empty file
+		if (item instanceof FileSettingsItem && !backupHelper.isWebDav()) {
 			FileSettingsItem settingsItem = (FileSettingsItem) item;
 			return BackupUtils.isDefaultObfMap(backupHelper.getApp(), settingsItem, fileName);
 		}

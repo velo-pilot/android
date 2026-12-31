@@ -93,17 +93,23 @@ public class ChangeItemActionsBottomSheet extends BottomSheetDialogFragment {
 		boolean deleteOperation = item.operation == SYNC_OPERATION_DELETE
 				|| item.operation == SYNC_OPERATION_NONE && item.remoteFile != null && item.remoteFile.isDeleted();
 		boolean enabled = isRowEnabled(item.fileName) && (item.remoteFile != null || deleteOperation);
+		// taking the cloud version would delete changes made on this device
+		boolean deleteLocalChanges = item.operation == SYNC_OPERATION_NONE && deleteOperation;
 
 		String description;
 		if (deleteOperation) {
-			SettingsItemType type = item.remoteFile != null ? item.remoteFile.item.getType() : item.localFile.item.getType();
+			SettingsItemType type = item.settingsItem.getType();
 			boolean localChanges = recentChangesType == RECENT_CHANGES_LOCAL;
 			if (localChanges) {
 				String typeDescr = getDescriptionForItemType(type, item.fileName, getString(R.string.shared_string_uploaded));
 				description = typeDescr + "\n" + getString(R.string.local_file_will_be_restored);
 				deleteOperation = false;
 			} else {
-				description = generateTimeString(app, getString(R.string.shared_string_deleted), item.localFile.uploadTime);
+				long deletedTime = deleteLocalChanges ? item.remoteFile.getUpdatetimems() : item.localFile.uploadTime;
+				description = generateTimeString(app, getString(R.string.shared_string_deleted), deletedTime);
+				if (deleteLocalChanges) {
+					description = description + "\n" + getString(R.string.local_changes_will_be_dismissed);
+				}
 			}
 		} else if (item.remoteFile == null) {
 			description = getString(R.string.shared_string_do_not_exist);
@@ -119,13 +125,17 @@ public class ChangeItemActionsBottomSheet extends BottomSheetDialogFragment {
 		ImageView imageView = downloadItem.findViewById(R.id.icon);
 
 		titleTv.setTextColor(enabled ? ColorUtilities.getActiveColor(app, nightMode) : ColorUtilities.getSecondaryTextColor(app, nightMode));
-		titleTv.setText(R.string.download_cloud_version);
+		titleTv.setText(deleteLocalChanges ? R.string.delete_local_version : R.string.download_cloud_version);
 		descriptionTv.setText(description);
 		imageView.setImageDrawable(getIcon(R.drawable.ic_action_cloud_download_outline, enabled ? ColorUtilities.getActiveColorId(nightMode) : ColorUtilities.getSecondaryIconColorId(nightMode)));
 		SyncOperationType operationType = deleteOperation ? SYNC_OPERATION_DELETE : SYNC_OPERATION_DOWNLOAD;
 		downloadItem.setOnClickListener(v -> {
-			syncItem(operationType);
-			dismiss();
+			if (deleteLocalChanges) {
+				showDeleteConfirmation(getString(R.string.delete_confirmation_msg, item.title), operationType);
+			} else {
+				syncItem(operationType);
+				dismiss();
+			}
 		});
 		downloadItem.setEnabled(enabled);
 		if (enabled) {
@@ -173,15 +183,7 @@ public class ChangeItemActionsBottomSheet extends BottomSheetDialogFragment {
 		uploadItem.setOnClickListener(v -> {
 			SyncOperationType operationType = deleteOperation || item.localFile == null ? SYNC_OPERATION_DELETE : SYNC_OPERATION_UPLOAD;
 			if (operationType == SYNC_OPERATION_DELETE) {
-				AlertDialog.Builder builder = new AlertDialog.Builder(getThemedContext());
-				builder.setTitle(getString(R.string.shared_string_delete_file));
-				builder.setMessage(getString(R.string.cloud_version_confirm_delete, item.title));
-				builder.setNeutralButton(R.string.shared_string_cancel, null);
-				builder.setPositiveButton(R.string.shared_string_delete, (dialog, which) -> {
-					syncItem(operationType);
-					dismiss();
-				});
-				builder.show();
+				showDeleteConfirmation(getString(R.string.cloud_version_confirm_delete, item.title), operationType);
 			} else {
 				syncItem(operationType);
 				dismiss();
@@ -202,6 +204,18 @@ public class ChangeItemActionsBottomSheet extends BottomSheetDialogFragment {
 		int color = ColorUtilities.getActiveColor(app, nightMode);
 		View selectableView = view.findViewById(R.id.selectable_list_item);
 		AndroidUtils.setBackground(selectableView, UiUtilities.getColoredSelectableDrawable(app, color, 0.3f));
+	}
+
+	private void showDeleteConfirmation(@NonNull String message, @NonNull SyncOperationType operation) {
+		AlertDialog.Builder builder = new AlertDialog.Builder(getThemedContext());
+		builder.setTitle(getString(R.string.shared_string_delete_file));
+		builder.setMessage(message);
+		builder.setNeutralButton(R.string.shared_string_cancel, null);
+		builder.setPositiveButton(R.string.shared_string_delete, (dialog, which) -> {
+			syncItem(operation);
+			dismiss();
+		});
+		builder.show();
 	}
 
 	private void syncItem(@NonNull SyncOperationType operation) {

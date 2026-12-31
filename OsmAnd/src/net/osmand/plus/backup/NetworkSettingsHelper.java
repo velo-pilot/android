@@ -274,28 +274,37 @@ public class NetworkSettingsHelper extends SettingsHelper {
 		if (!syncBackupTasks.containsKey(key)) {
 			SyncBackupTask syncTask = new SyncBackupTask(getApp(), key, operation, getOnBackupSyncListener());
 			registerSyncBackupTask(key, syncTask);
+			boolean started = false;
 			switch (operation) {
 				case SYNC_OPERATION_DELETE -> {
 					if (remoteFile != null && !remoteFile.isDeleted()) {
 						if (remoteFile.item != null) {
 							syncTask.deleteItem(remoteFile.item);
+							started = true;
 						}
 					} else if (localFile != null) {
 						if (localFile.item != null) {
 							syncTask.deleteLocalItem(localFile.item);
+							started = true;
 						}
 					}
 				}
 				case SYNC_OPERATION_UPLOAD -> {
 					if (localFile != null && localFile.item != null) {
 						syncTask.uploadLocalItem(localFile.item);
+						started = true;
 					}
 				}
 				case SYNC_OPERATION_DOWNLOAD -> {
 					if (remoteFile != null && remoteFile.item != null) {
 						syncTask.downloadItem(remoteFile.item, type, shouldReplace, restoreDeleted);
+						started = true;
 					}
 				}
+			}
+			if (!started) {
+				// nothing reports back, so the item would stay "syncing" for good
+				syncTask.onSyncFinished(null);
 			}
 		} else {
 			throw new IllegalStateException("Already syncing " + key);

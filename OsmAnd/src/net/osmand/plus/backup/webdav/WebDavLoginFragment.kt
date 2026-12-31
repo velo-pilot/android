@@ -20,6 +20,10 @@ import net.osmand.plus.settings.backend.backup.exporttype.ExportType
 import net.osmand.plus.utils.AndroidUtils
 import net.osmand.plus.utils.ColorUtilities
 import net.osmand.plus.widgets.dialogbutton.DialogButton
+import net.osmand.webdav.WebDavAddress
+import java.net.ConnectException
+import javax.net.ssl.SSLException
+import javax.net.ssl.SSLHandshakeException
 
 /**
  * Connects the sync to a WebDAV folder: Nextcloud through its browser login, or any WebDAV server by address,
@@ -94,6 +98,10 @@ class WebDavLoginFragment : BaseFullScreenFragment() {
 
 	override fun onResume() {
 		super.onResume()
+		if (connectedInBackground) {
+			openSync()
+			return
+		}
 		// the user comes back from the browser, or the screen was recreated while waiting for the login
 		pendingFlow?.let { waitForNextcloudLogin(it) }
 	}
@@ -123,6 +131,11 @@ class WebDavLoginFragment : BaseFullScreenFragment() {
 	}
 
 	private fun connect() {
+		activity?.let { AndroidUtils.hideSoftKeyboard(it, view?.findFocus()) }
+		// a login still waiting for the browser: start over
+		pendingFlow = null
+		polling = null
+		showProgress(null)
 		showError(null)
 		nextcloudAddressLayout.error = null
 		webDavUrlLayout.error = null
@@ -134,13 +147,12 @@ class WebDavLoginFragment : BaseFullScreenFragment() {
 			}
 			startNextcloudLogin(address)
 		} else {
-			val url = webDavUrl.text.toString().trim()
-			val withScheme = if (url.startsWith("http://") || url.startsWith("https://")) url else "https://$url"
-			if (url.isEmpty() || WebDavClient.folderUrl(withScheme, "") == null) {
+			val url = WebDavAddress.withScheme(webDavUrl.text.toString())
+			if (url == null || WebDavClient.folderUrl(url, "") == null) {
 				webDavUrlLayout.error = getString(R.string.webdav_invalid_address)
 				return
 			}
-			testAndSave(withScheme, webDavUser.text.toString(), webDavPassword.text.toString(), nextcloud = false)
+			testAndSave(url, webDavUser.text.toString(), webDavPassword.text.toString(), nextcloud = false)
 		}
 	}
 
@@ -158,12 +170,10 @@ class WebDavLoginFragment : BaseFullScreenFragment() {
 					AndroidUtils.openUrl(context, flow.loginUrl, nightMode)
 					waitForNextcloudLogin(flow)
 				} else if (flow == null) {
-					val e = result.exceptionOrNull()
-					showError(if (e is WebDavException && e.code == 404) {
-						app.getString(R.string.webdav_error_no_nextcloud)
-					} else {
-						describeError(app, e)
-					})
+					showProgress(null)
+					if (view != null) {
+						nextcloudAddressLayout.error = describeStartError(app, address, result.exceptionOrNull())
+					}
 				}
 			}
 		}
@@ -174,7 +184,8 @@ class WebDavLoginFragment : BaseFullScreenFragment() {
 			return
 		}
 		polling = flow
-		showProgress(app.getString(R.string.webdav_waiting_for_login))
+		// the button stays enabled: whoever closed the browser too early can start over
+		showProgress(app.getString(R.string.webdav_waiting_for_login), canConnect = true)
 		val app = app
 		val deadline = System.currentTimeMillis() + LOGIN_TIMEOUT_MS
 		runInBackground {
@@ -182,8 +193,8 @@ class WebDavLoginFragment : BaseFullScreenFragment() {
 			var result: Result<NextcloudLogin.Result?>
 			while (true) {
 				result = runCatching { login.poll(flow) }
-				if (result.isFailure || result.getOrNull() != null || polling !== flow
-					|| System.currentTimeMillis() > deadline) {
+				val failed = result.isFailure && !isTemporaryError(result.exceptionOrNull())
+				if (failed || result.getOrNull() != null || polling !== flow || System.currentTimeMillis() > deadline) {
 					break
 				}
 				Thread.sleep(POLL_INTERVAL_MS)
@@ -236,9 +247,17 @@ class WebDavLoginFragment : BaseFullScreenFragment() {
 
 	private fun onConnected(app: OsmandApplication) {
 		enableAutoSync(app)
-		val activity = activity ?: return
-		val manager = activity.supportFragmentManager
-		if (!manager.isStateSaved) {
+		openSync()
+	}
+
+	/**
+	 * Goes on to the sync screen. While the browser is in front this screen can't be replaced, and that is the usual
+	 * case: the login finishes there. [onResume] does it then.
+	 */
+	private fun openSync() {
+		val manager = activity?.supportFragmentManager
+		connectedInBackground = manager == null || manager.isStateSaved
+		if (manager != null && !manager.isStateSaved) {
 			manager.popBackStack(TAG, FragmentManager.POP_BACK_STACK_INCLUSIVE)
 			BackupCloudFragment.showInstance(manager)
 		}
@@ -248,13 +267,13 @@ class WebDavLoginFragment : BaseFullScreenFragment() {
 
 	private fun storage(): WebDavStorage = app.backupHelper.webDavStorage!!
 
-	private fun showProgress(text: String?) {
+	private fun showProgress(text: String?, canConnect: Boolean = text == null) {
 		if (view == null) {
 			return
 		}
 		AndroidUiHelper.updateVisibility(progressContainer, text != null)
 		progressText.text = text
-		connectButton.isEnabled = text == null
+		connectButton.isEnabled = canConnect
 	}
 
 	private fun showError(text: String?) {
@@ -292,12 +311,16 @@ class WebDavLoginFragment : BaseFullScreenFragment() {
 		// the login in the browser outlives this screen when it is recreated
 		private var pendingFlow: NextcloudLogin.Flow? = null
 		private var pendingFolder: String? = null
+		// connected while the browser was in front of the app
+		private var connectedInBackground = false
 		@Volatile
 		private var polling: NextcloudLogin.Flow? = null
 
 		@JvmStatic
 		fun showInstance(manager: FragmentManager) {
 			if (AndroidUtils.isFragmentCanBeAdded(manager, TAG)) {
+				// from an earlier login that finished after its screen was closed
+				connectedInBackground = false
 				manager.beginTransaction()
 					.replace(R.id.fragmentContainer, WebDavLoginFragment(), TAG)
 					.addToBackStack(TAG)
@@ -331,6 +354,24 @@ class WebDavLoginFragment : BaseFullScreenFragment() {
 			507 -> app.getString(R.string.webdav_error_storage_full)
 			0 -> app.getString(R.string.webdav_error_connection, message)
 			else -> message
+		}
+
+		/** The message when the Nextcloud login at [address] doesn't start. */
+		private fun describeStartError(app: OsmandApplication, address: String, e: Throwable?): String {
+			val noHttps = !WebDavAddress.hasScheme(address) && generateSequence(e) { it.cause }.any {
+				it is ConnectException || it is SSLException && it !is SSLHandshakeException
+			}
+			return when {
+				(e as? WebDavException)?.code == 404 -> app.getString(R.string.webdav_error_no_nextcloud)
+				noHttps -> app.getString(R.string.webdav_error_no_https)
+				else -> describeError(app, e)
+			}
+		}
+
+		/** True if trying again can help: no connection for a moment, or a busy server. */
+		private fun isTemporaryError(e: Throwable?): Boolean {
+			val code = (e as? WebDavException)?.code ?: return false
+			return code == 0 || code == 429 || code >= 500
 		}
 
 		/** True if the server refused the login, so the user has to log in again. */

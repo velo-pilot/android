@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="delete_local_version">Lokale versie verwijderen</string>
+	<string name="webdav_nextcloud_address_helper">Bijvoorbeeld cloud.example.com</string>
+	<string name="webdav_error_no_https">Geen beveiligde verbinding mogelijk. Controleer het adres. Heeft je server geen https, typ er dan http:// voor.</string>
 	<string name="charging_points">Laadpunten</string>
 	<string name="charging_points_descr">Voor fietsen, gratis punten in het groen</string>
 	<string name="car_charging_points">Laadpunten voor auto\'s</string>
@@ -32,7 +35,7 @@
 	<string name="webdav_nextcloud_login_descr">Nextcloud opent in je browser. Log in, geef toegang en kom terug naar hier. De app krijgt een eigen wachtwoord, dat je kunt intrekken in de beveiligingsinstellingen van Nextcloud.</string>
 	<string name="webdav_waiting_for_login">Wachten tot je inlogt in de browser…</string>
 	<string name="webdav_url">WebDAV-adres</string>
-	<string name="webdav_url_helper">Bijvoorbeeld https://example.com/remote.php/dav/files/naam/</string>
+	<string name="webdav_url_helper">Bijvoorbeeld cloud.example.com/remote.php/dav/files/naam/</string>
 	<string name="webdav_user">Gebruikersnaam</string>
 	<string name="webdav_password">Wachtwoord of app-wachtwoord</string>
 	<string name="webdav_folder">Map</string>

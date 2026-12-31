@@ -251,7 +251,7 @@ public class SyncBackupTask extends AsyncTask<Void, Void, Void> implements OnPre
 		}
 	}
 
-	private void onSyncFinished(@Nullable String error) {
+	void onSyncFinished(@Nullable String error) {
 		backupHelper.removePrepareBackupListener(this);
 		networkSettingsHelper.unregisterSyncBackupTask(key);
 

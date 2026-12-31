@@ -89,7 +89,7 @@ class BackupImporter {
 					}
 					result.remoteFiles = remoteFiles;
 					try {
-						result.items = getRemoteItems(remoteFiles, readItems, restoreDeleted);
+						result.items = getRemoteItems(remoteFiles, readItems, settingsItems != null, restoreDeleted);
 					} catch (IOException e) {
 						error.append(e.getMessage());
 					}
@@ -213,22 +213,19 @@ class BackupImporter {
 
 	private void updateFileM5Digest(@NonNull RemoteFile remoteFile, @NonNull SettingsItem item, @Nullable File file) {
 		if (file != null && item instanceof FileSettingsItem fileItem && fileItem.needMd5Digest()) {
-			UploadedFileInfo fileInfo = backupHelper.getUploadedFileInfo(remoteFile.getType(), remoteFile.getName());
-			String lastMd5 = fileInfo != null ? fileInfo.getMd5Digest() : null;
-
-			if (Algorithms.isEmpty(lastMd5) && file != null) {
-				FileInputStream is = null;
-				try {
-					is = new FileInputStream(file);
-					String md5Digest = new String(Hex.encodeHex(DigestUtils.md5(is)));
-					if (!Algorithms.isEmpty(md5Digest)) {
-						backupHelper.updateFileMd5Digest(item.getType().name(), remoteFile.getName(), md5Digest);
-					}
-				} catch (IOException e) {
-					LOG.error(e.getMessage(), e);
-				} finally {
-					Algorithms.closeStream(is);
+			// also when there is a digest already: it belongs to the previous version, and going back to that one
+			// would not count as a change
+			FileInputStream is = null;
+			try {
+				is = new FileInputStream(file);
+				String md5Digest = new String(Hex.encodeHex(DigestUtils.md5(is)));
+				if (!Algorithms.isEmpty(md5Digest)) {
+					backupHelper.updateFileMd5Digest(item.getType().name(), remoteFile.getName(), md5Digest);
 				}
+			} catch (IOException e) {
+				LOG.error(e.getMessage(), e);
+			} finally {
+				Algorithms.closeStream(is);
 			}
 		}
 	}
@@ -246,7 +243,7 @@ class BackupImporter {
 	}
 
 	@NonNull
-	private List<SettingsItem> getRemoteItems(@NonNull List<RemoteFile> remoteFiles, boolean readItems, boolean restoreDeleted) throws IllegalArgumentException, IOException {
+	private List<SettingsItem> getRemoteItems(@NonNull List<RemoteFile> remoteFiles, boolean readItems, boolean requested, boolean restoreDeleted) throws IllegalArgumentException, IOException {
 		if (remoteFiles.isEmpty()) {
 			return Collections.emptyList();
 		}
@@ -269,7 +266,7 @@ class BackupImporter {
 			Map<File, RemoteFile> remoteInfoFilesMap = new HashMap<>();
 			Map<String, RemoteFile> remoteItemFilesMap = new HashMap<>();
 
-			processUniqueRemoteFiles(uniqueRemoteFiles, remoteItemFilesMap, remoteInfoFilesMap, remoteInfoNames, remoteInfoFiles, readItems);
+			processUniqueRemoteFiles(uniqueRemoteFiles, remoteItemFilesMap, remoteInfoFilesMap, remoteInfoNames, remoteInfoFiles, readItems, requested);
 			operationLog.log("build maps");
 
 			List<RemoteFile> noInfoRemoteItemFiles = new ArrayList<>();
@@ -328,7 +325,7 @@ class BackupImporter {
 	                                      @NonNull Map<File, RemoteFile> remoteInfoFilesMap,
 	                                      @NonNull Set<String> remoteInfoNames,
 	                                      @NonNull List<RemoteFile> remoteInfoFiles,
-	                                      boolean readItems) {
+	                                      boolean readItems, boolean requested) {
 		File tempDir = FileUtils.getTempDir(backupHelper.getApp());
 		Map<String, UploadedFileInfo> infoMap = backupHelper.getDbHelper().getUploadedFileInfoMap();
 		BackupInfo backupInfo = backupHelper.getBackup().getBackupInfo();
@@ -346,8 +343,10 @@ class BackupImporter {
 				}
 				UploadedFileInfo fileInfo = infoMap.get(remoteFile.getType() + "___" + origFileName);
 				long uploadTime = fileInfo != null ? fileInfo.getUploadTime() : 0;
+				// Without its info file an item is not read at all, so one that was asked for always needs it. The time
+				// says nothing then: only the file itself may have changed, and WebDAV times are in whole seconds.
 				if (shouldDownloadOnCollecting(remoteFile, readItems)
-						&& (uploadTime != remoteFile.getUpdatetimems() || delete)) {
+						&& (requested || uploadTime != remoteFile.getUpdatetimems() || delete)) {
 					remoteInfoFilesMap.put(new File(tempDir, fileName), remoteFile);
 				}
 				String itemFileName = fileName.substring(0, fileName.length() - INFO_EXT.length());

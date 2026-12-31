@@ -2,6 +2,7 @@ package net.osmand.plus.backup.ui;
 
 import static net.osmand.plus.backup.NetworkSettingsHelper.SyncOperationType.SYNC_OPERATION_DELETE;
 import static net.osmand.plus.backup.NetworkSettingsHelper.SyncOperationType.SYNC_OPERATION_DOWNLOAD;
+import static net.osmand.plus.backup.NetworkSettingsHelper.SyncOperationType.SYNC_OPERATION_NONE;
 import static net.osmand.plus.backup.NetworkSettingsHelper.SyncOperationType.SYNC_OPERATION_UPLOAD;
 import static net.osmand.plus.backup.PrepareBackupResult.RemoteFilesType.UNIQUE;
 import static net.osmand.plus.backup.ui.ChangesFragment.RecentChangesType.RECENT_CHANGES_CONFLICTS;
@@ -160,9 +161,14 @@ public abstract class ChangesTabFragment extends BaseFullScreenFragment implemen
 	public void downloadCloudVersions() {
 		for (CloudChangeItem item : items) {
 			RemoteFile file = item.remoteFile;
-			if (file != null && !settingsHelper.isSyncing(item.fileName)
-					&& (item.operation != SYNC_OPERATION_DELETE || !file.isDeleted())) {
+			if (file == null || settingsHelper.isSyncing(item.fileName)) {
+				continue;
+			}
+			if (!file.isDeleted()) {
 				settingsHelper.syncSettingsItems(item.fileName, item.localFile, file, UNIQUE, SYNC_OPERATION_DOWNLOAD);
+			} else if (item.operation == SYNC_OPERATION_NONE) {
+				// a conflict with a file deleted in the cloud: taking the cloud version deletes it here too
+				settingsHelper.syncSettingsItems(item.fileName, item.localFile, file, UNIQUE, SYNC_OPERATION_DELETE);
 			}
 		}
 	}
@@ -270,7 +276,11 @@ public abstract class ChangesTabFragment extends BaseFullScreenFragment implemen
 		if (local) {
 			settingsItem = localFile == null ? remoteFile.item : localFile.item;
 		} else {
-			settingsItem = remoteFile == null ? localFile.item : remoteFile.item;
+			settingsItem = remoteFile == null ? null : remoteFile.item;
+			if (settingsItem == null && localFile != null) {
+				// a file deleted in the cloud has no item there
+				settingsItem = localFile.item;
+			}
 		}
 		return settingsItem;
 	}

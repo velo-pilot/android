@@ -80,7 +80,8 @@
 					android:layout_width="match_parent"
 					android:layout_height="wrap_content"
 					android:layout_marginTop="@dimen/content_padding"
-					android:hint="@string/webdav_nextcloud_address">
+					android:hint="@string/webdav_nextcloud_address"
+					app:helperText="@string/webdav_nextcloud_address_helper">
 
 					<com.google.android.material.textfield.TextInputEditText
 						android:id="@+id/nextcloud_address"

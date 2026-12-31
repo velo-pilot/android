@@ -76,8 +76,8 @@ public class InAppPurchaseUtils {
 
 	/**
 	 * Builds that do not sell OsmAnd Pro (see {@link Version#isOsmAndPurchasesEnabled()}) unlock the Pro features
-	 * that run on the device. The OsmAnd services Pro pays for (OsmAnd Cloud, weather, Live updates) stay locked
-	 * there and their screens are hidden.
+	 * that run on the device, and the sync: it uses the user's own WebDAV folder there instead of OsmAnd Cloud.
+	 * The OsmAnd services Pro pays for (weather, Live updates) stay locked and their screens are hidden.
 	 */
 	public static boolean isProUnlocked() {
 		return !Version.isOsmAndPurchasesEnabled();
@@ -137,7 +137,7 @@ public class InAppPurchaseUtils {
 	}
 
 	public static boolean isBackupAvailable(@NonNull OsmandApplication app) {
-		return isOsmAndProAvailable(app);
+		return isOsmAndProAvailable(app) || isProUnlocked();
 	}
 
 	public static boolean isWeatherAvailable(@NonNull OsmandApplication app) {

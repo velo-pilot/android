@@ -7,6 +7,7 @@ import net.osmand.plus.OsmandApplication
 import net.osmand.plus.R
 import net.osmand.plus.backup.RemoteFile
 import net.osmand.plus.settings.backend.backup.exporttype.ExportType
+import net.osmand.plus.utils.FileUtils
 import net.osmand.util.Algorithms
 import net.osmand.webdav.WebDavSyncLayout
 import java.io.File
@@ -25,6 +26,7 @@ class WebDavStorage(private val app: OsmandApplication) {
 	private var clientKey: String? = null
 	@Volatile
 	private var checkedClient: WebDavClient? = null
+	private val folderLock = Any()
 	// deletion markers seen by the last listing (type/name), so uploads only delete markers that exist
 	@Volatile
 	private var deletedMarkers: Set<String> = emptySet()
@@ -140,7 +142,14 @@ class WebDavStorage(private val app: OsmandApplication) {
 		val client = getClient()
 		ensureFolder(client)
 		val path = WebDavSyncLayout.itemPath(type, name)
-		client.put(path) { out -> writer.write(out, progress) }
+		// the writer can write only once, but the upload may need a second try
+		val file = File.createTempFile("webdav_", null, FileUtils.getTempDir(app))
+		try {
+			FileOutputStream(file).use { writer.write(it, null) }
+			client.put(path, file, progress)
+		} finally {
+			file.delete()
+		}
 		// the newer of file and marker counts, so a marker the last listing missed does no harm
 		if (RemoteFile(type, name, 0, 0, 0).typeNamePath in deletedMarkers) {
 			client.delete(WebDavSyncLayout.deletedMarkerPath(type, name))
@@ -190,9 +199,9 @@ class WebDavStorage(private val app: OsmandApplication) {
 	}
 
 	/** Creates the sync folder if it doesn't exist yet; it may be several levels deep ("Apps/VeloPilot"). */
-	private fun ensureFolder(client: WebDavClient) {
+	private fun ensureFolder(client: WebDavClient) = synchronized(folderLock) {
 		if (client === checkedClient) {
-			return
+			return@synchronized
 		}
 		if (client.stat(emptyList()) == null) {
 			val davRoot = WebDavClient.folderUrl(app.settings.WEBDAV_URL.get(), "")

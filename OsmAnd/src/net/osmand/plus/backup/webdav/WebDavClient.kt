@@ -1,6 +1,8 @@
 package net.osmand.plus.backup.webdav
 
+import net.osmand.IProgress
 import net.osmand.PlatformUtil
+import net.osmand.util.Algorithms
 import net.osmand.webdav.WebDavMultistatusParser
 import net.osmand.webdav.WebDavResource
 import net.osmand.webdav.WebDavSyncLayout
@@ -14,9 +16,10 @@ import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okio.BufferedSink
+import java.io.File
+import java.io.FileInputStream
 import java.io.IOException
 import java.io.InputStream
-import java.io.OutputStream
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
@@ -75,7 +78,11 @@ class WebDavClient(val root: HttpUrl, user: String, password: String) {
 		}
 	}
 
-	/** Creates [path] and any missing parent folder. */
+	/**
+	 * Creates [path] and any missing parent folder. One thread at a time: uploads run in parallel, and Nextcloud
+	 * answers 423 Locked when two of them create the same folder.
+	 */
+	@Synchronized
 	fun createFolders(path: List<String>) {
 		for (i in 1..path.size) {
 			val folder = path.subList(0, i)
@@ -95,16 +102,19 @@ class WebDavClient(val root: HttpUrl, user: String, password: String) {
 		}
 	}
 
-	/** Uploads a file, creating its folder first. [write] streams the content. */
-	fun put(path: List<String>, write: (OutputStream) -> Unit) {
+	/**
+	 * Uploads [file], creating its folder first. It has to be a file and not a stream, so that the request can be sent
+	 * again when the server had just closed the connection or has something locked.
+	 */
+	fun put(path: List<String>, file: File, progress: IProgress?) {
 		createFolders(path.dropLast(1))
 		val body = object : RequestBody() {
 			override fun contentType() = OCTET_STREAM
-			override fun isOneShot() = true
+			override fun contentLength() = file.length()
 			override fun writeTo(sink: BufferedSink) {
-				val out = sink.outputStream()
-				write(out)
-				out.flush()
+				progress?.startWork((file.length() / 1024).toInt())
+				FileInputStream(file).use { Algorithms.streamCopy(it, sink.outputStream(), progress, 1024) }
+				progress?.finishTask()
 			}
 		}
 		execute(request(path).put(body).build()) { }
@@ -155,7 +165,23 @@ class WebDavClient(val root: HttpUrl, user: String, password: String) {
 		}
 	}
 
+	/** Runs [request], again after a moment if something else has the file or folder locked. */
 	private fun <T> execute(request: Request, handle: (Response) -> T): T {
+		var attempt = 1
+		while (true) {
+			try {
+				return executeOnce(request, handle)
+			} catch (e: WebDavException) {
+				if (e.code != 423 || attempt > LOCKED_RETRIES) {
+					throw e
+				}
+			}
+			Thread.sleep(attempt * LOCKED_RETRY_DELAY_MS)
+			attempt++
+		}
+	}
+
+	private fun <T> executeOnce(request: Request, handle: (Response) -> T): T {
 		val response = try {
 			HTTP.newCall(request).execute()
 		} catch (e: IOException) {
@@ -181,6 +207,9 @@ class WebDavClient(val root: HttpUrl, user: String, password: String) {
 
 	companion object {
 		private val LOG = PlatformUtil.getLog(WebDavClient::class.java)
+
+		private const val LOCKED_RETRIES = 3
+		private const val LOCKED_RETRY_DELAY_MS = 500L
 
 		private val XML = "application/xml; charset=utf-8".toMediaType()
 		private val OCTET_STREAM = "application/octet-stream".toMediaType()
