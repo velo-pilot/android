@@ -26,6 +26,7 @@
 	<string name="delete_local_version">Supprimer la version locale</string>
 	<string name="webdav_nextcloud_address_helper">Par exemple cloud.example.com</string>
 	<string name="webdav_error_no_https">Connexion sécurisée impossible. Vérifiez l’adresse. Si votre serveur n’a pas de https, tapez http:// devant.</string>
+	<string name="cycle_path_sign_cycle_highway">Cyclostrade %1$s</string>
 	<string name="charging_points">Points de recharge</string>
 	<string name="charging_points_descr">Pour vélos, les gratuits en vert</string>
 	<string name="car_charging_points">Points de recharge pour voitures</string>

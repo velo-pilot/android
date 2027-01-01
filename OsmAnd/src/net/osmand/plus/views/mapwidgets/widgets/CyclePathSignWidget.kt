@@ -40,7 +40,7 @@ class CyclePathSignWidget(private val app: OsmandApplication, mapActivity: MapAc
 			val drawable = CyclePathSignDrawable(app, signs, size)
 			if (imageView != null) {
 				imageView.setImageDrawable(drawable)
-				imageView.contentDescription = CyclePathSignDrawable.getDescriptionId(sign)?.let { app.getString(it) }
+				imageView.contentDescription = CyclePathSignDrawable.getDescription(app, signs)
 			} else {
 				widgetBitmap = drawable.toBitmap()
 			}

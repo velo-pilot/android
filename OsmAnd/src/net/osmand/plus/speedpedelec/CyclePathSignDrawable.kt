@@ -19,7 +19,7 @@ import net.osmand.router.SpeedPedelecSigns.PathSign
 import net.osmand.router.SpeedPedelecSigns.PathType
 
 /**
- * The road sign for a cycle path in the country where the rider is, with a panel below it that tells whether they must
+ * The road sign for a cycle path in the country where the rider is, or the number of their cycle highway, with a panel below it that tells whether they must
  * use the path, may choose between it and the road, or may not use it. The panel is there even where the real sign
  * doesn't have one, so that it means the same in each country.
  *
@@ -32,11 +32,14 @@ class CyclePathSignDrawable(context: Context, signs: SpeedPedelecSigns, private 
 	private val symbol = AppCompatResources.getDrawable(context, R.drawable.ic_sign_be_speed_pedelec)?.mutate()
 	private val font = FontCache.getRoadSignFont(context)
 	private val panelText = getPanelTextId(signs.pathSign)?.let { context.getString(it) }
+	private val cycleHighway = signs.cycleHighway
 
 	/** Class of moped that speed pedelecs are, only on Belgian panels */
 	private val vehicleClass = if (signs.country == Country.BELGIUM) "P" else ""
 
-	private val signHeight = icon?.let { if (it.intrinsicHeight > it.intrinsicWidth) size * 1.2f else size.toFloat() } ?: 0f
+	private val signHeight = icon?.let {
+		if (it.intrinsicHeight > it.intrinsicWidth) size * 1.2f else size.toFloat() * it.intrinsicHeight / it.intrinsicWidth
+	} ?: 0f
 	private val panelTop = signHeight + size * 0.04f
 	private val panelHeight = size * 0.58f
 
@@ -56,10 +59,27 @@ class CyclePathSignDrawable(context: Context, signs: SpeedPedelecSigns, private 
 			it.setBounds(left.toInt(), 0, (left + width).toInt(), signHeight.toInt())
 			it.draw(canvas)
 		}
+		if (cycleHighway != null) {
+			drawNumber(canvas, cycleHighway)
+		}
 		if (panelText != null) {
 			drawPanel(canvas, panelText)
 		}
 		canvas.restore()
+	}
+
+	/** The number of a cycle highway as on the real sign: a big F with the rest of it below. */
+	private fun drawNumber(canvas: Canvas, number: String) {
+		paint.color = Color.WHITE
+		paint.typeface = font
+		drawCentered(canvas, number.take(1), signHeight * 0.405f, signHeight * 0.41f)
+		drawCentered(canvas, number.drop(1), signHeight * 0.81f, signHeight * 0.23f)
+	}
+
+	/** @param height of the capitals */
+	private fun drawCentered(canvas: Canvas, text: String, center: Float, height: Float) {
+		paint.textSize = height / CAPITALS_HEIGHT
+		canvas.drawText(text, (size - paint.measureText(text)) / 2, getBaseline(center), paint)
 	}
 
 	/** The symbol of speed pedelecs above a word, like "compulsory" and "forbidden" on the Belgian M55a and M55b. */
@@ -117,6 +137,7 @@ class CyclePathSignDrawable(context: Context, signs: SpeedPedelecSigns, private 
 			return when {
 				country == null || signs.pathSign == PathSign.NONE -> null
 				signs.pathSign == PathSign.CYCLE_STREET -> getCycleStreetIconId(country)
+				signs.pathSign == PathSign.CYCLE_HIGHWAY -> R.drawable.ic_sign_be_cycle_highway
 				else -> getPathIconId(country, signs.pathType)
 			}
 		}
@@ -164,14 +185,14 @@ class CyclePathSignDrawable(context: Context, signs: SpeedPedelecSigns, private 
 		}
 
 		/** What the sign means, for screen readers. */
-		@StringRes
-		fun getDescriptionId(sign: PathSign): Int? = when (sign) {
+		fun getDescription(context: Context, signs: SpeedPedelecSigns): String? = when (signs.pathSign) {
 			PathSign.NONE -> null
-			PathSign.CYCLE_STREET -> R.string.cycle_path_sign_cycle_street
-			PathSign.OPEN -> R.string.cycle_path_sign_open
-			PathSign.OPTIONAL -> R.string.cycle_path_sign_optional
-			PathSign.COMPULSORY -> R.string.cycle_path_sign_compulsory
-			PathSign.FORBIDDEN -> R.string.cycle_path_sign_forbidden
+			PathSign.CYCLE_STREET -> context.getString(R.string.cycle_path_sign_cycle_street)
+			PathSign.CYCLE_HIGHWAY -> context.getString(R.string.cycle_path_sign_cycle_highway, signs.cycleHighway)
+			PathSign.OPEN -> context.getString(R.string.cycle_path_sign_open)
+			PathSign.OPTIONAL -> context.getString(R.string.cycle_path_sign_optional)
+			PathSign.COMPULSORY -> context.getString(R.string.cycle_path_sign_compulsory)
+			PathSign.FORBIDDEN -> context.getString(R.string.cycle_path_sign_forbidden)
 		}
 	}
 }

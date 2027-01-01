@@ -37,6 +37,7 @@
 	<string name="delete_local_version">Delete local version</string>
 	<string name="webdav_nextcloud_address_helper">For example cloud.example.com</string>
 	<string name="webdav_error_no_https">Could not make a secure connection. Check the address. If your server has no https, type http:// in front of it.</string>
+	<string name="cycle_path_sign_cycle_highway">Cycle highway %1$s</string>
 	<string name="charging_points">Charging points</string>
 	<string name="charging_points_descr">Bike chargers, free ones in green</string>
 	<string name="car_charging_points">Charging points for cars</string>

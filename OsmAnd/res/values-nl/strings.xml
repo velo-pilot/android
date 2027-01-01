@@ -26,6 +26,7 @@
 	<string name="delete_local_version">Lokale versie verwijderen</string>
 	<string name="webdav_nextcloud_address_helper">Bijvoorbeeld cloud.example.com</string>
 	<string name="webdav_error_no_https">Geen beveiligde verbinding mogelijk. Controleer het adres. Heeft je server geen https, typ er dan http:// voor.</string>
+	<string name="cycle_path_sign_cycle_highway">Fietssnelweg %1$s</string>
 	<string name="charging_points">Laadpunten</string>
 	<string name="charging_points_descr">Voor fietsen, gratis punten in het groen</string>
 	<string name="car_charging_points">Laadpunten voor auto\'s</string>

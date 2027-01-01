@@ -27,6 +27,10 @@ class SpeedPedelecWayInfo(ways: SpeedPedelecWays) {
 	}
 	val cycleStreets: Set<Long> = ways.cycleStreet.toHashSet()
 	val unsureLimits: Set<Long> = ways.limitUnsure.toHashSet()
+	val twoWayPaths: Set<Long> = ways.twoWay.toHashSet()
+	val cycleHighways: Map<Long, String> = HashMap<Long, String>().apply {
+		ways.cycleHighway.forEach { (number, ids) -> ids.forEach { put(it, number) } }
+	}
 }
 
 /**
@@ -37,7 +41,7 @@ class SpeedPedelecWayInfo(ways: SpeedPedelecWays) {
 class SpeedPedelecWaysHelper(app: OsmandApplication) : CountryDataHelper<SpeedPedelecWayInfo>(
 	app, BuildConfig.SPEED_PEDELEC_WAYS_URL, "speed_pedelec",
 	app.settings.SPEED_PEDELEC_WAYS_CHECKED_TIME, app.settings.SPEED_PEDELEC_WAYS_CHECKED_REGIONS,
-	contentVersion = 2 // with the official signs of Flanders
+	contentVersion = 3 // with cycle highways and paths for both directions
 ), SpeedPedelecSigns.WayData {
 
 	override fun isWanted(): Boolean = ApplicationMode.values(app).any {
@@ -65,5 +69,15 @@ class SpeedPedelecWaysHelper(app: OsmandApplication) : CountryDataHelper<SpeedPe
 	override fun isLimitUnsure(road: RouteDataObject): Boolean {
 		val osmId = ObfConstants.getOsmObjectId(road)
 		return countries.any { osmId in it.unsureLimits }
+	}
+
+	override fun getCycleHighway(way: RouteDataObject): String? {
+		val osmId = ObfConstants.getOsmObjectId(way)
+		return countries.firstNotNullOfOrNull { it.cycleHighways[osmId] }
+	}
+
+	override fun isTwoWayPath(way: RouteDataObject): Boolean {
+		val osmId = ObfConstants.getOsmObjectId(way)
+		return countries.any { osmId in it.twoWayPaths }
 	}
 }

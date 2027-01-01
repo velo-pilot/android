@@ -40,6 +40,8 @@ public class SpeedPedelecSignsTest {
 	private final Map<RouteDataObject, PathType> pathTypes = new HashMap<>();
 	private final Set<RouteDataObject> cycleStreets = new HashSet<>();
 	private final Set<RouteDataObject> unsureLimits = new HashSet<>();
+	private final Set<RouteDataObject> twoWayPaths = new HashSet<>();
+	private final Map<RouteDataObject, String> cycleHighways = new HashMap<>();
 	private Country country = Country.BELGIUM;
 
 	@BeforeClass
@@ -53,6 +55,8 @@ public class SpeedPedelecSignsTest {
 		pathTypes.clear();
 		cycleStreets.clear();
 		unsureLimits.clear();
+		twoWayPaths.clear();
+		cycleHighways.clear();
 	}
 
 	// ---------------------------------------------------------------- cycle path sign
@@ -245,6 +249,142 @@ public class SpeedPedelecSignsTest {
 		assertSign(PathSign.NONE, road("maxspeed", "70"), path(-6, "oneway", "-1"));
 		assertSign(PathSign.COMPULSORY, road("maxspeed", "70"), path(-6, "oneway", "-1", "oneway:bicycle", "no"));
 		Assert.assertEquals(PathSign.NONE, signs(SOUTH, road("maxspeed", "70"), path(6, "oneway", "yes")).pathSign);
+	}
+
+	@Test
+	public void testSideStreetAtAJunction() {
+		// The path bends there, so that the side street is the nearest road with about the same direction
+		RouteDataObject path = way(tags("highway", "cycleway"), 3, -150, 3, -6, -9, 20);
+		RouteDataObject side = way(tags("highway", "residential", "cyclestreet", "yes", "maxspeed", "30"), 8, 20, 54, -80);
+		RouteDataObject road = way(tags("highway", "secondary", "maxspeed", "50"), -12, -150, -12, -10);
+		RouteDataObject nextPart = way(tags("highway", "secondary", "maxspeed", "50"), -12, 150, -12, -10);
+		SpeedPedelecSigns signs = signs(-25, path, side, road, nextPart);
+		Assert.assertEquals(PathSign.OPTIONAL, signs.pathSign);
+		Assert.assertEquals(50, signs.speedLimit * 3.6, 0.01);
+		// Without another road, there is none along the path
+		signs = signs(-25, path, side);
+		Assert.assertEquals(PathSign.OPEN, signs.pathSign);
+		Assert.assertEquals(0, signs.speedLimit, 0);
+	}
+
+	@Test
+	public void testStreetThatCrossesTheRoadAtASharpAngle() {
+		// It stays near the path on both sides of the junction
+		RouteDataObject street = way(tags("highway", "residential", "cyclestreet", "yes", "maxspeed", "30"), -17, -50, 7, 50);
+		RouteDataObject road = way(tags("highway", "secondary", "maxspeed", "50", "bicycle", "use_sidepath"), -8, -150, -8, 150);
+		assertSign(PathSign.OPTIONAL, path(0), street, road);
+		assertSpeed(50, path(0), street, road);
+		// A road that is much farther away isn't the one, even if it has a path too
+		assertSign(PathSign.CYCLE_STREET, path(0), line(4, tags("highway", "residential", "cyclestreet", "yes")),
+				line(-16, tags("highway", "secondary", "maxspeed", "50", "bicycle", "use_sidepath")));
+		// Nothing tells which one it is
+		assertSign(PathSign.CYCLE_STREET, path(0), street, line(-8, tags("highway", "secondary", "maxspeed", "50")));
+	}
+
+	@Test
+	public void testRoadAlongPathsInPieces() {
+		RouteDataObject road = way(tags("highway", "secondary", "maxspeed", "50"), -6, -150, -6, 150);
+		RouteDataObject crossing = way(tags("highway", "cycleway", "cycleway", "crossing"), 0, 5, 0, 15);
+		RouteDataObject nextPath = way(tags("highway", "cycleway"), 0, 60, 0, 15);
+		assertSign(PathSign.OPTIONAL, way(tags("highway", "cycleway"), 0, -5, 0, 5), road, crossing, nextPath);
+		// Nothing tells that the road doesn't go along such a short path
+		assertSign(PathSign.OPTIONAL, way(tags("highway", "cycleway"), 0, -5, 0, 5), road);
+		// The road is there only before or only after the rider
+		assertSign(PathSign.OPTIONAL, path(0), way(tags("highway", "secondary", "maxspeed", "50"), -6, -150, -6, 3));
+		assertSign(PathSign.OPTIONAL, path(0), way(tags("highway", "secondary", "maxspeed", "50"), -6, -3, -6, 150));
+		assertSign(PathSign.OPEN, path(0), way(tags("highway", "secondary", "maxspeed", "50"), -6, -3, -6, 3));
+	}
+
+	@Test
+	public void testPathOfTheOppositeCarriageway() {
+		RouteDataObject road = road("maxspeed", "50", "oneway", "yes");
+		RouteDataObject opposite = reversed(line(-12, tags("highway", "secondary", "maxspeed", "50", "oneway", "yes")));
+		assertSign(PathSign.NONE, road, opposite, path(-18));
+		assertSign(PathSign.OPTIONAL, road, opposite, path(-6));
+		assertSign(PathSign.OPTIONAL, road, opposite, path(-18), path(6));
+		// The maps say that cyclists on this road have to take a path
+		assertSign(PathSign.OPTIONAL, road("maxspeed", "50", "oneway", "yes", "bicycle", "use_sidepath"), opposite, path(-18));
+		assertSign(PathSign.COMPULSORY, road("maxspeed", "70", "oneway", "yes", "bicycle", "no"), opposite, path(-18));
+		// Without the opposite carriageway it's the path of this road
+		assertSign(PathSign.OPTIONAL, road, path(-18));
+		// On that path, the road is the nearest one
+		assertSign(PathSign.OPTIONAL, path(0), line(6, tags("highway", "secondary", "maxspeed", "50")),
+				line(18, tags("highway", "secondary", "maxspeed", "50")));
+		// A slip road doesn't have the path for itself, and the next part of the same road isn't another one
+		assertSign(PathSign.OPTIONAL, road, line(5, tags("highway", "secondary_link")), path(10));
+		assertSign(PathSign.OPTIONAL, road, line(1, tags("highway", "secondary")), path(10));
+	}
+
+	@Test
+	public void testCycleHighway() {
+		RouteDataObject road = road("maxspeed", "50");
+		RouteDataObject path = path(6);
+		cycleHighways.put(path, "F3");
+		for (SpeedPedelecSigns signs : new SpeedPedelecSigns[] {signs(NORTH, path, road), signs(NORTH, road, path)}) {
+			Assert.assertEquals(PathSign.CYCLE_HIGHWAY, signs.pathSign);
+			Assert.assertEquals("F3", signs.cycleHighway);
+			Assert.assertEquals(50, signs.speedLimit * 3.6, 0.01);
+		}
+		// A way without a cycle path
+		RouteDataObject quietRoad = road();
+		cycleHighways.put(quietRoad, "F203");
+		Assert.assertEquals("F203", signs(NORTH, quietRoad).cycleHighway);
+		Assert.assertFalse(signs(NORTH, quietRoad).isSame(signs(NORTH, path, road)));
+		Assert.assertNull(signs(NORTH, road).cycleHighway);
+		twoWayPaths.add(path);
+		assertSign(PathSign.CYCLE_HIGHWAY, path, road);
+	}
+
+	@Test
+	public void testSignsThatMatterMoreThanTheCycleHighway() {
+		RouteDataObject path = path(6);
+		cycleHighways.put(path, "F3");
+		assertSign(PathSign.COMPULSORY, path, road("maxspeed", "70"));
+		RouteDataObject street = road("cyclestreet", "yes");
+		cycleHighways.put(street, "F3");
+		assertSign(PathSign.CYCLE_STREET, street);
+		Assert.assertNull(signs(NORTH, street).cycleHighway);
+		data.put(path, Access.NO);
+		assertSign(PathSign.FORBIDDEN, path, road("maxspeed", "50"));
+	}
+
+	@Test
+	public void testPathForBothDirections() {
+		RouteDataObject road = road("maxspeed", "50");
+		RouteDataObject path = path(6);
+		twoWayPaths.add(path);
+		assertSign(PathSign.NONE, path, road);
+		assertSign(PathSign.NONE, road, path);
+		assertSign(PathSign.NONE, path);
+		assertSpeed(50, path, road);
+		assertSign(PathSign.COMPULSORY, path, road("maxspeed", "70"));
+		// Not a way of its own
+		RouteDataObject roadWithPath = road("maxspeed", "50", "cycleway", "track");
+		assertSign(PathSign.OPTIONAL, roadWithPath);
+		twoWayPaths.add(roadWithPath);
+		assertSign(PathSign.NONE, roadWithPath);
+		data.put(path, Access.NO);
+		assertSign(PathSign.FORBIDDEN, path, road);
+	}
+
+	@Test
+	public void testShortPiecesOfAPath() {
+		RouteDataObject road = road("maxspeed", "50");
+		RouteDataObject before = way(tags("highway", "cycleway"), 6, -60, 6, -5);
+		RouteDataObject here = way(tags("highway", "cycleway"), 6, -5, 6, 5);
+		RouteDataObject after = way(tags("highway", "cycleway"), 6, 5, 6, 60);
+		// An island for both directions in a path for one
+		twoWayPaths.add(here);
+		assertSign(PathSign.OPTIONAL, here, before, after, road);
+		assertSign(PathSign.OPTIONAL, road, before, here, after);
+		// The path changes here
+		twoWayPaths.add(after);
+		assertSign(PathSign.NONE, here, before, after, road);
+		// A piece that isn't mapped as well as the rest
+		twoWayPaths.add(before);
+		twoWayPaths.remove(here);
+		assertSign(PathSign.NONE, here, before, after, road);
+		assertSign(PathSign.NONE, road, before, here, after);
 	}
 
 	@Test
@@ -613,6 +753,16 @@ public class SpeedPedelecSignsTest {
 			public boolean isLimitUnsure(RouteDataObject road) {
 				return unsureLimits.contains(road);
 			}
+
+			@Override
+			public String getCycleHighway(RouteDataObject way) {
+				return cycleHighways.get(way);
+			}
+
+			@Override
+			public boolean isTwoWayPath(RouteDataObject way) {
+				return twoWayPaths.contains(way);
+			}
 		};
 	}
 
@@ -642,6 +792,18 @@ public class SpeedPedelecSignsTest {
 		int x = MapUtils.get31TileNumberX(LON + metersToTheRight / (111320 * Math.cos(Math.toRadians(LAT))));
 		way.pointsX = new int[] {x, x, x};
 		way.pointsY = new int[] {y(-100), y(-30), y(100)};
+		return way;
+	}
+
+	/** @param meters to the right and to the north of the rider, for each point */
+	private static RouteDataObject way(Map<String, String> tags, double... meters) {
+		RouteDataObject way = SpeedPedelecProfileTest.way(tags);
+		way.pointsX = new int[meters.length / 2];
+		way.pointsY = new int[meters.length / 2];
+		for (int i = 0; i < way.pointsX.length; i++) {
+			way.pointsX[i] = MapUtils.get31TileNumberX(LON + meters[2 * i] / (111320 * Math.cos(Math.toRadians(LAT))));
+			way.pointsY[i] = y(meters[2 * i + 1]);
+		}
 		return way;
 	}
 

@@ -5,11 +5,13 @@ import net.osmand.binary.RouteDataObject;
 import net.osmand.data.QuadPointDouble;
 import net.osmand.util.MapUtils;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -46,6 +48,12 @@ public final class SpeedPedelecSigns {
 
 		/** Whether official data has a limit above 50 km/h for a road where the maps have 50 or less. */
 		boolean isLimitUnsure(RouteDataObject road);
+
+		/** The number of the cycle highway in Belgium that a way belongs to, like "F3", null if there is none. */
+		String getCycleHighway(RouteDataObject way);
+
+		/** Whether this is a cycle path for both directions, or a road with one that isn't a way of its own. */
+		boolean isTwoWayPath(RouteDataObject way);
 	}
 
 	/**
@@ -139,6 +147,8 @@ public final class SpeedPedelecSigns {
 		/** No cycle path, or it isn't known what goes for it */
 		NONE,
 		CYCLE_STREET,
+		/** On a cycle highway, where no other sign matters more: see {@link #cycleHighway} */
+		CYCLE_HIGHWAY,
 		/** Open to speed pedelecs, but it isn't known whether they may use a road instead */
 		OPEN,
 		/** The cycle path or the road along it, as you like */
@@ -159,13 +169,21 @@ public final class SpeedPedelecSigns {
 		MOPED
 	}
 
-	public static final SpeedPedelecSigns NONE = new SpeedPedelecSigns(null, PathSign.NONE, PathType.CYCLE, 0);
+	public static final SpeedPedelecSigns NONE = new SpeedPedelecSigns(null, PathSign.NONE, PathType.CYCLE, 0, null);
 
 	/** From here on, the bike's own maximum is the limit. */
 	public static final float MAX_SPEED_KMH = 45;
 
 	static final double MAX_DISTANCE_ALONGSIDE = 20;
 	private static final double MAX_ANGLE_ALONGSIDE = Math.toRadians(30);
+	/** How far before or after the rider a road has to go along their cycle path, in meters */
+	private static final double MIN_LENGTH_ALONGSIDE = 25;
+	/** How much nearer a road has to be for each reason to doubt that it's the one along a cycle path, in meters */
+	private static final double DISTANCE_FOR_DOUBT = 6;
+	/** Where one way goes on as the next */
+	private static final double MAX_ANGLE_STRAIGHT_ON = Math.toRadians(45);
+	/** The next part of the same road can start a bit beside the rider */
+	private static final double MIN_DISTANCE_OTHER_ROAD = 3;
 	private static final double MAX_ANGLE_CURRENT = Math.toRadians(45);
 
 	private static final float COMPULSORY_ABOVE_KMH = 50;
@@ -183,18 +201,21 @@ public final class SpeedPedelecSigns {
 	public final PathType pathType;
 	/** Speed limit in m/s, 0 if it isn't known */
 	public final float speedLimit;
+	/** Number of the cycle highway, like "F3". Only for {@link PathSign#CYCLE_HIGHWAY}, otherwise null. */
+	public final String cycleHighway;
 
-	private SpeedPedelecSigns(Country country, PathSign pathSign, PathType pathType, float speedLimit) {
+	private SpeedPedelecSigns(Country country, PathSign pathSign, PathType pathType, float speedLimit, String cycleHighway) {
 		this.country = country;
 		this.pathSign = pathSign;
 		this.pathType = pathType;
 		this.speedLimit = speedLimit;
+		this.cycleHighway = cycleHighway;
 	}
 
 	/** Whether the rider sees the same signs. */
 	public boolean isSame(SpeedPedelecSigns other) {
 		return country == other.country && pathSign == other.pathSign && pathType == other.pathType
-				&& speedLimit == other.speedLimit;
+				&& speedLimit == other.speedLimit && Objects.equals(cycleHighway, other.cycleHighway);
 	}
 
 	/**
@@ -245,7 +266,42 @@ public final class SpeedPedelecSigns {
 		if (type == null || (country == Country.BELGIUM && type == PathType.SHARED && sign != PathSign.FORBIDDEN)) {
 			type = PathType.CYCLE; // the sign of a shared path alone means that it's closed
 		}
-		return new SpeedPedelecSigns(country, sign, type, limit);
+		String cycleHighway = null;
+		if (country == Country.BELGIUM && (sign == PathSign.NONE || sign == PathSign.OPEN || sign == PathSign.OPTIONAL)) {
+			// None of these tells the rider to do something, so the number matters more
+			cycleHighway = getCycleHighway(current, path, data);
+			if (cycleHighway != null) {
+				sign = PathSign.CYCLE_HIGHWAY;
+				type = PathType.CYCLE;
+			} else if (path == null ? data.isTwoWayPath(road) : isTwoWay(path, nearby, x, y, data)) {
+				sign = PathSign.NONE; // it's clear where to ride
+				type = PathType.CYCLE;
+			}
+		}
+		return new SpeedPedelecSigns(country, sign, type, limit, cycleHighway);
+	}
+
+	/**
+	 * Whether a cycle path is for both directions, looking at most of it: before, next to and after the rider. Crossings
+	 * and islands are short pieces that are often mapped in another way than the rest.
+	 */
+	private static boolean isTwoWay(RouteDataObject path, List<RouteDataObject> nearby, int x, int y, WayData data) {
+		boolean here = data.isTwoWayPath(path);
+		Position from = new Position(path, x, y);
+		int more = 0;
+		for (boolean forward : new boolean[] {true, false}) {
+			Step side = follow(path, nearby, from, forward);
+			if (side != null) {
+				more += data.isTwoWayPath(side.way) ? 1 : -1;
+			}
+		}
+		return here ? more > -2 : more == 2;
+	}
+
+	/** @param path the cycle path the rider is on or that goes along their road, null if there is none */
+	private static String getCycleHighway(RouteDataObject current, RouteDataObject path, WayData data) {
+		String number = data.getCycleHighway(current);
+		return number != null || path == null ? number : data.getCycleHighway(path);
 	}
 
 	/**
@@ -518,15 +574,16 @@ public final class SpeedPedelecSigns {
 
 	/** A cycle path that is a way of its own: not a road or towpath that is only closed to vehicles. */
 	private static boolean isCyclePath(RouteDataObject way) {
+		return isCyclePathOrCrossing(way) && !hasTag(way, "cycleway", "crossing") && !hasTag(way, "footway", "crossing");
+	}
+
+	private static boolean isCyclePathOrCrossing(RouteDataObject way) {
 		String highway = way.getHighway();
 		boolean cycleway = "cycleway".equals(highway);
 		// Maps have a path with foot=designated as a footway
 		boolean designated = ("path".equals(highway) || "footway".equals(highway))
 				&& "designated".equals(way.getValue("bicycle"));
 		if (!cycleway && !designated) {
-			return false;
-		}
-		if (hasTag(way, "cycleway", "crossing") || hasTag(way, "footway", "crossing")) {
 			return false;
 		}
 		// On a cycle path motor_vehicle=no only repeats what the sign says
@@ -562,7 +619,8 @@ public final class SpeedPedelecSigns {
 			}
 			// Measured from the road, so that GPS errors across the road don't put a path on the wrong side
 			Position position = new Position(way, (int) road.x, (int) road.y);
-			if (!position.isAlongside(direction) || (directionKnown && isAgainstOneway(way, position, direction))) {
+			if (!position.isAlongside(direction) || (directionKnown && isAgainstOneway(way, position, direction))
+					|| isBehindOtherRoad(road, position, current, nearby, direction)) {
 				continue;
 			}
 			boolean onRight = directionKnown && position.isRightOf(road, direction);
@@ -576,20 +634,173 @@ public final class SpeedPedelecSigns {
 		return best;
 	}
 
-	/** The nearest road along a cycle path. */
+	/**
+	 * Whether another road goes between a road and a cycle path: that is the one the path belongs to, like the opposite
+	 * carriageway. Not a slip road, because the path goes along the main road before and after it. If the maps send
+	 * cyclists from the rider's road to a cycle path, it's this one.
+	 */
+	private static boolean isBehindOtherRoad(Position road, Position path, RouteDataObject current,
+			List<RouteDataObject> nearby, double direction) {
+		if (hasTag(current, "bicycle", "use_sidepath") || hasTag(current, "bicycle", "no")) {
+			return false;
+		}
+		boolean onRight = path.isRightOf(road, direction);
+		for (RouteDataObject way : nearby) {
+			if (way == current || way.getPointsLength() < 2 || !ROADS.contains(way.getHighway())
+					|| way.getHighway().endsWith("_link")) {
+				continue;
+			}
+			Position other = new Position(way, (int) road.x, (int) road.y);
+			if (other.isAlongside(direction) && other.isRightOf(road, direction) == onRight
+					&& other.distance >= MIN_DISTANCE_OTHER_ROAD && other.distance < path.distance) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * The road along a cycle path. That is the nearest one, but at a junction a side street can be nearer for a moment.
+	 * So it counts as farther away if it doesn't go along the path both before and after the rider, or if the maps don't
+	 * say that it has a cycle path.
+	 */
 	private static RouteDataObject findRoad(RouteDataObject path, List<RouteDataObject> nearby, int x, int y,
 			double direction) {
 		RouteDataObject best = null;
 		double bestDistance = 0;
 		Position from = new Position(path, x, y);
+		Step[] sides = {follow(path, nearby, from, true), follow(path, nearby, from, false)};
 		for (RouteDataObject way : nearby) {
 			if (way.getPointsLength() < 2 || !ROADS.contains(way.getHighway())) {
 				continue;
 			}
 			Position position = new Position(way, (int) from.x, (int) from.y);
-			if (position.isAlongside(direction) && (best == null || position.distance < bestDistance)) {
+			if (!position.isAlongside(direction)) {
+				continue;
+			}
+			int along = countSidesAlong(way, nearby, sides);
+			if (along < 0) {
+				continue;
+			}
+			int doubts = 2 - along + (hasTag(way, "bicycle", "use_sidepath") ? 0 : 1);
+			double distance = position.distance + doubts * DISTANCE_FOR_DOUBT;
+			if (best == null || distance < bestDistance) {
 				best = way;
-				bestDistance = position.distance;
+				bestDistance = distance;
+			}
+		}
+		return best;
+	}
+
+	/**
+	 * On how many sides of the rider, before and after, a road next to a cycle path keeps going along it. At a junction,
+	 * a side street can be the nearest road for a moment, and have nearly the same direction for a while, but only on
+	 * one side.
+	 *
+	 * @param sides points on the path before and after the rider, null where the path ends before that
+	 * @return -1 if it doesn't on either side, 0 if the path is too short to tell
+	 */
+	private static int countSidesAlong(RouteDataObject road, List<RouteDataObject> nearby, Step[] sides) {
+		if (sides[0] == null && sides[1] == null) {
+			return 0;
+		}
+		List<RouteDataObject> wholeRoad = getWholeRoad(road, nearby);
+		int count = 0;
+		for (Step side : sides) {
+			if (side == null) {
+				continue;
+			}
+			for (RouteDataObject part : wholeRoad) {
+				if (new Position(part, side.x, side.y).isAlongside(side.direction)) {
+					count++;
+					break;
+				}
+			}
+		}
+		return count == 0 ? -1 : count;
+	}
+
+	/** Goes along a cycle path and the ones after it, null if there is no such path for that distance. */
+	private static Step follow(RouteDataObject path, List<RouteDataObject> nearby, Position from, boolean forward) {
+		RouteDataObject way = path;
+		int x = (int) from.x;
+		int y = (int) from.y;
+		int next = forward ? from.segment : from.segment - 1;
+		double left = MIN_LENGTH_ALONGSIDE;
+		for (int i = 0; i <= nearby.size(); i++) { // not forever around a small circle
+			double direction = forward ? from.direction : from.direction + Math.PI;
+			while (next >= 0 && next < way.getPointsLength()) {
+				int nextX = way.getPoint31XTile(next);
+				int nextY = way.getPoint31YTile(next);
+				double length = MapUtils.squareRootDist31(x, y, nextX, nextY);
+				if (length > 0) {
+					direction = direction(x, y, nextX, nextY);
+				}
+				if (length >= left) {
+					double part = left / length;
+					return new Step(way, (int) (x + (nextX - x) * part), (int) (y + (nextY - y) * part), direction);
+				}
+				left -= length;
+				x = nextX;
+				y = nextY;
+				next += forward ? 1 : -1;
+			}
+			way = findNext(way, nearby, x, y, direction, false);
+			if (way == null) {
+				return null;
+			}
+			forward = way.getPoint31XTile(0) == x && way.getPoint31YTile(0) == y;
+			next = forward ? 1 : way.getPointsLength() - 2;
+		}
+		return null;
+	}
+
+	/** A road with the ones that it goes on as, in both directions. */
+	private static List<RouteDataObject> getWholeRoad(RouteDataObject road, List<RouteDataObject> nearby) {
+		List<RouteDataObject> parts = new ArrayList<>();
+		parts.add(road);
+		for (boolean forward : new boolean[] {true, false}) {
+			RouteDataObject way = road;
+			boolean atEnd = forward;
+			while (way != null) {
+				int last = way.getPointsLength() - 1;
+				int end = atEnd ? last : 0;
+				int before = atEnd ? last - 1 : 1;
+				int x = way.getPoint31XTile(end);
+				int y = way.getPoint31YTile(end);
+				way = findNext(way, nearby, x, y,
+						direction(way.getPoint31XTile(before), way.getPoint31YTile(before), x, y), true);
+				if (way != null) {
+					if (parts.contains(way)) {
+						break;
+					}
+					parts.add(way);
+					atEnd = way.getPoint31XTile(0) == x && way.getPoint31YTile(0) == y;
+				}
+			}
+		}
+		return parts;
+	}
+
+	/** The road or cycle path that starts or ends at the end of another and goes on the straightest. */
+	private static RouteDataObject findNext(RouteDataObject previous, List<RouteDataObject> nearby, int x, int y,
+			double direction, boolean road) {
+		RouteDataObject best = null;
+		double bestAngle = MAX_ANGLE_STRAIGHT_ON;
+		for (RouteDataObject way : nearby) {
+			int last = way.getPointsLength() - 1;
+			if (way == previous || last < 1 || !(road ? ROADS.contains(way.getHighway()) : isCyclePathOrCrossing(way))) {
+				continue;
+			}
+			for (int end : new int[] {0, last}) {
+				if (way.getPoint31XTile(end) == x && way.getPoint31YTile(end) == y) {
+					int second = end == 0 ? 1 : last - 1;
+					double angle = angle(direction(x, y, way.getPoint31XTile(second), way.getPoint31YTile(second)), direction);
+					if (angle <= bestAngle) {
+						best = way;
+						bestAngle = angle;
+					}
+				}
 			}
 		}
 		return best;
@@ -616,6 +827,26 @@ public final class SpeedPedelecSigns {
 		return Math.abs(MapUtils.alignAngleDifference(a - b));
 	}
 
+	/** From one point to another, in radians clockwise from the north. */
+	private static double direction(int x1, int y1, int x2, int y2) {
+		return Math.atan2((double) x2 - x1, (double) y1 - y2);
+	}
+
+	/** A point on a cycle path further on, and the direction there. */
+	private static class Step {
+		private final RouteDataObject way;
+		private final int x;
+		private final int y;
+		private final double direction;
+
+		Step(RouteDataObject way, int x, int y, double direction) {
+			this.way = way;
+			this.x = x;
+			this.y = y;
+			this.direction = direction;
+		}
+	}
+
 	/** Where a way passes a point. */
 	private static class Position {
 		/** Direction of the way's points there, in radians clockwise from the north */
@@ -624,6 +855,8 @@ public final class SpeedPedelecSigns {
 		private double distance = Double.MAX_VALUE;
 		private double x;
 		private double y;
+		/** Index of the first of the way's points after it */
+		private int segment;
 
 		Position(RouteDataObject way, int px, int py) {
 			for (int i = 1; i < way.getPointsLength(); i++) {
@@ -640,7 +873,8 @@ public final class SpeedPedelecSigns {
 					distance = d;
 					x = projection.x;
 					y = projection.y;
-					direction = Math.atan2((double) x2 - x1, (double) y1 - y2);
+					direction = direction(x1, y1, x2, y2);
+					segment = i;
 				}
 			}
 		}

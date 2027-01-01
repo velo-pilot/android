@@ -26,7 +26,11 @@ data class SpeedPedelecWays(
 	/** Cycle paths with sign D10 (shared with pedestrians) */
 	val d10: List<Long> = emptyList(),
 	/** Roads along a cycle path with at most 50 km/h in OpenStreetMap and more in the official data */
-	@SerialName("limit_unsure") val limitUnsure: List<Long> = emptyList()
+	@SerialName("limit_unsure") val limitUnsure: List<Long> = emptyList(),
+	/** Cycle paths for both directions, and roads with one that isn't a way of its own */
+	@SerialName("two_way") val twoWay: List<Long> = emptyList(),
+	/** Ways on a cycle highway by its number, like "F3" */
+	@SerialName("cycle_highway") val cycleHighway: Map<String, List<Long>> = emptyMap()
 )
 
 /**
