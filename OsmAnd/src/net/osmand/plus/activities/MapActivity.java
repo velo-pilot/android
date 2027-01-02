@@ -98,6 +98,7 @@ import net.osmand.plus.plugins.osmedit.MapMistakeDetector;
 import net.osmand.plus.plugins.accessibility.MapAccessibilityActions;
 import net.osmand.plus.plugins.audionotes.AudioVideoNoteRecordingMenu;
 import net.osmand.plus.routepreparationmenu.MapRouteInfoMenu;
+import net.osmand.plus.routing.BikeTrainMenu;
 import net.osmand.plus.routing.IRouteInformationListener;
 import net.osmand.plus.routing.RouteCalculationProgressListener;
 import net.osmand.plus.routing.RouteService;
@@ -723,7 +724,8 @@ public class MapActivity extends OsmandActionBarActivity implements DownloadEven
 		app.getDownloadThread().setUiActivity(this);
 
 		boolean routeWasFinished = routingHelper.isRouteWasFinished();
-		if (routeWasFinished && !DestinationReachedFragment.wasShown()) {
+		boolean onTrain = BikeTrainMenu.restore(this);
+		if (routeWasFinished && !onTrain && !DestinationReachedFragment.wasShown()) {
 			DestinationReachedFragment.show(this);
 		}
 
@@ -1695,7 +1697,9 @@ public class MapActivity extends OsmandActionBarActivity implements DownloadEven
 	@Override
 	public void routeWasFinished() {
 		if (!mIsDestroyed) {
-			DestinationReachedFragment.show(this);
+			if (!BikeTrainMenu.restore(this)) {
+				DestinationReachedFragment.show(this);
+			}
 			changeKeyguardFlags();
 		}
 	}

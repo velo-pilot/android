@@ -1,5 +1,26 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <resources>
+	<string name="bike_train_busy">Finish the current route and remove via points first.</string>
+	<string name="bike_train_at_station">I am at the station</string>
+	<string name="bike_train_legend">Blue · Cycling\nDashed orange · Train between stops (schematic)</string>
+	<string name="bike_train">Bike + Train</string>
+	<string name="bike_train_wait">Finding train connections and cycling routes…</string>
+	<string name="bike_train_empty">No rideable connection found. Check offline maps or choose other stations.</string>
+	<string name="bike_train_points">Set a start and destination without via points or a GPX track.</string>
+	<string name="bike_train_manual">Choose stations</string>
+	<string name="bike_train_estimate">Estimated times only. Check departures and bicycle restrictions before travelling.</string>
+	<string name="bike_train_sort">Sort by</string>
+	<string name="bike_train_time">Shortest time</string>
+	<string name="bike_train_distance">Least cycling</string>
+	<string name="bike_train_changes">Fewest changes</string>
+	<string name="bike_train_ride">Cycle %1$s · %2$d min</string>
+	<string name="bike_train_minutes">≈ %1$d min</string>
+	<string name="bike_train_resume">Start cycling from here</string>
+	<string name="bike_train_board">Plan ride to station</string>
+	<string name="bike_train_cancel">End combined trip</string>
+	<string name="bike_train_map">Preview on map</string>
+	<string name="bike_train_origin">Board at</string>
+	<string name="bike_train_destination">Get off at</string>
 <!--
 	README:
 	- The preferred way to help with translations is via https://hosted.weblate.org/engage/osmand/

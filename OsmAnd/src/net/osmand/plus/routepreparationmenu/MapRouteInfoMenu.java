@@ -84,6 +84,7 @@ import net.osmand.plus.poi.PoiUIFilter;
 import net.osmand.plus.profiles.ConfigureAppModesBottomSheetDialogFragment;
 import net.osmand.plus.routepreparationmenu.cards.*;
 import net.osmand.plus.routepreparationmenu.cards.BaseCard.CardListener;
+import net.osmand.plus.routing.BikeTrainMenu;
 import net.osmand.plus.routing.GPXRouteParams.GPXRouteParamsBuilder;
 import net.osmand.plus.routing.IRouteInformationListener;
 import net.osmand.plus.routing.RouteCalculationResult;
@@ -1148,6 +1149,7 @@ public class MapRouteInfoMenu implements IRouteInformationListener, CardListener
 			return;
 		}
 		createRoutingParametersButtons(mapActivity, mode, optionsContainer);
+		BikeTrainMenu.addButton(mapActivity, optionsContainer);
 		int endPadding = mapActivity.getResources().getDimensionPixelSize(R.dimen.action_bar_image_side_margin);
 		if (mode.parameters.size() > 2) {
 			optionsTitle.setVisibility(View.GONE);

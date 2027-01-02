@@ -610,6 +610,7 @@ public class RoutingHelper {
 			}
 			boolean onDestinationReached = true;
 			if (onDestinationReached) {
+				BikeTrainMenu.arrived(app, finalLocation);
 				clearCurrentRoute(null, null);
 				setRoutePlanningMode(false);
 				app.runInUIThread(() -> {
